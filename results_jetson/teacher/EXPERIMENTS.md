@@ -41,6 +41,10 @@
 | `f02bz_v3_track` | 19.44 | 31.57 | 44.02 | 57.50 | 40.77 | 19.19 | 32.28 | 22.25 | 37.51 | 65.3 |
 | `f02c_v3_nohead` | 11.15 | 28.25 | 35.23 | 46.20 | 34.58 | 10.98 | 27.88 | 13.16 | 33.63 | 62.8 |
 | `f02c_v3_nohead_track` | 14.19 | 31.42 | 40.29 | 57.80 | 41.04 | 13.97 | 31.03 | 16.69 | 35.98 | 65.6 |
+| `f02d_v3_causal` | 9.30 | 23.16 | 43.90 | 54.02 | 39.42 | 9.10 | 22.77 | 10.63 | 27.20 | 62.7 |
+| `f02d_v3_delay05` | 11.13 | 23.50 | 43.62 | 56.44 | 40.56 | 10.93 | 24.09 | 13.12 | 27.65 | 65.2 |
+| `f03b_causal` | 8.20 | 19.33 | 39.55 | 52.64 | 39.53 | 8.52 | 19.64 | 9.80 | 22.85 | 63.4 |
+| `f03b_delay05` | 10.53 | 22.55 | 41.68 | 54.18 | 41.31 | 10.32 | 22.21 | 12.02 | 25.55 | 65.7 |
 
 ### By recording: s03 (sunny day) and s04 (rainy night)
 
@@ -73,6 +77,10 @@
 | `f02bz_v3_track` | 15.70 | 28.73 | 43.70 | 69.6 | 46.46 | 49.61 | 22.89 | 35.0 |
 | `f02c_v3_nohead` | 9.36 | 27.57 | 37.26 | 62.2 | 36.51 | 43.14 | 22.15 | 34.8 |
 | `f02c_v3_nohead_track` | 10.67 | 28.73 | 44.27 | 69.6 | 45.21 | 49.79 | 23.19 | 35.2 |
+| `f02d_v3_causal` | 6.54 | 19.87 | 42.55 | 66.3 | 39.01 | 46.79 | 22.04 | 35.0 |
+| `f02d_v3_delay05` | 7.89 | 20.71 | 43.66 | 69.0 | 44.00 | 49.88 | 22.89 | 35.0 |
+| `f03b_causal` | 6.27 | 16.42 | 42.39 | 66.8 | 42.77 | 49.31 | 24.95 | 35.1 |
+| `f03b_delay05` | 7.82 | 19.51 | 44.22 | 69.4 | 43.67 | 49.42 | 25.77 | 35.0 |
 
 ## Run log
 
@@ -417,6 +425,56 @@ run python3 $X/assemble.py $O/f02c.props --base $BASE --track --out $O/f02c_v3_n
 run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --out $O/f02c.props
 run python3 $X/assemble.py $O/f02c.props --base $BASE  --out $O/f02c_v3_nohead.pkl && score f02c_v3_nohead $O/f02c_v3_nohead.pkl
 run python3 $X/assemble.py $O/f02c.props --base $BASE --track --out $O/f02c_v3_nohead_track.pkl && score f02c_v3_nohead_track $O/f02c_v3_nohead_track.pkl
+```
+
+### `f02d_v3_causal`
+
+- **Started** 2026-12-22 15:43:13 (board clock); code `bf43b4ffd7cf`; output `59bac167e7bb`
+- **Expected, written before the score:** vs f02c and f02bz. V3 without offline headings under the causal tracker, then 0.5 s delay. The road map is still pooled over s03
+- **Verdict:** Not kept as it stands. Past frames only in the tracker. Point scores against per-frame `f02c`: strict 3D 9.30 against 11.15 and BEV 23.16 against 28.25, CD-AP 39.42 against 34.58. Suspected cause, untested: a new track's velocity is mostly noise and gives a false heading; `f03a` tests that.
+- **Commands:**
+
+```
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0 --out $O/f02d_v3_causal.pkl && score f02d_v3_causal $O/f02d_v3_causal.pkl
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0.5 --out $O/f02d_v3_delay05.pkl && score f02d_v3_delay05 $O/f02d_v3_delay05.pkl
+```
+
+### `f02d_v3_delay05`
+
+- **Started** 2026-12-22 15:43:13 (board clock); code `bf43b4ffd7cf`; output `a772d416df27`
+- **Expected, written before the score:** vs f02c and f02bz. V3 without offline headings under the causal tracker, then 0.5 s delay. The road map is still pooled over s03
+- **Verdict:** NOT YET JUDGED
+- **Commands:**
+
+```
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0 --out $O/f02d_v3_causal.pkl && score f02d_v3_causal $O/f02d_v3_causal.pkl
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0.5 --out $O/f02d_v3_delay05.pkl && score f02d_v3_delay05 $O/f02d_v3_delay05.pkl
+```
+
+### `f03b_causal`
+
+- **Started** 2026-12-22 15:44:46 (board clock); code `bf43b4ffd7cf`; output `90d430b00586`
+- **Expected, written before the score:** vs c03aah and f02a. Tracking for a live system: past only, then half a second of delay. Causal keeps about half of the tracking gain; 0.5 s most of it
+- **Verdict:** Reference for live use on the old fit: tracker with past frames only. Point scores against per-frame `c03aah`: strict 3D 8.20 against 5.42, BEV 19.33 against 19.30, CD-AP 39.53 against 33.30. On the old fit the causal tracker helps; on V3 it lowers 3D and BEV (`f02d`).
+- **Commands:**
+
+```
+run python3 $X/test_exp.py
+run python3 $X/assemble.py $O/c03aah.props --base $BASE --track --lag 0 --out $O/f03b_causal.pkl && score f03b_causal $O/f03b_causal.pkl
+run python3 $X/assemble.py $O/c03aah.props --base $BASE --track --lag 0.5 --out $O/f03b_delay05.pkl && score f03b_delay05 $O/f03b_delay05.pkl
+```
+
+### `f03b_delay05`
+
+- **Started** 2026-12-22 15:44:46 (board clock); code `bf43b4ffd7cf`; output `c56668090fc4`
+- **Expected, written before the score:** vs c03aah and f02a. Tracking for a live system: past only, then half a second of delay. Causal keeps about half of the tracking gain; 0.5 s most of it
+- **Verdict:** NOT YET JUDGED
+- **Commands:**
+
+```
+run python3 $X/test_exp.py
+run python3 $X/assemble.py $O/c03aah.props --base $BASE --track --lag 0 --out $O/f03b_causal.pkl && score f03b_causal $O/f03b_causal.pkl
+run python3 $X/assemble.py $O/c03aah.props --base $BASE --track --lag 0.5 --out $O/f03b_delay05.pkl && score f03b_delay05 $O/f03b_delay05.pkl
 ```
 
 ## Where the constants come from

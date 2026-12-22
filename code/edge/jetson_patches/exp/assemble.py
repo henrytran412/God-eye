@@ -74,7 +74,7 @@ def delayed(tr, P, lo, times, a, out):
     for k, h in enumerate(H):
         v = X[k, 2:]
         drove = not a.parked or h < 10 or not geom.is_still(dict(state=np.r_[X[:k + 1], X[k:k + 1]]))
-        if np.hypot(*v) > 2.0:
+        if np.hypot(*v) > 2.0 and (not a.sure or geom.sure_speed(v, tr["post"][k][1])):
             fast += 1
             if fast >= 3 and drove:
                 last = np.arctan2(v[1], v[0])
@@ -86,7 +86,7 @@ def delayed(tr, P, lo, times, a, out):
         if (R[s, 10] == 3).mean() > 0.5:
             conf = a.lidar_conf if fast >= 3 and len(s) >= 10 else 0.05
         kind = np.bincount(R[s, 17].astype(int), weights=w[s] + 1e-6).argmax()
-        out[lo + tr["frames"][k]].append(np.r_[X[k, :2], R[k, 2], np.median(R[s, 3:6], 0), yaw, 0, 0, conf, kind])
+        out[lo + tr["frames"][k]].append(np.r_[R[k, :2] if a.own_xy else X[k, :2], R[k, 2], np.median(R[s, 3:6], 0), yaw, 0, 0, conf, kind])
 
 
 def tracked(props, times, a):
@@ -136,6 +136,8 @@ def main() -> int:
     ap.add_argument("--fuse", choices=["match", "add"], help="merge V2XFusion cars")
     ap.add_argument("--track", action="store_true")
     ap.add_argument("--lag", type=float, default=-1, help="seconds of future a frame may use: 0 causal, -1 all")
+    ap.add_argument("--sure", action="store_true", help="with --lag: motion heading only when the speed beats 3 sigma")
+    ap.add_argument("--own-xy", action="store_true", help="with --lag: keep each frame's fitted position")
     ap.add_argument("--parked", default="", help="headings of still cars from parked.py; needs --track")
     ap.add_argument("--index", default="/home/sjsujetson/data/tumtraf-dair/frame_index.json")
     ap.add_argument("--min-hits", type=int, default=5, help="half a second of evidence for full confidence")

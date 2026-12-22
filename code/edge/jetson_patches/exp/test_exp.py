@@ -56,6 +56,8 @@ def test_track():
     assert np.allclose(full, mv["state"]) and (h == 59).all()          # all of the future: the offline smoother
     now, h = geom.lagged_states(mv, t, 0.0)
     assert (h == np.arange(60)).all() and np.allclose(now, [p[0] for p in mv["post"]])
+    P = mv["post"]
+    assert not geom.sure_speed(np.array([5., 0]), P[0][1]) and geom.sure_speed(P[20][0][2:], P[20][1])   # new track, then 2 s in
     pk = min(tr, key=lambda x: x["state"][:, 1].mean())
     assert geom.is_still(pk) and not geom.is_still(mv)
     assert np.allclose(geom.track_yaw(pk, np.full(60, 1.0), np.ones(60), guard=True), 1.0)   # noise is not a heading

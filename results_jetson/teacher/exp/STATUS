@@ -68,3 +68,9 @@
 2026-12-22 15:38:54|f02bz_v3_track|START|mem 5738M temp 46C|code bf43b4ffd7cf|#EXPECT vs c03aai and f02b. V3 fit with exactly c03aai's tracker: strict 3D above 10.74. Then budget on it
 2026-12-22 15:40:16|f02bz_v3_track|END rc=0|82s
 2026-12-22 15:40:16|f02c_v3_nohead|START|mem 6252M temp 46C|code bf43b4ffd7cf|#EXPECT vs f02b. The same fit with no heading prior, so nothing in the fit is offline: shows what the headings add
+2026-12-22 15:43:13|f02c_v3_nohead|END rc=0|177s
+2026-12-22 15:43:13|f02d_v3_causal|START|mem 6225M temp 46C|code bf43b4ffd7cf|#EXPECT vs f02c and f02bz. V3 without offline headings under the causal tracker, then 0.5 s delay. The road map is still pooled over s03
+2026-12-22 15:44:46|f02d_v3_causal|END rc=0|93s
+2026-12-22 15:44:46|f03b_causal|START|mem 6244M temp 45C|code bf43b4ffd7cf|#EXPECT vs c03aah and f02a. Tracking for a live system: past only, then half a second of delay. Causal keeps about half of the tracking gain; 0.5 s most of it
+2026-12-22 15:46:38|f03b_causal|END rc=0|112s
+2026-12-22 15:46:38|f03ab_live|START|mem 6236M temp 45C|code 73d81e84d793|#EXPECT vs f02c and f03a. Live row: road map from the 24 March development sweeps (s02), recorded before s03 and s04; V3 without headings; past-only tracker. Within 1 point of the same rows on the s03 map. Calibration is still estimated from the scored recordings, and s02's own 24 frames see their own map

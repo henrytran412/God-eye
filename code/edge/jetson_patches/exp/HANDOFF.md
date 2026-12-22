@@ -1,6 +1,6 @@
 # Handoff: training-free experiments on the Jetson
 
-Updated 22 Dec 2026, 15:45. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
+Updated 22 Dec 2026, 15:52. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
 ledger by `experiments_md.py`; verdicts are typed into `results_jetson/teacher/exp/notes.json`).
 
 ## Running without us
@@ -75,6 +75,19 @@ difference; job `f03d` checks the full chain. It runs on development frames only
 - The parked-car step (`f02a`, `parked.py`) is out: its gain was one vehicle and its night loss another.
 
 ## Next
+
+**Open task from the lead (15:44), in this order:**
+
+1. Live version. `f02d_v3_causal` is worse than per-frame `f02c` on 3D and BEV (9.30 / 23.16 against 11.15 / 28.25). `f03a` tests the suspected
+   cause: false headings of new tracks (`--sure`), then also each frame's own position (`--own-xy`). `f03ab` is the live row:
+   its road map comes from the March sweeps (s02), recorded before s03 and s04. Its calibration is still estimated from the scored recordings,
+   so say that beside it.
+2. LiDAR-first proposals on V3: `f04` already uses the V3 fit. Read it with `distinct_cars.py`, not by score alone.
+3. Parameterised candidate 1: `code/edge/jetson_patches/final/` (board: `~/godeye/exp/final1/`), entry `final.sh` in the protocol's format. Frame
+   range, recordings and times come from the frame tokens (`frames.py`); 0-539 are refused unless `FINAL_HELDOUT=approved`. Written, NOT yet
+   proven: job `f03e` must show zero difference from `f02bz` first. Then rehearse on 1327-1866 with a config for that range. s01 has no
+   checked calibration, so a range with s01 stops with an error until METHOD.md step 1 is done. Inputs are copied on the board only.
+   Do not run the held-out test.
 
 0. **First: bottom height.** On `f02bz`, bottom height alone right gives 3D 27.84. Do not tune anything to pass 20: state a cause first.
    Read `f10c` (road map before growing) and `f09` (height per track), then the causal rows `f02d` and `f03b`.
