@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orientation Is What Breaks</title>
-<meta name="description" content="A week of measurements on a Jetson Orin Nano: what cross-dataset shift costs a roadside 3D detector, and which part of the network actually fails.">
+<title>A Roadside 3D Detector Misses Most Cars at a New Intersection</title>
+<meta name="description" content="A roadside 3D detector misses most cars at a new intersection. For the cars it finds, several box errors combine to push them below the strict 3D overlap threshold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -169,10 +169,10 @@ html{scroll-behavior:smooth}
 
 <header class="mast">
   <p class="eyebrow">Feasibility study &middot; Davidson Student Scholars AY2026&ndash;27</p>
-  <h1>Orientation is what breaks</h1>
-  <p class="standfirst">A roadside 3D detector moved from Beijing to Munich keeps finding
-  vehicles and keeps placing them correctly. It stops knowing which way they point &mdash;
-  and that alone destroys its score.</p>
+  <h1>A roadside 3D detector misses most cars at a new intersection</h1>
+  <p class="standfirst">Move a roadside 3D detector from Beijing to Munich and it misses
+  most cars. The cars it finds carry several moderate box errors at once. Together they
+  push boxes below the strict overlap threshold and leave the score close to zero.</p>
   <div class="byline">
     <span><b>Thuc Bao Tran</b> &middot; SJSU College of Engineering</span>
     <span>Faculty mentor: <b>Prof. Kaikai Liu</b></span>
@@ -181,11 +181,11 @@ html{scroll-behavior:smooth}
 
   <div class="figures">
     <div class="fig"><span class="n src">69.73</span><span class="k">Source 3D AP</span>
-      <span class="s">DAIR-V2X-I, Car @ IoU 0.5, moderate</span></div>
+      <span class="s">Car @ IoU 0.5, moderate &middot; FP16, 2,016 DAIR-V2X-I frames</span></div>
     <div class="fig"><span class="n tgt">0.13</span><span class="k">Target 3D AP</span>
-      <span class="s">Same weights, TUMTraf Intersection</span></div>
-    <div class="fig"><span class="n crit">28%</span><span class="k">Yaw within &plusmn;5&deg;</span>
-      <span class="s">Down from 88% in-domain</span></div>
+      <span class="s">Car @ IoU 0.5, moderate &middot; FP16, 2,160 TUMTraf frames</span></div>
+    <div class="fig"><span class="n crit">73.7%</span><span class="k">No prediction within 2&nbsp;m</span>
+      <span class="s">Car labels &middot; INT8, 1,620 TUMTraf frames</span></div>
     <div class="fig"><span class="n">118.9<span style="font-size:16px"> ms</span></span>
       <span class="k">Best edge latency</span>
       <span class="s">INT8, still misses the 10&nbsp;Hz line</span></div>
@@ -194,57 +194,48 @@ html{scroll-behavior:smooth}
 
 <section id="case">
   <div class="shead"><span class="snum" style="color:var(--source)">&#9679;</span><h2>The case, in five steps</h2></div>
-  <p class="lede">One week, one borrowed board. Each step below is a measurement, and each
-  links to the section that shows the working.</p>
+  <p class="lede">From reproducing the source benchmark to testing what can recover lost detections.</p>
 
   <ol class="case">
     <li>
       <h3>The instrument is calibrated</h3>
-      <p>The pipeline reproduces NVIDIA's published DAIR-V2X-I accuracy to
-      <b>0.02&ndash;0.04&nbsp;AP</b> on Car and Pedestrian. Nothing downstream is worth
-      reading without this, and it is the part most feasibility studies skip.</p>
+      <p>On all 2,016 DAIR-V2X-I validation frames, the INT8 pipeline comes within <b>0.04
+      points of 3D AP</b> of NVIDIA's published values for Car at IoU 0.5 and Pedestrian at IoU 0.25.</p>
       <a href="#s01">See &sect;01 &rarr;</a>
     </li>
     <li>
-      <h3>The failure is real, and enormous</h3>
-      <p>The same frozen weights on a German intersection retain <b>0.2%</b> of their Car
-      accuracy at IoU&nbsp;0.5 &mdash; <b>69.73&nbsp;&rarr;&nbsp;0.13&nbsp;AP</b>. This is
-      not a marginal effect that needs teasing out of noise.</p>
+      <h3>Car accuracy drops sharply across intersections</h3>
+      <p>With the same FP16 weights, moderate Car 3D AP at IoU 0.5 falls from <b>69.73</b>
+      on 2,016 DAIR-V2X-I validation frames to <b>0.13</b> on all 2,160 TUMTraf frames.</p>
       <a href="#s04">See &sect;04 &rarr;</a>
     </li>
     <li>
-      <h3>The cause is specific, and nobody has reported it</h3>
-      <p>Degradation is <em>not</em> uniform. Detection and position largely survive; the
-      heading estimate collapses &mdash; <b>88%&nbsp;&rarr;&nbsp;28%</b> of vehicles within
-      &plusmn;5&deg;, with the median error unchanged at &minus;0.2&deg; in both domains, so
-      it is not a coordinate bug. One head fails while the rest of the network holds.</p>
+      <h3>Missed cars account for most of the loss</h3>
+      <p>Replacing predicted box fields with ground truth shows how much each correction can
+      recover. Even making the matched boxes perfect recovers only a fraction of the lost
+      accuracy. The remaining gap is dominated by missed detections.</p>
       <a href="#s05">See &sect;05 &rarr;</a>
     </li>
     <li>
-      <h3>It sits in unoccupied ground</h3>
-      <p>Efficiency research reports compressed accuracy <em>in-domain</em>.
-      Domain-generalisation research reports cross-dataset accuracy <em>at full precision,
-      on datacentre GPUs</em>. Neither reports compressed accuracy, cross-domain, on edge
-      hardware &mdash; and the two literatures barely cite each other.</p>
-      <a href="#s07">See &sect;07 &rarr;</a>
+      <h3>Compression has a measured cost at the edge</h3>
+      <p>INT8 changes in-domain accuracy little. It speeds up the separate edge latency benchmark,
+      where both precisions exceed the 100&nbsp;ms frame budget.</p>
+      <a href="#s03">See &sect;03 &rarr;</a>
     </li>
     <li>
-      <h3>There is a cheap fix to test, not just a warning to issue</h3>
-      <p>Post-training quantisation takes its numeric ranges from a calibration set drawn
-      from the <em>source</em> domain. Recalibrating on <em>unlabelled</em> target data needs
-      forward passes only &mdash; no labels, no retraining, minutes of compute. If that
-      closes the gap, the outcome is deployable rather than cautionary.</p>
+      <h3>Only one intervention gave Car a small gain</h3>
+      <p>Lowering the evaluator's score threshold was the only intervention to raise moderate
+      Car 3D AP at IoU 0.5 on the 1,620-frame INT8 target split, by just 0.47 points. On the
+      2,016-frame INT8 source validation set, Car fell slightly while Pedestrian and Cyclist
+      gained more than on the target. Recalibration improved Pedestrian on the target.</p>
       <a href="#s07">See &sect;07 &rarr;</a>
     </li>
   </ol>
 
   <div class="note warn">
-    <span class="tag">And one step that did not land</span>
-    <p>The original hypothesis &mdash; that compression amplifies domain fragility &mdash;
-    is <b>not supported</b> by this data. The per-class effects disagree in sign and sit at
-    noise level. It is stated in full in <a href="#s06">&sect;06</a> rather than buried,
-    because the week's real output is a sharper question with a mechanism behind it, not a
-    confirmed answer.</p>
+    <span class="tag">Open question</span>
+    <p>Whether compression amplifies domain shift remains open. The FP16-to-INT8 differences
+    vary in sign across classes. See <a href="#s06">&sect;06</a>.</p>
   </div>
 </section>
 
@@ -259,7 +250,8 @@ html{scroll-behavior:smooth}
 
   <div class="tw">
   <table>
-    <caption>3D AP, easy / moderate / hard. Car and Pedestrian agree to within 0.04 AP.</caption>
+    <caption>3D AP, easy / moderate / hard, on the 2,016-frame DAIR-V2X-I validation set.
+    This run uses INT8. Car and Pedestrian agree within 0.04 AP.</caption>
     <thead><tr><th>Class</th><th class="num">NVIDIA published</th><th class="num">This run</th><th class="num">Difference</th></tr></thead>
     <tbody>
       <tr><td class="cls">Car @0.5</td><td class="num">82.06 / 69.70 / 69.75</td>
@@ -281,10 +273,9 @@ html{scroll-behavior:smooth}
 
   <div class="note warn">
     <span class="tag">Unresolved</span>
-    <p>Cyclist-easy sits <b>1.87 AP</b> below published &mdash; roughly 30&times; the other
-    deltas. The first hypothesis, calibration sampling, is <b>ruled out</b>: the FP16 run
-    performs no calibration and shows the same gap. It is systematic, confined to the
-    sparsest cell in the table, and recorded as open rather than explained away.</p>
+    <p>On the same DAIR-V2X-I validation set, easy Cyclist 3D AP at IoU 0.25 is <b>1.87</b>
+    below NVIDIA's INT8 result. A similar gap in the FP16 comparison points to a cause
+    independent of INT8 calibration sampling. The cause is still open.</p>
   </div>
 </section>
 
@@ -294,8 +285,8 @@ html{scroll-behavior:smooth}
 
   <div class="tw">
   <table>
-    <caption>3D AP, moderate difficulty, DAIR-V2X-I validation. &Delta; is FP16 minus INT8;
-    positive means INT8 is worse.</caption>
+    <caption>3D AP, moderate difficulty, on 2,016 DAIR-V2X-I validation frames.
+    &Delta; is FP16 minus INT8. A positive value means INT8 scores lower.</caption>
     <thead><tr><th>Class</th><th class="num">FP16</th><th class="num">INT8</th><th class="num">&Delta;<sub>in</sub></th></tr></thead>
     <tbody>
       <tr><td class="cls">Car @0.5</td><td class="num">69.73</td><td class="num">69.70</td><td class="num">+0.037</td></tr>
@@ -305,12 +296,8 @@ html{scroll-behavior:smooth}
   </table>
   </div>
 
-  <p>Cars lose <b>four hundredths of an AP point</b>. Pedestrians, the smallest objects and
-  the most quantisation-sensitive, lose six tenths. On its training distribution, INT8 is
-  effectively free.</p>
-  <p>That is the claim this project puts a boundary condition on. Every deployment decision
-  that cites a number like 0.037 is implicitly assuming it holds off-distribution, and
-  nobody has checked.</p>
+  <p>On this validation set, the cost of INT8 is small for all three classes. Pedestrian
+  has the largest loss in the table.</p>
 </section>
 
 <section id="s03">
@@ -323,8 +310,8 @@ html{scroll-behavior:smooth}
 
   <div class="tw">
   <table>
-    <caption>Per-stage latency, median of three runs within 0.18&nbsp;ms. The 100&nbsp;ms
-    line is the conventional 10&nbsp;Hz perception budget.</caption>
+    <caption>Per-stage latency in milliseconds. The total comes from the inference timer.
+    The 100&nbsp;ms line is the 10&nbsp;Hz perception budget.</caption>
     <thead><tr><th>Stage</th><th class="num">FP16</th><th class="num">INT8</th><th class="num">Speedup</th></tr></thead>
     <tbody>
       <tr><td class="cls">LiDAR backbone</td><td class="num">66.29</td><td class="num">46.56</td><td class="num">1.42&times;</td></tr>
@@ -343,8 +330,8 @@ html{scroll-behavior:smooth}
   full precision &mdash; the quantised, vendor-optimised deployment model fails 10&nbsp;Hz on
   this board.</p>
 
-  <p>And the stages that do not compress sum to <b>33.98&nbsp;ms &mdash; 29% of the INT8
-  frame</b>. A third of the budget is spent before quantisation gets a vote. The view
+  <p>Stages with little speedup total <b>33.98&nbsp;ms</b>, equivalent to 29% of the reported
+  INT8 latency. The view
   transform is a scatter into a 200&times;200 BEV grid: memory-bound, so lowering precision
   does nothing for it.</p>
 
@@ -365,21 +352,17 @@ html{scroll-behavior:smooth}
 </section>
 
 <section id="s04">
-  <div class="shead"><span class="snum">04</span><h2>Moving countries costs almost everything</h2></div>
-  <p class="lede">Zero-shot: the same frozen weights, evaluated on a German roadside
-  intersection they have never seen.</p>
+  <div class="shead"><span class="snum">04</span><h2>Car accuracy drops at a new intersection</h2></div>
+  <p class="lede">The same frozen weights, evaluated zero-shot on a German roadside intersection.</p>
 
-  <p><b>Target domain:</b> TUMTraf Intersection R2 &mdash; 2,160 synchronised frames from an
-  elevated station near Munich, Basler camera plus Ouster&nbsp;OS1 LiDAR, across
-  sunny&nbsp;day, sunny&nbsp;dusk and rainy&nbsp;night. Same task and same sensor modalities
-  as DAIR-V2X-I, different country, intersection, sensor and vehicle fleet.</p>
+  <p>The target domain is TUMTraf Intersection R2, with 2,160 frames from an elevated
+  roadside station near Munich. Both datasets use a roadside camera and LiDAR.</p>
 
   <div class="tw">
   <table>
-    <caption>3D AP, moderate difficulty, FP16. Car is scored at a stricter IoU (0.7/0.5) than
-    Pedestrian and Cyclist (0.5/0.25), so the three rows are not comparable to each other.
-    At a matched IoU of 0.5 all three collapse together: Car 0.12, Cyclist 0.024,
-    Pedestrian 0.013.</caption>
+    <caption>FP16 3D AP, moderate difficulty, on 2,016 DAIR-V2X-I validation frames and all
+    2,160 TUMTraf frames. Pedestrian and Cyclist are scored at a looser IoU threshold here.
+    Their target scores are also close to zero when evaluated at IoU 0.5.</caption>
     <thead><tr><th>Class</th><th class="num">DAIR <span class="dim">source</span></th>
       <th class="num">TUMTraf <span class="dim">target</span></th><th class="num">Retained</th></tr></thead>
     <tbody>
@@ -393,26 +376,26 @@ html{scroll-behavior:smooth}
   </table>
   </div>
 
-  <p>For scale, DG-BEV (CVPR&nbsp;2023) reports a camera BEV detector retaining <b>7% of
-  oracle</b> on nuScenes&rarr;Waymo. This is the same phenomenon in the roadside setting,
-  and at strict IoU it is worse.</p>
+  <p>Moderate Car 3D AP at IoU 0.5 on all 2,160 TUMTraf frames is <b>0.13 in FP16</b> and
+  <b>0.79 in INT8</b>. The INT8 baseline on the 1,620-frame TUMTraf split used for the
+  repair trials is <b>1.83</b>.</p>
 </section>
 
 <section id="s05">
-  <div class="shead"><span class="snum">05</span><h2>The failure is one head, not the network</h2></div>
-  <p class="lede">This is the finding. The detector still sees; it stops knowing which way
-  things face.</p>
+  <div class="shead"><span class="snum">05</span><h2>Missed cars and compounding box errors</h2></div>
+  <p class="lede">Missed cars are the largest loss. For cars with a nearby prediction, errors
+  in heading, box height, width and elevation add up. Car's strict IoU 0.5 threshold turns those
+  combined errors into a near-total loss of accuracy.</p>
 
-  <p>Matching every prediction to its nearest ground-truth vehicle and measuring the signed
-  heading error separates a genuine failure from a coordinate bug &mdash; a frame or
-  convention mismatch would appear as a constant offset.</p>
+  <p>In the FP16 diagnostic, signed heading errors spread out among vehicles matched to
+  ground truth. The chart describes those matches.</p>
 
   <div class="chart">
     <div class="legend">
       <span><i class="sw" style="background:#0F6E78"></i> DAIR-V2X-I &mdash; in-domain (n=411)</span>
       <span><i class="sw" style="background:#B4531F"></i> TUMTraf &mdash; shifted (n=705)</span>
     </div>
-    <svg viewBox="0 0 700 260" role="img" aria-label="Histogram of signed yaw error. In-domain, 88 percent of predictions fall within plus or minus 5 degrees. Under domain shift only 28 percent do, with large secondary clusters near plus 15 to 30 degrees and minus 30 to 60 degrees.">
+    <svg viewBox="0 0 700 260" role="img" aria-label="Signed heading error among FP16 vehicle matches. The share within plus or minus 5 degrees drops from 88 percent on DAIR-V2X-I to 28 percent on TUMTraf. The median signed error stays at minus 0.2 degrees.">
       <line x1="52" y1="200" x2="688" y2="200" stroke="currentColor" stroke-opacity=".28" stroke-width="1"/>
       <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" fill-opacity=".55">
         <text x="46" y="204" text-anchor="end">0</text>
@@ -439,8 +422,6 @@ html{scroll-behavior:smooth}
       </g>
       <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
         <text x="353" y="17" text-anchor="middle" fill="#0F6E78">88%</text>
-        <text x="521" y="126" text-anchor="middle" fill="#B4531F">34%</text>
-        <text x="171" y="162" text-anchor="middle" fill="#B4531F">16%</text>
         <text x="381" y="138" text-anchor="middle" fill="#B4531F">28%</text>
       </g>
       <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" fill-opacity=".6" text-anchor="middle">
@@ -457,7 +438,8 @@ html{scroll-behavior:smooth}
 
   <div class="tw">
   <table>
-    <caption>Vehicle heading error against nearest-matched ground truth, FP16.</caption>
+    <caption>FP16 heading error for vehicles matched to ground truth. The share within
+    &plusmn;5&deg; falls from 88% to 28%, while the median signed error stays at &minus;0.2&deg;.</caption>
     <thead><tr><th>Measure</th><th class="num">DAIR <span class="dim">source</span></th>
       <th class="num">TUMTraf <span class="dim">target</span></th></tr></thead>
     <tbody>
@@ -468,38 +450,38 @@ html{scroll-behavior:smooth}
   </table>
   </div>
 
-  <p><b>The median is &minus;0.2&deg; in both domains.</b> There is no constant offset, so
-  this is not a conversion artefact. What changes is the spread: it doubles, and the error
-  becomes multi-modal, clustering near <b>+15&hellip;30&deg;</b> and
-  <b>&minus;30&hellip;&minus;60&deg;</b>.</p>
+  <p>Wider heading errors are one symptom of the shift. Whether the target FP16 error clusters
+  near +15&deg; to +30&deg; and &minus;30&deg; to &minus;60&deg; follow road directions remains untested.
+  On the 1,620 scored TUMTraf frames, <b>73.7% of labelled cars had no prediction of any class
+  within 2&nbsp;m</b>, even when counting all INT8 predictions down to a score of 0.10.</p>
 
-  <p>Those clusters look like learned priors. The model appears to have absorbed the approach
-  angles of the Beijing intersection it trained on, and the Munich intersection's roads meet
-  at different angles.</p>
+  <p>Why the detector misses cars remains open after the intensity test and camera calibration
+  audit, and the effect of the target's 1.69&times; wider lens remains untested. Thinning the source
+  LiDAR cost 5.12 points of moderate INT8 Car 3D AP at IoU 0.5, compared with the 67.87-point gap
+  between the 2,016-frame source validation set and the 1,620-frame target split.</p>
 
-  <p>This single mechanism explains the whole AP table. A 20&deg; heading error on a
-  4.1&nbsp;&times;&nbsp;1.9&nbsp;m box still overlaps its ground truth enough to clear
-  <b>IoU&nbsp;0.25</b> but not <b>IoU&nbsp;0.5</b> &mdash; which is exactly why Car, scored at
-  the stricter threshold, collapses to 0.13 while Pedestrian and Cyclist, scored at 0.25,
-  retain 56% and 65%.</p>
+  <p>Replacing centre, size and heading together with ground truth for every matched Car box
+  brought moderate Car 3D AP at IoU 0.5 to only <b>14.10</b> with INT8 on all 2,160 TUMTraf
+  frames. The drop in that ceiling accounted for 84% of the Car AP loss in the INT8
+  comparison with the 2,016-frame DAIR-V2X-I validation set.</p>
 
   <div class="note">
-    <span class="tag">Falsifiable prediction</span>
-    <p>If the clusters are learned road geometry, they should align with TUMTraf's actual
-    lane headings. That is a day's work to check, and it either confirms the mechanism or
-    refutes it.</p>
+    <span class="tag">Correction</span>
+    <p>An earlier version of this page named orientation as the cause. The ground-truth
+    substitution test overturned that explanation. Perfect heading alone recovered just
+    <b>0.06 points of moderate Car 3D AP at IoU 0.5</b> with INT8 on all 2,160 TUMTraf frames.</p>
   </div>
 </section>
 
 <section id="s06">
-  <div class="shead"><span class="snum">06</span><h2>What this does <em>not</em> show</h2></div>
-  <p class="lede">The original hypothesis was that compression amplifies domain fragility.
-  This data does not support it.</p>
+  <div class="shead"><span class="snum">06</span><h2>Does compression amplify domain shift?</h2></div>
+  <p class="lede">The per-class differences vary in sign. The effect of compression under
+  domain shift remains open.</p>
 
   <div class="tw">
   <table>
-    <caption>&Delta; is FP16 minus INT8; positive means quantisation hurts. A clean
-    amplification result would show the same sign in both columns and a ratio above 1.</caption>
+    <caption>Moderate 3D AP differences on 2,016 DAIR-V2X-I validation frames and all 2,160
+    TUMTraf frames. &Delta; is FP16 minus INT8. A positive value means INT8 scores lower.</caption>
     <thead><tr><th>Class</th><th class="num">&Delta;<sub>in</sub> <span class="dim">DAIR</span></th>
       <th class="num">&Delta;<sub>out</sub> <span class="dim">TUMTraf</span></th><th class="num">Ratio</th></tr></thead>
     <tbody>
@@ -512,19 +494,17 @@ html{scroll-behavior:smooth}
 
   <div class="note crit">
     <span class="tag">Negative result</span>
-    <p><b>The signs disagree.</b> Two of three classes show INT8 performing <em>better</em>
-    than FP16 out of domain, which is not physically meaningful. These differences are at
-    noise level. Only Cyclist shows the predicted amplification.</p>
-    <p>One calibration seed, one target dataset and one model cannot separate a 1.3&nbsp;AP
-    effect from noise. Reporting this as a confirmed finding would be wrong.</p>
+    <p>INT8 scores higher for Car and Pedestrian on TUMTraf. Only Cyclist shows the predicted
+    increase in compression cost. The experiment used one calibration seed, so the
+    variability of these differences remains unmeasured.</p>
   </div>
 
-  <p>On the mechanism the signal is cleaner, though still small. Quantisation adds no heading
-  error in-domain and a little out of domain:</p>
+  <p>Among matched vehicles, the spread in heading error is unchanged between precisions on
+  DAIR-V2X-I and increases slightly on TUMTraf.</p>
 
   <div class="tw">
   <table>
-    <caption>Heading error standard deviation. The effect is in the predicted direction.</caption>
+    <caption>Standard deviation of signed heading error among matched vehicles by precision.</caption>
     <thead><tr><th>Domain</th><th class="num">FP16</th><th class="num">INT8</th><th class="num">&Delta;</th></tr></thead>
     <tbody>
       <tr><td>DAIR <span class="dim">source</span></td><td class="num">12.4&deg;</td><td class="num">12.4&deg;</td><td class="num">0.0&deg;</td></tr>
@@ -533,51 +513,48 @@ html{scroll-behavior:smooth}
   </table>
   </div>
 
-  <p>That is a hypothesis worth powering properly, not a result.</p>
+  <p>Repeated calibration runs are needed to estimate the uncertainty in this difference.</p>
 </section>
 
 <section id="s07">
-  <div class="shead"><span class="snum">07</span><h2>What the year would do</h2></div>
-  <p class="lede">The week did not confirm the original question. It replaced it with a
-  better one.</p>
+  <div class="shead"><span class="snum">07</span><h2>Recovering missed cars</h2></div>
+  <p class="lede">Recovering more detections comes first. The boxes also need to meet the strict
+  overlap threshold.</p>
 
-  <h3>The question, restated</h3>
-  <p>Not &ldquo;how much accuracy is lost under domain shift?&rdquo; &mdash; that is
-  established, and this study re-measures it. Instead:</p>
-  <p><b>Which components of a 3D perception network are domain-fragile, and does compression
-  make the fragile ones worse?</b></p>
+  <h3>What the repairs showed</h3>
+  <p>On the 1,620-frame INT8 TUMTraf split, target recalibration lowered moderate Car 3D AP at
+  IoU 0.5 from <b>1.83 to 0.15</b> and raised moderate Pedestrian 3D AP at IoU 0.25 from
+  <b>43.11 to 47.34</b>. Lowering the evaluator's score threshold from 0.45 to 0.20 produced
+  the only target Car gain, <b>+0.47</b> points of moderate 3D AP at IoU 0.5. On the 2,016-frame
+  INT8 source validation set, Car fell from 69.70 to 69.65 on the same metric. Source Pedestrian
+  and Cyclist gained more than their target counterparts.</p>
+  <p><a href="repairs.html">See the nine repair tests and their controls &rarr;</a></p>
 
-  <p>The heading result makes this concrete rather than rhetorical. Degradation is not
-  uniform: detection and position transfer reasonably well, while orientation collapses.
-  That is a property of a specific head, measurable per-component, and potentially
-  fixable without retraining the whole network.</p>
+  <p>A label-free teacher runs beside unchanged INT8 V2XFusion and supplies the Car boxes for
+  scoring. On the 1,620-frame TUMTraf split used during development, preliminary Car
+  centre-distance AP went from <b>6.45 to 27.21</b>, and strict Car 3D AP at IoU 0.5
+  (moderate) went from <b>1.83 to 1.95</b>. A held-out test is still needed.</p>
 
-  <h3>Why this is worth a year</h3>
+  <h3>What to measure</h3>
   <ul>
-    <li><b>It is unoccupied ground.</b> Efficiency work reports compressed accuracy
-    in-domain. Domain-generalisation work reports cross-dataset accuracy at full precision
-    on datacentre GPUs. The two literatures barely cite each other, and nobody reports
-    compressed accuracy cross-domain on edge hardware.</li>
-    <li><b>It has a mechanism, not just a number.</b> Per-component fragility is a claim a
-    reviewer can test and an engineer can act on. &ldquo;Accuracy drops&rdquo; is not.</li>
-    <li><b>There is a cheap candidate fix.</b> PTQ derives its quantisation ranges from a
-    calibration set drawn from the source domain. Calibrating on <em>unlabelled</em> target
-    data needs forward passes only &mdash; no labels, no retraining, minutes of compute. If
-    that recovers the gap, it is a deployable result rather than a warning.</li>
-    <li><b>It lands inside an existing research programme.</b> Cross-dataset domain gaps in
-    sensor layout, ego-frame conventions and class-name alignment are named gaps in the
-    mentor's own documents. This study hit all three as concrete engineering problems and
-    solved them.</li>
+    <li><b>Recall.</b> Count how many ground-truth cars have a prediction nearby.</li>
+    <li><b>Box quality.</b> Report centre-distance AP alongside strict 3D AP to show whether
+    better coverage translates to accurate boxes.</li>
+    <li><b>Threshold sensitivity.</b> Report per-class 3D AP at matched IoU thresholds as well
+    as the benchmark defaults.</li>
+    <li><b>Remaining headroom.</b> Use a supervised target baseline to estimate how much of
+    the gap could be recovered.</li>
   </ul>
 
-  <h3>What the first months would settle</h3>
+  <h3>Next experiments</h3>
   <ul>
-    <li>Check the heading-cluster prediction against TUMTraf's lane geometry.</li>
-    <li>Repeat calibration across seeds with per-class confidence intervals, so the
-    amplification question gets a real answer instead of a noisy one.</li>
-    <li>Add a second target domain, to separate &ldquo;this pair of datasets&rdquo; from
-    &ldquo;domain shift&rdquo;.</li>
-    <li>Test target-domain calibration as the fix.</li>
+    <li>Fine-tune the detection head with pseudo-labels on separate target frames, with the
+    backbone frozen.</li>
+    <li>Evaluate the fine-tuned detector's recall, centre-distance AP and strict 3D AP on a fresh holdout.</li>
+    <li>Check whether the FP16 heading-error clusters align with the source intersection's lane bearings.</li>
+    <li>Repeat calibration across seeds and report per-class confidence intervals.</li>
+    <li>Add a second target domain to test whether the findings generalise beyond this pair
+    of intersections.</li>
   </ul>
 </section>
 
@@ -607,8 +584,7 @@ html{scroll-behavior:smooth}
       <p>Getting a 2022 MMLab-based pipeline onto JetPack&nbsp;7 / CUDA&nbsp;12.6 /
       torch&nbsp;2.6 / aarch64 required eight fixes, all committed:</p>
       <ul>
-        <li><code>-std=c++14</code> against torch 2.6 headers that need C++17 (76,835 errors
-        from one flag)</li>
+        <li><code>-std=c++14</code> against torch headers that need C++17</li>
         <li><code>THC/THC.h</code>, removed from PyTorch in 1.11</li>
         <li>Duplicate <code>SparseConv2d</code> registry entries</li>
         <li>A 64&nbsp;MB <code>/dev/shm</code> default that killed data loaders with SIGBUS</li>
@@ -634,8 +610,9 @@ html{scroll-behavior:smooth}
   <p>Code, logs and every raw AP table:
   <a href="https://github.com/henrytran412/God-eye">github.com/henrytran412/God-eye</a></p>
   <p>Hardware: Jetson Orin Nano Developer Kit, 8 SMs, 7.3&nbsp;GiB unified, JetPack&nbsp;7
-  (L4T r39.2), TensorRT&nbsp;10.7, 15&nbsp;W with clocks locked. Datasets: DAIR-V2X-I
-  (7,058 frames), TUMTraf Intersection R2 (2,160 frames), nuScenes example data.</p>
+  (L4T r39.2), TensorRT&nbsp;10.7, 15&nbsp;W with clocks locked. Accuracy evaluation uses
+  DAIR-V2X-I validation (2,016 frames) and TUMTraf Intersection R2 (2,160 frames). The
+  latency benchmark uses nuScenes example data.</p>
 </footer>
 
 </div>
