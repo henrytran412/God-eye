@@ -46,13 +46,6 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 
 ## Setup status for this repo
 
-The `gh` CLI is **not yet installed** on this machine, and no GitHub remote exists yet. Until both
-are in place, every operation above will fail. To finish setup:
-
-```bash
-winget install --id GitHub.cli        # then restart the terminal
-gh auth login                          # choose GitHub.com -> HTTPS -> browser
-gh repo create GhostGuard --private --source . --remote origin --push
-```
-
-Prefer `--private`: this repository contains an unsubmitted research proposal.
+The remote is `origin`, https://github.com/henrytran412/God-eye, and it is **public**: issues and
+comments are visible to anyone, so keep cover-page details (student ID, GPA, signature) out of them.
+`gh` is installed. If `gh auth status` reports no login, ask the user to run `gh auth login`.

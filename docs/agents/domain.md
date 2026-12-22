@@ -20,8 +20,10 @@ This repo is **single-context**:
 ├── docs/
 │   ├── adr/            ← created lazily by /domain-modeling
 │   └── agents/         ← this configuration
-└── code/
-    └── ghostguard/     ← the simulation, fusion, and policy code
+├── code/edge/          ← Jetson benchmarking, export and evaluation
+│   └── jetson_patches/ ← dataset converter, repair runs, label-free teacher
+├── results_jetson/     ← measurements and the written findings
+└── archive/ghostguard/ ← abandoned earlier project; its terms do not apply here
 ```
 
 Multi-context layout (a root `CONTEXT-MAP.md` pointing at per-context `CONTEXT.md` files) is not in
@@ -33,11 +35,13 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
-Terms already load-bearing in this project, for reference until `CONTEXT.md` exists: *ego vehicle*,
-*remote-only object* (one the ego cannot see itself), *ghost* / *phantom object*, *counterfactual
-utility* `U(m|S)`, *safety-weighted risk* `R`, *admission* (the accept / soft-fuse / reject
-decision), *baseline* (a prior-art method compared against — never the proposed method), and
-*oracle* (the ground-truth upper bound, which cheats by construction).
+Terms already load-bearing in this project, for reference until `CONTEXT.md` exists: *source
+domain* (DAIR-V2X-I) and *target domain* (TUMTraf Intersection), *component attribution*
+(substituting ground truth for one predicted field at a time), *repair* (an intervention that uses
+no target labels), *label-free teacher* (YOLO boxes lifted to 3D with LiDAR geometry),
+*centre-distance AP* (the nuScenes metric; always name the metric beside an AP number), *baseline*
+(a prior-art method compared against — never the proposed method), and *oracle* (uses target ground
+truth, so it marks the achievable ceiling). `notes/vault/` explains each in more depth.
 
 ## Flag ADR conflicts
 
