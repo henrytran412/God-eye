@@ -1,15 +1,34 @@
 #!/bin/bash
-# Held-out test: frames 0-539, three systems, scored once. Rules: HELDOUT_PROTOCOL.md.
-#   bash heldout_eval.sh --hashes   print the values for the protocol's blanks; runs nothing
-#   bash heldout_eval.sh            run the test
+# Held-out test (frames 0-539, three systems, scored once) and its rehearsal. Rules: HELDOUT_PROTOCOL.md.
+#   bash heldout_eval.sh --hashes                 print the values for the protocol's blanks; runs nothing
+#   bash heldout_eval.sh [--rehearsal]            run; --rehearsal uses development frames 1327-1866
+#   bash heldout_eval.sh [--rehearsal] --rescore v5.iou     repeat one scoring step that did not finish
 set -u -o pipefail
-R=/home/sjsujetson; G=$R/godeye; H=$G/heldout; OUT=$G/out/heldout; D=$G/dock.sh
-BF=$R/bevfusion
+R=/home/sjsujetson; G=$R/godeye; H=$G/heldout; D=$G/dock.sh; BF=$R/bevfusion
 CDIR=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34
-SRC_CFG=$CDIR/tumtraf_recal.yaml; CFG=$CDIR/tumtraf_heldout.yaml
+SRC_CFG=$CDIR/tumtraf_recal.yaml
+ALL_INFOS=$R/data/tumtraf-dair/tumtraf_infos_val.pkl
 PRED=$G/out/tumtraf/tumtraf_int8_outputs.pkl
 PROTOCOL=$H/HELDOUT_PROTOCOL.md
-export KITTI_SCORE_THR=0.45                 # the evaluator's cut, fixed for every system
+# set inside the container command for every scoring step: a host export need not reach Docker
+EVAL_ENV="env KITTI_SCORE_THR=0.45 KITTI_CAR_LOOSE=1"
+STEPS="baseline.iou baseline.cd v5.iou v5.cd final.iou final.cd"
+
+die(){ echo "REFUSED: $*" >&2; exit 1; }
+# a file's sha256, or for a folder the sha256 of its sorted file list with hashes
+hash_of(){
+  if [ -d "$1" ]; then
+    (cd "$1" && find . -type f ! -path '*/__pycache__/*' -print0 | LC_ALL=C sort -z |
+       xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+  elif [ -f "$1" ]; then sha256sum "$1" | cut -d' ' -f1
+  else echo MISSING; fi
+}
+
+MODE=heldout; START=0; APPROVAL=$H/HELDOUT_APPROVED; FLAG=""
+if [ "${1:-}" = "--rehearsal" ]; then
+  MODE=rehearsal; START=1327; APPROVAL=$H/REHEARSAL_APPROVED; FLAG=" --rehearsal"; shift
+fi
+END=$((START + 540)); BASE=$G/out/$MODE; MARK=$BASE/SCORING_STARTED
 
 INPUTS="RUN_SCRIPT:$0
 BOOTSTRAP:$H/bootstrap_ci.py
@@ -23,31 +42,31 @@ CACHE_YOLO:$G/cache_yolo.py
 CD_AP:$G/cd_ap.py
 EVAL_SUBSET:$G/eval_subset.py
 EVAL_CONFIG:$BF/$SRC_CFG
-HELDOUT_INFOS:$R/data/tumtraf-dair/tumtraf_infos_calib.pkl"
+INFOS:$ALL_INFOS"
 
-die(){ echo "REFUSED: $*" >&2; exit 1; }
-# a file's sha256, or for a folder the sha256 of its sorted file list with hashes
-hash_of(){
-  if [ -d "$1" ]; then
-    (cd "$1" && find . -type f ! -path '*/__pycache__/*' -print0 | LC_ALL=C sort -z |
-       xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-  elif [ -f "$1" ]; then sha256sum "$1" | cut -d' ' -f1
-  else echo MISSING; fi
-}
-
-if [ "${1:-}" = "--hashes" ]; then
-  while IFS=: read -r name path; do printf '    %-14s = %s\n' "$name" "$(hash_of "$path")"; done <<< "$INPUTS"
-  exit 0
-fi
-[ $# -eq 0 ] || die "unknown argument: $*"
+RESCORE=""
+case "${1:-} $#" in
+  " 0") ;;
+  "--hashes 1")
+    while IFS=: read -r name path; do printf '    %-14s = %s\n' "$name" "$(hash_of "$path")"; done <<< "$INPUTS"
+    exit 0 ;;
+  "--rescore 2")
+    RESCORE=$2; [[ " $STEPS " == *" $RESCORE "* ]] || die "no such step: $RESCORE (one of $STEPS)" ;;
+  *) die "unknown arguments: $*" ;;
+esac
 
 # ---- refusals. Nothing is created until all of them pass.
-[ ! -e "$OUT" ] || die "already run: $OUT exists"
+if [ -z "$RESCORE" ]; then [ ! -e "$MARK" ] || die "scoring already started ($MARK): only --rescore is allowed"
+else [ -f "$MARK" ] || die "--rescore needs a run that reached scoring"; fi
 [ -f "$PROTOCOL" ] || die "no protocol at $PROTOCOL"
-[ -f "$H/HELDOUT_APPROVED" ] || die "no $H/HELDOUT_APPROVED"
+[ -f "$APPROVAL" ] || die "no $APPROVAL"
 ! grep -q '____' "$PROTOCOL" || die "the protocol still has blanks"
+[ "$(tr -d '\r' < "$APPROVAL" | awk 'NR==1{print $1}')" = "$(hash_of "$PROTOCOL")" ] ||
+  die "$APPROVAL must hold the sha256 of the filled protocol"
+value(){ tr -d '\r' < "$PROTOCOL" | sed -n "s/^ *$1 *= *\([0-9a-f]\{$2\}\)\( .*\)\{0,1\}$/\1/p"; }
+[[ $(value FINAL_COMMIT 40) =~ ^[0-9a-f]{40}$ ]] || die "FINAL_COMMIT: need one 40-character hash in the protocol"
 while IFS=: read -r name path; do
-  want=$(tr -d '\r' < "$PROTOCOL" | sed -n "s/^ *$name *= *\([0-9a-f]\{64\}\)\( .*\)\?$/\1/p")
+  want=$(value "$name" 64)
   [ ${#want} -eq 64 ] || die "$name: need exactly one sha256 in the protocol"
   got=$(hash_of "$path")
   [ "$got" = "$want" ] || die "$name: $path is $got, protocol says $want"
@@ -55,56 +74,93 @@ done <<< "$INPUTS"
 [ -f "$H/final/final.sh" ] || die "no $H/final/final.sh"
 ! grep -qE -- '--(oracle2d|eval)([^[:alnum:]_-]|$)' "$H/final/final.sh" ||
   die "final.sh passes --oracle2d (target labels) or --eval (scores during the fit)"
-[ ! -e "$BF/$CFG" ] || die "$BF/$CFG already exists"
 [ -x "$D" ] || die "no $D"
-# the 540 info entries must be the first 540 frames the detector pickle was made from
-$D "cd $R/data/tumtraf-dair && python3 -c 'import pickle; f=lambda n:[i[\"lidar_infos\"][\"LIDAR_TOP\"][\"filename\"] for i in pickle.load(open(n,\"rb\"))]; c=f(\"tumtraf_infos_calib.pkl\"); assert len(c)==540 and c==f(\"tumtraf_infos_val.pkl\")[:540]'" \
-  || die "tumtraf_infos_calib.pkl is not frames 0-539"
 
-# ---- from here on the test counts as started. mkdir without -p is the once-only lock.
-mkdir "$OUT" || die "cannot create $OUT"
-log(){ echo "$(date -u +%FT%TZ)|$*" | tee -a "$OUT/RUN.status"; }
-step(){ local name=$1; shift; log "$name|START"; "$@" > "$OUT/$name.log" 2>&1
-        local rc=$?; log "$name|rc=$rc"; return $rc; }
-stop(){ log "STOPPED before any score|$*"; exit 1; }
-cp "$PROTOCOL" "$OUT/protocol_as_run.md"
-log "protocol|$(hash_of "$PROTOCOL")"
-log "image|$(docker image inspect --format '{{.Id}}' cmpelkk/jetson-llm:latest 2>/dev/null)"
-
-# same config as development, pointed at the 540 frames, writing inside OUT
-sed -e 's#tumtraf_infos_evalsplit\.pkl#tumtraf_infos_calib.pkl#g' \
-    -e "s#^result_root: .*#result_root: $OUT/results#" "$BF/$SRC_CFG" > "$BF/$CFG"
-grep -q "^result_root: $OUT/results" "$BF/$CFG" && ! grep -q evalsplit.pkl "$BF/$CFG" \
-  || stop "held-out config was not rewritten"
-
-# ---- boxes first, for both teachers. No label is read here.
-Y=$OUT/yolo_heldout540.json
-step yolo $D "cd $G/weights && python3 $G/cache_yolo.py $BF/$CFG --weights yolo11m.pt --out $Y" \
-  || stop yolo
-step v5.fit $D "python3 $H/v5/label_free_teacher.py $CFG $PRED --start 0 --yolo $Y --mode teacher --yaw-offset-deg 0 --fit2d --size $H/v5/size_srcLWH.json --mono --out $OUT/v5.pkl" \
-  || stop v5.fit
-step final.fit $D "env CFG=$CFG PRED=$PRED START=0 YOLO=$Y OUT=$OUT/final.pkl bash $H/final/final.sh" \
-  || stop final.fit
-for f in "$Y" "$OUT/v5.pkl" "$OUT/final.pkl"; do
-  [ -s "$f" ] || stop "missing $f"
-  log "output|$(basename "$f")|$(hash_of "$f")"
-done
-
-# ---- score, once
-bad=0
-score(){ local name=$1 pkl=$2 range=$3
-  step "$name.iou" env KITTI_CAR_LOOSE=1 "$D" "python3 $G/eval_subset.py $CFG $pkl $range" || bad=1
-  step "$name.cd" "$D" "python3 $G/cd_ap.py $CFG $pkl --start 0 --label $name" || bad=1
-}
-score baseline "$PRED" "--start 0 --end 540"
-score v5 "$OUT/v5.pkl" "--start 0"
-score final "$OUT/final.pkl" "--start 0"
-log "HELDOUT_DONE|failed_steps=$bad"
-grep -h -A1 'frames, ' "$OUT"/*.cd.log
-cat <<EOF
-Intervals, on the PC, after copying v5.pkl, final.pkl and the detector pickle there:
-  python bootstrap_ci.py --labels <raw TUMTraf> --start 0 --end 540 --held-out --block 2,5,10 \\
+log(){ echo "$(date -u +%FT%TZ)|$*" | tee -a "$A/RUN.status"; }
+stop(){ log "STOPPED before scoring|$*"; echo "nothing was scored; running again makes a new attempt"; exit 1; }
+# step NAME LOGFILE PATTERN command...: OK only if it exits 0 and, given a PATTERN, its log holds it
+step(){ local name=$1 out=$2 pat=$3 rc; shift 3; log "$name|START|${out##*/}"
+  "$@" > "$out" 2>&1; rc=$?
+  if [ $rc -eq 0 ] && { [ -z "$pat" ] || grep -q -- "$pat" "$out"; }; then log "$name|OK"; return 0; fi
+  log "$name|FAILED|rc=$rc"; return 1; }
+config(){ echo "$CDIR/tumtraf_${MODE}_${A##*/}_$1.yaml"; }      # one per attempt and job, never reused
+score(){   # NAME.KIND LOGFILE
+  local name=${1%.*} pkl=$A/${1%.*}.pkl slice="--start 0" start=0
+  [ "$name" != baseline ] || { pkl=$PRED; slice="--start $START --end $END"; start=$START; }
+  if [ "${1#*.}" = iou ]; then
+    step "$1" "$2" 'Car AP@0.50, 0.25, 0.25' "$D" "$EVAL_ENV python3 $G/eval_subset.py $(config "$name") $pkl $slice"
+  else
+    step "$1" "$2" 'mean CD-AP' "$D" "$EVAL_ENV python3 $G/cd_ap.py $(config "$name") $pkl --start $start --label $name"
+  fi; }
+finish(){
+  local s bad=""
+  for s in $STEPS; do grep -q "|$s|OK$" "$A/RUN.status" || bad="$bad $s"; done
+  if [ -n "$bad" ]; then
+    log "INCOMPLETE|not finished:$bad"
+    for s in $bad; do echo "repeat with: bash heldout_eval.sh$FLAG --rescore $s"; done
+    exit 1
+  fi
+  log "${MODE^^}_DONE"
+  grep -h -A1 'frames, ' "$A"/*.cd*.log
+  local held=""; [ $MODE != heldout ] || held=" --held-out"
+  cat <<EOF
+Intervals, on the PC, after copying v5.pkl, final.pkl (from $A) and the detector pickle there:
+  python bootstrap_ci.py --labels <raw TUMTraf> --start $START --end $END$held --block 2,5,10 \\
       baseline=tumtraf_int8_outputs.pkl v5=v5.pkl final=final.pkl
   and again with --min-score 0.45
 EOF
-exit $bad
+  exit 0; }
+
+# ---- repeat one unfinished scoring step, on the same saved predictions and configs
+if [ -n "$RESCORE" ]; then
+  A=$(cat "$MARK"); name=${RESCORE%.*}
+  cmp -s "$PROTOCOL" "$A/protocol_as_run.md" || die "the protocol is not the one that run used"
+  ! grep -q "|$RESCORE|OK$" "$A/RUN.status" || die "$RESCORE already finished; it is not repeated"
+  [ "$name" = baseline ] ||
+    [ "$(hash_of "$A/$name.pkl")" = "$(sed -n "s/.*|output|$name.pkl|//p" "$A/RUN.status")" ] ||
+    die "$name.pkl changed since the run"
+  k=1; while [ -e "$A/$RESCORE.retry$k.log" ]; do k=$((k+1)); done
+  [ "${RESCORE#*.}" != iou ] || [ ! -e "$A/eval_$name" ] || mv "$A/eval_$name" "$A/eval_$name.failed$k"
+  score "$RESCORE" "$A/$RESCORE.retry$k.log"
+  finish
+fi
+
+# ---- a new attempt folder; earlier attempts that never reached scoring are kept
+mkdir -p "$BASE" || die "cannot create $BASE"
+N=1   # a number is free only if neither its folder nor its configs exist (folders may have been deleted)
+until A=$BASE/attempt_$N; [ ! -e "$BF/$(config fit)" ] && mkdir "$A" 2>/dev/null; do
+  N=$((N+1)); [ $N -le 50 ] || die "no free attempt folder"; done
+cp "$PROTOCOL" "$A/protocol_as_run.md" || stop "cannot copy the protocol"
+log "$MODE|frames $START-$((END-1))|protocol $(hash_of "$PROTOCOL")"
+log "image|$(docker image inspect --format '{{.Id}}' cmpelkk/jetson-llm:latest 2>/dev/null)"
+
+# same configs as development, pointed at this run's frames, each with its own evaluator folder
+INFOS=$A/infos.pkl
+for name in fit baseline v5 final; do
+  cfg=$BF/$(config $name)
+  [ ! -e "$cfg" ] || stop "$cfg already exists"
+  sed -e "s#\${dataset_root + \"/tumtraf_infos_[a-z]*[.]pkl\"}#$INFOS#g" \
+      -e "s#^result_root: .*#result_root: $A/eval_$name#" "$BF/$SRC_CFG" > "$cfg"
+  grep -q "^result_root: $A/eval_$name" "$cfg" && grep -q "ann_file: $INFOS" "$cfg" &&
+    ! grep -v '^ *#' "$cfg" | grep -q tumtraf_infos_ || stop "config $name was not rewritten"
+done
+step infos "$A/infos.log" "" "$D" "python3 $H/bootstrap_ci.py --slice-infos $ALL_INFOS $INFOS --start $START --end $END" ||
+  stop "the info file does not give these frames"
+
+# ---- boxes first, for both teachers. No label is scored here.
+Y=$A/yolo.json; FIT=$(config fit)
+step yolo "$A/yolo.log" "" "$D" "cd $G/weights && python3 $G/cache_yolo.py $BF/$FIT --weights yolo11m.pt --out $Y" ||
+  stop yolo
+step v5.fit "$A/v5.fit.log" "" "$D" "python3 $H/v5/label_free_teacher.py $FIT $PRED --start $START --yolo $Y --mode teacher --yaw-offset-deg 0 --fit2d --size $H/v5/size_srcLWH.json --mono --out $A/v5.pkl" ||
+  stop v5.fit
+step final.fit "$A/final.fit.log" "" "$D" "env CFG=$FIT PRED=$PRED START=$START YOLO=$Y OUT=$A/final.pkl bash $H/final/final.sh" ||
+  stop final.fit
+step check "$A/check.log" "final: 540 frames" "$D" "python3 $H/bootstrap_ci.py --check-predictions $INFOS baseline=$PRED@$START v5=$A/v5.pkl final=$A/final.pkl" ||
+  stop "predictions do not match the frames (see check.log)"
+for f in yolo.json v5.pkl final.pkl; do log "output|$f|$(hash_of "$A/$f")"; done
+
+# ---- score, once. The marker is written before the first step that uses a label.
+( set -o noclobber; echo "$A" > "$MARK" ) 2>/dev/null || stop "another run reached scoring first"
+log "SCORING_STARTED"
+for s in $STEPS; do score "$s" "$A/$s.log"; done
+finish

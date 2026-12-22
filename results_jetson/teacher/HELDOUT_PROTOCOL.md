@@ -12,7 +12,9 @@ TUMTraf set (sequences s01 and s02) are scored **once**, by `code/edge/jetson_pa
 | `final` | one configuration chosen on development frames 540-2159, frozen as a folder (below) |
 
 No system reads a target label while it produces boxes. Both teachers use the same YOLO cache
-(`yolo11m.pt`, made during the run) unless `final` builds its own from files in its folder.
+(`yolo11m.pt`, made during the run) unless `final` builds its own, with weights from its folder or
+the hashed `yolo11m.pt`. If `final` uses later frames of a recording (tracking, pooled maps), it is
+reported as **offline**, beside an online `v5`.
 
 ## Metrics
 
@@ -29,7 +31,8 @@ No system reads a target label while it produces boxes. Both teachers use the sa
 ## Comparisons, and what counts as success
 
 Intervals are 95% paired bootstrap intervals from `bootstrap_ci.py` (2000 draws, seed 0), resampling
-blocks of time within each sequence, at block lengths of **2, 5 and 10 s**.
+blocks of time within each sequence, at block lengths of **2, 5 and 10 s**. The three lengths are a
+sensitivity rule on one set of frames, not three independent tests.
 
 1. **The gain holds:** `v5 - baseline` in the primary metric.
 2. **The final configuration improves on v5:** `final - v5`, claimed only if 1 succeeds.
@@ -42,8 +45,10 @@ On 540 frames a gain of a few points over v5 may well come out "not shown".
 ## Reported whatever the outcome
 
 All five metrics and the four distance thresholds for all three systems; `final - baseline`; the
-intervals at 2, 5 and 10 s; per-sequence centre-distance AP; the sensitivity rows; GT and
-prediction counts; every hash, the run log, and any crash or restart. The intervals are computed
+intervals at 2, 5 and 10 s; per-sequence values **and differences**; the sensitivity rows; GT,
+prediction and **distinct-car** counts; every hash, the run logs of every attempt, and any crash or
+restart. As a descriptive extra with no claim: **one-to-one recall within 2 m at 1 false positive
+per frame** (equal scores stand or fall together). The intervals are computed
 on the PC from the saved outputs, and their GT counts and point estimates must equal the board's
 `cd_ap.py` output (to two decimals). A mismatch is reported and explained.
 
@@ -51,9 +56,21 @@ on the PC from the saved outputs, and their GT counts and point estimates must e
 
 - **No re-tuning.** None of the three systems, the cut, the metrics or the criteria changes, and
   nothing is rescored with a variant. A later improvement needs a recording not yet opened.
-- The script refuses a second run. If a step fails **before any score is printed**, the lead may
-  delete `godeye/out/heldout` and the generated `tumtraf_heldout.yaml`, record why, and restart.
-  If a scoring step fails, only that step is repeated, on the saved output.
+- The script writes `out/heldout/SCORING_STARTED` just before the first step that uses a label.
+  **Before it**, a failed run is restarted and gets a new `attempt_N` folder; earlier folders and
+  their logs are kept, and the reason is recorded. **After it**, a full run is refused: only a
+  scoring step that did not finish is repeated (`--rescore <system>.<iou|cd>`), on the same saved
+  predictions, keeping its partial log. `HELDOUT_DONE` is written only when all six steps finished.
+- Before the marker, all three prediction files must hold exactly the 540 frame tokens, in order
+  and without repeats, with finite boxes of shape (n, 9) and finite scores.
+
+## Rehearsal (required before the real run)
+
+`bash heldout_eval.sh --rehearsal` runs the same script, the same frozen inputs and all three
+systems on **development frames 1327-1866** (270 of s03, 270 of s04), with its own output folder
+(`out/rehearsal`), config names and approval file (`REHEARSAL_APPROVED`). It reads nothing of
+frames 0-539. Its numbers are not results. To rehearse again after scoring started, delete
+`out/rehearsal`.
 
 ## Known limits
 
@@ -77,19 +94,23 @@ on the PC from the saved outputs, and their GT counts and point estimates must e
 On the board, under `/home/sjsujetson/godeye/heldout/`: this file, `heldout_eval.sh`,
 `bootstrap_ci.py`, `v5/` and `final/`. Copy code with `git show <commit>:<path>` so it keeps LF line
 endings (a Windows checkout adds CRLF, which breaks the shell script and changes hashes). Run
-`bash heldout_eval.sh --hashes` there to get the values (it runs nothing). The test starts only when every blank is filled and matches, and a file named
-`HELDOUT_APPROVED` sits beside this one.
+`bash heldout_eval.sh --hashes` there to get the values (it runs nothing). The test starts only when
+every blank is filled and matches, and `HELDOUT_APPROVED` beside this file holds the sha256 of the
+filled file (`sha256sum HELDOUT_PROTOCOL.md > HELDOUT_APPROVED`), so any later edit needs a new
+approval.
 
 `final/` holds `final.sh` and every file it needs beyond the hashed ones. It is run inside the
-container with `CFG`, `PRED` (all 2,160 frames), `START` (0 here, 540 on development), `YOLO` and
-`OUT` set, and must write to `$OUT` one prediction entry per frame of `CFG`, for example:
+container with `CFG`, `PRED` (all 2,160 frames), `START` (the first frame of `CFG`: 0 here, 1327 in
+rehearsal, 540 on all development frames), `YOLO` and `OUT` set. It takes its frames and sequence
+boundaries from `CFG`, assumes no split, keeps intermediate files beside `$OUT` (never inside
+`final/`), and writes to `$OUT`, with `mmcv.dump`, one prediction entry per frame of `CFG`, e.g.:
 
     python3 "$(dirname "$0")/label_free_teacher.py" "$CFG" "$PRED" --start "$START" --yolo "$YOLO" <args> --out "$OUT"
 
 For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
 `b59d7a00067fbc077cd7822dc72c4d21eda44a39705a82a41d21fcafd539e79b`.
 
-    FINAL_COMMIT   = ________   (git commit the final folder came from)
+    FINAL_COMMIT   = ________   (full 40-character git commit the final folder came from)
     RUN_SCRIPT     = ________
     BOOTSTRAP      = ________
     V5_CODE        = ________
@@ -102,4 +123,4 @@ For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
     CD_AP          = ________
     EVAL_SUBSET    = ________
     EVAL_CONFIG    = ________
-    HELDOUT_INFOS  = ________
+    INFOS          = ________

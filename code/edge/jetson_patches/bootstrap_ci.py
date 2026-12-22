@@ -6,7 +6,10 @@ within each sequence), or a whole sequence (--sequences). Every system is scored
 same draw, so differences are paired. Intervals are 95% percentile bootstrap.
 
 AP is cd_ap.py's definition. A prediction is matched only inside its own frame, so it
-is matched once and each replicate just repeats it as often as its frame was drawn.
+is matched once; a replicate repeats it as often as its frame was drawn, ranked as a
+dataset with copied frames would rank it (equal scores alternate by frame copy).
+Also reported, descriptive only: one-to-one recall within 2 m at one false positive per
+frame, per-sequence differences and the number of distinct cars.
 
 GT comes from the raw TUMTraf OpenLABEL files, with the same frame order, camera
 scoping and car class as tumtraf_to_dair.py. Label files outside the requested frames
@@ -17,6 +20,10 @@ are not opened. numpy only: the prediction pickles are read without torch.
   python bootstrap_ci.py --self-check
 
 A pickle holds either every frame of the recording or exactly frames start..end-1.
+
+heldout_eval.sh also uses it on the board, before any label is scored:
+  python3 bootstrap_ci.py --slice-infos val.pkl infos.pkl --start 0 --end 540
+  python3 bootstrap_ci.py --check-predictions infos.pkl --start 0 int8.pkl@0 v5=v5.pkl
 """
 import argparse
 import ast
@@ -29,6 +36,7 @@ import pathlib
 import pickle
 import re
 import struct
+import types
 
 import numpy as np
 
@@ -104,12 +112,40 @@ class _Outer(pickle.Unpickler):
         raise pickle.UnpicklingError(f"blocked {module}.{name}")
 
 
+def load_raw(path):
+    with open(path, "rb") as fh:
+        return _Outer(fh).load()
+
+
 def load_outputs(path):
     """[(boxes (n,9), scores, labels)] per frame."""
-    with open(path, "rb") as fh:
-        raw = _Outer(fh).load()
     return [(np.asarray(r["boxes_3d"].tensor), np.asarray(r["scores_3d"]),
-             np.asarray(r["labels_3d"])) for r in raw]
+             np.asarray(r["labels_3d"])) for r in load_raw(path)]
+
+# ---------------------------------------------------------------- board checks
+
+
+def slice_infos(src, start, end, dst):
+    """Frames start..end-1 of the board's info file, refused unless the tokens say so."""
+    with open(src, "rb") as fh:             # the board's own file, so plain pickle
+        infos = pickle.load(fh)[start:end]
+    frames = [int(i["sample_token"].rsplit("/", 1)[-1].split(".")[0]) for i in infos]
+    assert frames == list(range(start, end)), f"{src} does not give frames {start}..{end - 1}"
+    with open(dst, "wb") as fh:
+        pickle.dump(infos, fh)
+
+
+def check_entries(entries, tokens):
+    """Raise unless there is exactly one well-formed prediction per token, in order."""
+    assert len(set(tokens)) == len(tokens), "repeated frame token"
+    assert len(entries) == len(tokens), f"{len(entries)} entries for {len(tokens)} frames"
+    for r, token in zip(entries, tokens):
+        assert r["metas"]["token"] == token, f"frame {token}: entry is for {r['metas']['token']}"
+        b = np.asarray(r["boxes_3d"].tensor)
+        s, labels = np.asarray(r["scores_3d"]), np.asarray(r["labels_3d"])
+        assert b.ndim == 2 and b.shape[1] == 9, f"frame {token}: box shape {b.shape}, not (n, 9)"
+        assert s.shape == labels.shape == (len(b),), f"frame {token}: boxes, scores, labels differ in number"
+        assert np.isfinite(b).all() and np.isfinite(s).all(), f"frame {token}: non-finite box or score"
 
 # ---------------------------------------------------------------- ground truth
 
@@ -138,30 +174,32 @@ def in_range(xy):
 
 
 def load_gt(root, start, end):
-    """Car centres, sequence name and timestamp (s) for frames start..end-1."""
+    """Car centres, track ids, sequence name and timestamp (s) for frames start..end-1."""
     files = sorted(pathlib.Path(root).glob(
         "a9_dataset_r02_s0*/a9_dataset_r02_s0*/labels_point_clouds/" + LID + "/*.json"))
     total = len(files)
     assert 0 <= start < end <= total, f"frames {start}..{end} of {total} label files"
-    gts, seqs, times = [], [], []
+    gts, ids, seqs, times = [], [], [], []
     for path in files[start:end]:
         ol = json.loads(path.read_text(encoding="utf-8"))["openlabel"]
         T = np.array(ol["coordinate_systems"][CAM]["pose_wrt_parent"]["matrix4x4"]).reshape(4, 4)
         ip = ol["streams"][CAM]["stream_properties"]["intrinsics_pinhole"]
         K = np.array(ip["camera_matrix_3x4"]).reshape(3, 4)[:, :3]
-        xy = []
-        for ob in next(iter(ol["frames"].values())).get("objects", {}).values():
+        xy, keys = [], []
+        for key, ob in next(iter(ol["frames"].values())).get("objects", {}).items():
             od = ob["object_data"]
             cub = od.get("cuboid", {}).get("val")
             if cub and od["type"] in CAR_TYPES and _in_image(
                     cub, T[:3, :3], T[:3, 3], K, int(ip["width_px"]), int(ip["height_px"])):
                 xy.append(cub[:2])
+                keys.append(key)
         xy = np.asarray(xy, np.float32).reshape(-1, 2)
         gts.append(xy[in_range(xy)])
+        ids.append([k for k, keep in zip(keys, in_range(xy)) if keep])
         sec, nsec = re.match(r"(\d+)_(\d+)", path.name).groups()
         seqs.append(path.parents[2].name[-3:])
         times.append(int(sec) + int(nsec) * 1e-9)
-    return gts, np.array(seqs), np.array(times), total
+    return gts, ids, np.array(seqs), np.array(times), total
 
 # ---------------------------------------------------------------- matching and AP
 
@@ -181,7 +219,11 @@ def car_predictions(outputs, min_score=None):
 
 
 def match(scores, frames, xy, gts):
-    """cd_ap.py's greedy matching. Returns frames in score order and tp (thr, n)."""
+    """cd_ap.py's greedy matching. In score order: frames, tp (thr, n), tie run, scores.
+
+    A run is the equal-scored detections of one frame, which are adjacent because
+    predictions arrive frame by frame and the sort is stable.
+    """
     order = np.argsort(-scores, kind="stable")
     tp = np.zeros((len(THRESHOLDS), len(order)))
     for t, thr in enumerate(THRESHOLDS):
@@ -196,7 +238,9 @@ def match(scores, frames, xy, gts):
             if d[j] < thr:
                 tp[t, k] = 1
                 taken[f][j] = True
-    return frames[order], tp
+    f, s = frames[order], scores[order]
+    run = np.cumsum(np.r_[True, (f[1:] != f[:-1]) | (s[1:] != s[:-1])])[:len(f)]
+    return f, tp, run, s
 
 
 def ap_at(tp, npos):
@@ -210,12 +254,34 @@ def ap_at(tp, npos):
     return float(np.mean(prec_i)) / 0.9
 
 
+def ranked(matched, weights):
+    """Detection indices as a dataset with frame i copied weights[i] times ranks them.
+
+    Within a run of equal scores the whole run is repeated (TP FP TP FP), not each
+    detection (TP TP FP FP).
+    """
+    frames, _, run, _ = matched
+    reps = weights[frames]
+    rep = np.repeat(np.arange(len(frames)), reps)
+    copy = np.arange(len(rep)) - np.repeat(np.cumsum(reps) - reps, reps)
+    return rep[np.lexsort((copy, run[rep]))]
+
+
 def score(matched, ngt, weights):
     """AP in percent per threshold, with frame i counted weights[i] times."""
-    frames, tp = matched
-    rep = np.repeat(np.arange(len(frames)), weights[frames])
+    rep = ranked(matched, weights)
     npos = int(ngt @ weights)
-    return [100 * ap_at(row[rep], npos) for row in tp]
+    return [100 * ap_at(row[rep], npos) for row in matched[1]]
+
+
+def recall_1fp(matched, ngt, weights):
+    """Percent of cars found one-to-one within 2 m before false positives exceed one per
+    frame. Equal scores stand or fall together, since no threshold separates them."""
+    rep = ranked(matched, weights)
+    tp, s = matched[1][THRESHOLDS.index(2.0)][rep], matched[3][rep]
+    over = np.flatnonzero(np.cumsum(tp == 0) > weights.sum())
+    end = np.searchsorted(-s, -s[over[0]]) if len(over) else len(s)
+    return 100 * tp[:end].sum() / max(int(ngt @ weights), 1)
 
 # ---------------------------------------------------------------- resampling
 
@@ -301,11 +367,34 @@ def self_check():
         tied = rng.integers(0, 5, len(frames)) / 5.0
         assert np.allclose(score(match(tied, frames, xy, gts), ngt, ones),
                            reference(tied, frames, xy, gts, ones)), "point estimate"
-        # distinct scores: a weighted replicate equals physically duplicated frames
-        s = rng.random(len(frames))
+        # a weighted replicate equals physically duplicated frames, ties or not
         w = resample([("q", f // 5) for f in range(len(gts))], 1, trial)[0]
-        assert np.allclose(score(match(s, frames, xy, gts), ngt, w),
-                           reference(s, frames, xy, gts, w)), "replicate"
+        for s in (rng.random(len(frames)), tied):
+            assert np.allclose(score(match(s, frames, xy, gts), ngt, w),
+                               reference(s, frames, xy, gts, w)), "replicate"
+
+    # one TP and one FP tied, frame drawn twice: TP FP TP FP, not TP TP FP FP
+    one = match(np.array([0.7, 0.7]), np.array([0, 0]), np.array([[0.0, 0], [9, 0]]), [np.zeros((1, 2))])
+    assert one[1][0][ranked(one, np.array([2]))].tolist() == [1, 0, 1, 0]
+    # recall at 1 FP/frame: a tie group that crosses the budget is left out whole
+    m = match(np.array([0.9, 0.5, 0.5, 0.5]), np.zeros(4, int),
+              np.array([[0.0, 0], [9, 0], [20, 0], [5, 0]]), [np.array([[0.0, 0], [5.0, 0]])])
+    assert recall_1fp(m, np.array([2]), np.array([1])) == 50
+
+    def entry(token, width=9, value=0.0):
+        boxes = types.SimpleNamespace(tensor=np.full((1, width), value))
+        return {"metas": {"token": token}, "boxes_3d": boxes,
+                "scores_3d": np.array([0.5]), "labels_3d": np.array([0])}
+
+    check_entries([entry("a"), entry("b")], ["a", "b"])
+    for entries in ([entry("b"), entry("a")], [entry("a")], [entry("a"), entry("a")],
+                    [entry("a"), entry("b", width=7)], [entry("a"), entry("b", value=np.nan)]):
+        try:
+            check_entries(entries, ["a", "b"])
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("bad predictions accepted")
 
     seqs = np.repeat(["a", "b"], [40, 20])
     units = time_blocks(seqs, np.arange(60) * 0.1, 1.0)
@@ -352,20 +441,41 @@ def main() -> int:
     ap.add_argument("--held-out", action="store_true",
                     help=f"required to score any frame below {HELD_OUT_END}")
     ap.add_argument("--self-check", action="store_true")
+    ap.add_argument("--slice-infos", nargs=2, metavar=("SRC", "DST"))
+    ap.add_argument("--check-predictions", metavar="INFOS",
+                    help="systems are name=pkl, or name=pkl@first_entry for a longer pickle")
     args = ap.parse_args()
     if args.self_check:
         self_check()
+        return 0
+    if args.slice_infos:
+        slice_infos(args.slice_infos[0], args.start, args.end, args.slice_infos[1])
+        return 0
+    if args.check_predictions:
+        with open(args.check_predictions, "rb") as fh:
+            tokens = [i["sample_token"] for i in pickle.load(fh)]
+        for spec in args.systems:
+            name, _, path = spec.partition("=")
+            path, at, offset = path.partition("@")
+            entries = load_raw(path)
+            if at:
+                entries = entries[int(offset):int(offset) + len(tokens)]
+            check_entries(entries, tokens)
+            print(f"{name}: {len(entries)} frames match the tokens, boxes (n, 9), all finite")
         return 0
     if not args.systems or args.labels is None or args.start is None or args.end is None:
         ap.error("need --labels, --start, --end and at least one name=outputs.pkl")
     if args.start < HELD_OUT_END and not args.held_out:
         ap.error(f"frames below {HELD_OUT_END} are held out (see HELDOUT_PROTOCOL.md)")
 
-    gts, seqs, times, total = load_gt(args.labels, args.start, args.end)
+    gts, ids, seqs, times, total = load_gt(args.labels, args.start, args.end)
     ngt = np.array([len(g) for g in gts])
     ones = np.ones(len(gts), int)
+    def cars(q=None):
+        return len({(seqs[i], k) for i, keys in enumerate(ids) if q in (None, seqs[i]) for k in keys})
+
     print(f"frames {args.start}..{args.end - 1}: {len(gts)} frames, {ngt.sum()} GT car, "
-          f"score cut {args.min_score}, seed {args.seed}")
+          f"{cars()} distinct cars, score cut {args.min_score}, seed {args.seed}")
     matched = {}
     for spec in args.systems:
         name, sep, path = spec.partition("=")
@@ -379,13 +489,18 @@ def main() -> int:
         per = score(matched[name], ngt, ones)
         print(f"  {name}: {len(preds[0])} predictions  "
               + "  ".join(f"@{t:g}m {a:6.2f}" for t, a in zip(THRESHOLDS, per))
-              + f"   | mean CD-AP {np.mean(per):6.2f}")
+              + f"   | mean CD-AP {np.mean(per):6.2f}"
+              + f"   | recall@1FP/frame {recall_1fp(matched[name], ngt, ones):5.1f}")
 
-    print("\nby sequence (point estimates)")
+    print("\nby sequence (point estimates): CD-AP, and recall@1FP/frame in brackets")
     for q in sorted(set(seqs)):
         w = (seqs == q).astype(int)
-        print(f"  {q}: {w.sum()} frames, {ngt @ w} GT  "
-              + "  ".join(f"{n} {np.mean(score(m, ngt, w)):6.2f}" for n, m in matched.items()))
+        cd = {n: np.mean(score(m, ngt, w)) for n, m in matched.items()}
+        rec = {n: recall_1fp(m, ngt, w) for n, m in matched.items()}
+        print(f"  {q}: {w.sum()} frames, {ngt @ w} GT, {cars(q)} distinct cars  "
+              + "  ".join(f"{n} {cd[n]:6.2f} ({rec[n]:.1f})" for n in matched))
+        for a, b in itertools.combinations(matched, 2):
+            print(f"      {b + ' - ' + a:<24} diff {cd[b] - cd[a]:+6.2f} ({rec[b] - rec[a]:+.1f})")
 
     for sec in map(float, args.block.split(",")):
         report(f"time blocks of {sec:g} s", time_blocks(seqs, times, sec),
