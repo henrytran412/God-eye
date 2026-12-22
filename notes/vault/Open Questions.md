@@ -14,7 +14,8 @@ fine-tune the detection head** on unlabeled target frames, backbone frozen.
 
 - First experiment here that trains weights
 - Feasible on the [[Jetson]] for the head alone, but slow
-- The obvious use of the 540-frame calibration split, which no result has touched
+- The obvious use of the 540-frame calibration split, on which no teacher AP has been
+  recorded
 
 ## 2. Recover the cars the fitter drops
 
@@ -25,8 +26,8 @@ remaining gain.==
 
 ## 3. Recall before box quality
 
-Perfect boxes on everything currently detected reach only 14.10, because 77% of objects
-are never found. Until detection improves, box-refinement is capped at a fifth of source
+Perfect boxes on everything currently detected reach only 14.10, because 79% of objects
+have no prediction within 2.5 m at score >= 0.4 (21.2% have one). Until detection improves, box-refinement is capped at a fifth of source
 performance. This orders the whole programme.
 
 ## 4. Things the measurements cannot yet separate

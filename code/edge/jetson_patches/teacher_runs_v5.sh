@@ -1,6 +1,6 @@
 #!/bin/bash
 # v5: recover the cars YOLO finds but LiDAR barely touches, via the ground plane.
-# Same airtight priors as v4 (all from source labels). Waits for v4 to free the evaluator.
+# Same source-label size priors as v4. Waits for v4 to free the evaluator.
 set -u
 R=/home/sjsujetson; T=$R/godeye/out/teacher; D=$R/godeye/dock.sh
 TCFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml

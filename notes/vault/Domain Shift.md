@@ -24,14 +24,15 @@ on [[Datasets#TUMTraf Intersection|TUMTraf]] (Munich). Zero-shot, no recalibrati
 
 Scored by nuScenes centre distance, the loosest standard metric, the target still
 reads **6.45** against **95.51** in-domain. For each target GT car, the nearest
-prediction within 2 m was:
+prediction within 2 m (INT8 model, 1,620 scored frames, predictions of any class,
+scores down to 0.10) was:
 
 - a car — 23.0%
 - **nothing at all — 73.7%**
 - some other class — ~3%
 
-In-domain, 98.7% of cars get a car prediction. ==The detector does not see
-three-quarters of the target cars.==
+In-domain, 98.7% of cars get a car prediction. ==The detector places nothing within
+2 m of three-quarters of the target cars.==
 
 ## Input differences, measured
 

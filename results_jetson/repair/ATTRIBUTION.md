@@ -62,7 +62,10 @@ scored. That ceiling falls from 71.74 to 14.10.
 | | in-domain | cross-domain |
 |---|---|---|
 | predictions per frame (score ≥ 0.4) | 18.7 | 2.5 |
-| GT objects with a prediction within 2.5 m | **76.5%** | **22.9%** |
+| nearby predictions (score ≥ 0.4, within 2.5 m) per 100 labelled objects | **76.5** | **22.9** |
+
+The second row counts predictions, not objects (all classes, INT8, 2,160 frames
+on the target), so two predictions near one object count twice.
 
 Decomposing the Car drop of 68.91 AP:
 
@@ -79,7 +82,8 @@ overwhelmingly for Car.
 Matched car pairs, score ≥ 0.4: yaw median −0.83°, **std 22.26°, only 35.0%
 within ±5°**. Alongside it, car height is under-predicted by 21%
 (pred/GT 0.786) and car z sits 0.49 m below truth. So orientation really does
-degrade. It simply cannot move AP while 77% of objects go undetected.
+degrade. It simply cannot move AP while 79% of target objects have no prediction
+within 2.5 m at score ≥ 0.4 (only 21.2% have one).
 
 ## Repairs tried so far
 
@@ -121,9 +125,12 @@ Sweeping the operating point on **both** domains:
 | 0.10 | 2.20 | 43.25 | 44.60 | — | — | — |
 | 0.01 | 2.20 | 43.25 | 44.60 | — | — | — |
 
-**The source gains as much as the target** (Ped +1.10 source against +0.14
-target; Cyc +1.23 against +0.84), so this is ordinary threshold tuning, not a
-domain-shift repair. 0.10 and 0.01 are identical because the head stops emitting
+**The source's Pedestrian and Cyclist gain at least as much as the target's**
+(Ped +1.10 source against +0.14 target; Cyc +1.23 against +0.84), so for those
+two classes this is ordinary threshold tuning. **Its Car does not**: 69.70 →
+69.65 on the source against 1.83 → 2.30 on the target. That +0.47 is small,
+plateaus (2.20 at 0.10 and 0.01) and has no confidence interval, so it is not a
+working repair. 0.10 and 0.01 are identical because the head stops emitting
 below its own 0.1 floor.
 
 The conclusion is the unwelcome one: the predictions hidden below 0.45 are
@@ -263,7 +270,7 @@ evidence; this is that trap, met directly, on our own data.
 | — | baseline (DAIR-calibrated INT8) | **1.83** | — |
 | 1 | INT8 recalibrated on unlabeled target frames | 0.15 | worse |
 | 2 | detection-head threshold 0.1 → 0.05 | 1.83 | no effect |
-| 3 | evaluator operating point 0.45 → 0.20 | **2.30** | +0.47, **but the source gains equally** |
+| 3 | evaluator operating point 0.45 → 0.20 | **2.30** | +0.47, **small, no interval**; source Ped/Cyc gain too, source Car does not |
 | 4 | intensity replaced by a constant | 0.23 | much worse |
 | 5 | camera input blanked | 0.00 | total collapse |
 | 6 | input thinned to target density (in-domain control) | 64.58 | density costs only 5.12 |
@@ -271,9 +278,11 @@ evidence; this is that trap, met directly, on our own data.
 | 8 | z shift, seven points | ≤ 2.08 | no misalignment peak |
 | 9 | z = −0.50 on the full split | 1.32 | worse; the peak was noise |
 
-The single positive, repair 3, helps the source domain as much as the target, so
-it is threshold tuning rather than domain adaptation. **The net domain-specific
-improvement from nine training-free interventions is zero.**
+The only gain on Car that holds on the full split is repair 3's +0.47 AP. The
+source's Car does not share it (69.70 → 69.65), though its Pedestrian and Cyclist
+gain at least as much as the target's. It is small, plateaus (2.20 at 0.10 and
+0.01) and has no confidence interval. **None of the nine training-free
+interventions is a working repair for Car.**
 
 That is the finding. The failure is conjunctive — several components degrade
 moderately at once and Car's IoU 0.5 threshold converts that into a total loss —
@@ -284,8 +293,9 @@ evidence-backed case for compute next year rather than an assumption.
 ### Still open
 
 - Whether the converter drops or misplaces target objects has not been ruled out
-  as a contributor to the 22.9% match rate, though the calibration audit and the
-  z sweep both came back clean.
+  as a contributor to the low match rate (22.9 nearby predictions per 100
+  labelled objects), though the calibration audit and the z sweep both came back
+  clean.
 - The camera-scale gap (1.69× focal length, 2.2× median object depth) is
   measured but untested as a cause; testing it needs a resized-input experiment
   or retraining.

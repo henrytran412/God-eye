@@ -11,9 +11,11 @@ trained on, and can it be repaired without labels there.
 
 > [!abstract] The one-line result
 > Detection does not degrade gracefully: Car accuracy falls **69.70 -> 1.83**. No
-> single component explains it, nine training-free repairs recovered nothing, and a
-> label-free teacher built from a frozen 2D model plus raw LiDAR gets Car to
-> **27.21** centre-distance AP without training or target labels.
+> single component explains it, none of nine training-free repairs recovered Car
+> (best +0.47 AP), and a label-free teacher built from a frozen 2D model plus raw
+> LiDAR gets Car from 6.45 to **27.21** centre-distance AP without training. It reads
+> no target labels when it runs; its design was compared using target labels, so a
+> held-out test is still needed.
 
 ## Start here
 

@@ -28,9 +28,9 @@ REPAIRS = [
     ("Head threshold", 1.83, "no effect",
      "The detection head discards proposals below 0.1, which might be erasing real detections.",
      "Two more boxes per frame, not one digit of movement. `result2kitti.py:253` cuts at 0.45 *before* AP is computed, so the head's floor never reaches the metric."),
-    ("Operating point", 2.30, "not adaptation",
+    ("Operating point", 2.30, "marginal",
      "That 0.45 cut was chosen where the median score is 0.987; on the target the median is 0.286, so it discards 64% of predictions.",
-     "Car +0.47 then plateaus, but the **source domain gains as much** (Ped +1.10 source vs +0.14 target). Threshold tuning, not domain adaptation."),
+     "Car +0.47 then plateaus (2.20 at 0.10 and 0.01), with no confidence interval. The **source's Pedestrian and Cyclist gain at least as much** (Ped +1.10 source vs +0.14 target); its Car does not (69.70 -> 69.65). Too small to call a repair."),
     ("Intensity neutralised", 0.23, "much worse",
      "PointPillars consumes intensity as a feature and two lidars report it differently.",
      "The medians already agree (13 vs 11). Blanking it cost Pedestrian 43.11 -> 19.03, so the channel carries signal."),
@@ -56,10 +56,10 @@ TEACHER = [
     ("Baseline", 1.83, 3.69, 6.26, 9.21, 6.45, "V2XFusion unchanged."),
     ("Teacher, LiDAR only", 1.42, 9.22, 11.87, 24.02, 14.71, "YOLO frustum + minimum-area rectangle."),
     ("+ 2D refinement", 0.97, 14.19, 24.25, 36.79, 24.10, "Box slid until its projection matches the 2D box. Used leaked size priors."),
-    ("Source priors", 2.00, 18.16, 27.02, 36.51, 24.75, "**Airtight.** Every prior from source labels."),
-    ("+ ground-plane lift", 1.95, 17.87, 27.98, 37.57, 27.21, "**Airtight, best.** Recovers boxes with too few points."),
+    ("Source priors", 2.00, 18.16, 27.02, 36.51, 24.75, "Size priors from source labels. Development result: variants were compared on these frames."),
+    ("+ ground-plane lift", 1.95, 17.87, 27.98, 37.57, 27.21, "**Highest CD-AP.** Recovers boxes with too few points. Development result."),
     ("+ LiDAR height floor", 3.77, 18.63, 29.20, 36.61, 25.06, "Upper reference only: the height estimate was trusted after a target-label check."),
-    ("Oracle: perfect 2D", 5.22, 14.90, 24.82, 33.40, 25.49, "Ceiling of LiDAR fitting given a flawless 2D detector."),
+    ("Oracle: perfect 2D", 5.22, 14.90, 24.82, 33.40, 25.49, "LiDAR fitting given a flawless 2D detector. Not a ceiling: v4 and v5 beat it on BEV@0.5 and both IoU 0.25 columns. Used leaked size priors."),
 ]
 
 SUBSTITUTION = [
@@ -97,9 +97,11 @@ trained on, and can it be repaired without labels there.
 
 > [!abstract] The one-line result
 > Detection does not degrade gracefully: Car accuracy falls **69.70 -> 1.83**. No
-> single component explains it, nine training-free repairs recovered nothing, and a
-> label-free teacher built from a frozen 2D model plus raw LiDAR gets Car to
-> **27.21** centre-distance AP without training or target labels.
+> single component explains it, none of nine training-free repairs recovered Car
+> (best +0.47 AP), and a label-free teacher built from a frozen 2D model plus raw
+> LiDAR gets Car from 6.45 to **27.21** centre-distance AP without training. It reads
+> no target labels when it runs; its design was compared using target labels, so a
+> held-out test is still needed.
 
 ## Start here
 
@@ -165,14 +167,15 @@ on [[Datasets#TUMTraf Intersection|TUMTraf]] (Munich). Zero-shot, no recalibrati
 
 Scored by nuScenes centre distance, the loosest standard metric, the target still
 reads **6.45** against **95.51** in-domain. For each target GT car, the nearest
-prediction within 2 m was:
+prediction within 2 m (INT8 model, 1,620 scored frames, predictions of any class,
+scores down to 0.10) was:
 
 - a car — 23.0%
 - **nothing at all — 73.7%**
 - some other class — ~3%
 
-In-domain, 98.7% of cars get a car prediction. ==The detector does not see
-three-quarters of the target cars.==
+In-domain, 98.7% of cars get a car prediction. ==The detector places nothing within
+2 m of three-quarters of the target cars.==
 
 ## Input differences, measured
 
@@ -224,8 +227,9 @@ nothing, three recover +13.31.
 ## The recall ceiling
 
 Even with every matched box made perfect, cross-domain AP reaches only **14.10**,
-because just **22.9%** of target objects get any prediction within 2.5 m against
-**76.5%** in-domain. Box quality cannot be repaired on objects never found.
+because the target has just **22.9** nearby predictions per 100 labelled objects against
+**76.5** in-domain (score >= 0.4, within 2.5 m). Box quality cannot be repaired on
+objects never found.
 
 Decomposing the 68.91 AP Car drop: ~84% ceiling collapse (detection), ~16% box quality.
 
@@ -241,11 +245,11 @@ NOTES["Metrics.md"] = fm("Metrics", ["method", "metrics"]) + """# Metrics
 
 ## The three in use
 
-| metric | what it demands | baseline | best achieved |
+| metric | what it demands | baseline | best reportable |
 |---|---|---|---|
-| **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 1.95 |
-| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **17.87** |
-| **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** |
+| **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 2.00 (v4) |
+| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **18.16** (v4) |
+| **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** (v5) |
 
 Prof. Liu's `ngperception` TUTORIAL reports centre distance, where his own model reads
 0.467 by centre distance against 0.157 by IoU 0.5. The "usually around 30%" expectation
@@ -281,9 +285,10 @@ Nine training-free interventions, in the order they ran. Each was chosen by what
 previous one ruled out, so the sequence is the argument.
 
 """ + tbl(["Attempt", "Car 3D@0.5", "Verdict"], rows) + """
-> [!failure] Net domain-specific improvement: zero
-> The only positive — lowering the evaluator's operating point, +0.47 — helps the
-> **source** domain just as much, so it is threshold tuning rather than adaptation.
+> [!failure] No working repair for Car
+> The only gain on the full split — lowering the evaluator's operating point, +0.47 —
+> is small, plateaus and has no confidence interval. The **source's** Pedestrian and
+> Cyclist gain at least as much from it; its Car does not.
 
 ## Why none of them worked
 
@@ -329,15 +334,17 @@ frozen 2D foundation models for semantics. This applies the same recipe to detec
 4. **Ground-plane lift** for boxes with too few points: the 2D box's bottom edge is
    projected onto the mapped road surface.
 
-Nothing is trained. No target label is read. V2XFusion's Pedestrian and Cyclist
-predictions pass through untouched, so any change in the Car row is the teacher's doing.
+Nothing is trained. No target label is read at run time; target labels were used to
+compare variants during development. V2XFusion's Pedestrian and Cyclist predictions
+pass through untouched, so any change in the Car row is the teacher's doing.
 
 """ + tbl(["Run", "3D@0.5", "BEV@0.5", "3D@0.25", "BEV@0.25", "CD-AP", "Note"],
           [[n, f"{a:.2f}", f"{b:.2f}", f"{c:.2f}", f"{d:.2f}", f"**{e:.2f}**", note]
            for n, a, b, c, d, e, note in TEACHER]) + """
-> [!success] Best airtight result
-> **CD-AP 6.45 -> 27.21** (4.2x), **BEV@0.5 3.69 -> 17.87** (4.8x), using only
-> source-domain priors. At the 4 m threshold, CD-AP reaches **50.53**.
+> [!success] Best development result
+> **CD-AP 6.45 -> 27.21** (4.2x), **BEV@0.5 3.69 -> 17.87** (4.8x), with size priors
+> from source labels. No target label is read at run time, but variants were compared
+> using target labels on these frames. At the 4 m threshold, CD-AP reaches **50.53**.
 
 > [!warning] Strict 3D barely moves
 > 1.83 -> 1.95. IoU 0.5 in 3D needs height, elevation and footprint near-exact at once,
@@ -378,8 +385,10 @@ and because a reader of the older documents will otherwise trust them.
 > it could fit, which is a cheap remaining gain.
 
 > [!bug] "Target cars are 1.70 m tall"
-> Inferred from a ratio mid-session. Measured: **1.50 m** against the source's 1.40 m.
-> So the height difference explains little of the 0.786x under-prediction.
+> Inferred from a ratio mid-session. The labelled median depends on the frames:
+> **1.50 m** on the 540 calibration frames, **1.70 m** on the 1,620 scored frames,
+> against about 1.40 m on the source. The effect of that difference on the 0.786x
+> under-prediction has not been re-assessed.
 
 > [!bug] "The point cloud ground sits ~1 m below the labels"
 > Read off a z-histogram. Measured directly, points and labels agree vertically:
@@ -392,6 +401,22 @@ and because a reader of the older documents will otherwise trust them.
 > The "perfect 2D box" oracle initially drew GT boxes rotated 90 degrees, so it looked
 > worse than the real detector. A gate comparing both yaw conventions caught it
 > (BEV@0.5 6.43 against 0.004).
+
+> [!bug] "The v4 and v5 teacher rows are airtight"
+> No target label is read when they run, but variants were compared using target
+> labels on the same 1,620 frames that carry the headline: 2D refinement and
+> `teacher` mode were kept, and road snapping dropped, with those scores available.
+> The size clip ranges are hardcoded with no recorded origin. Both rows are
+> development results until a held-out test is run. See [[Label-Free Teacher]].
+
+> [!bug] "The source gains as much as the target from a lower operating point"
+> True for Pedestrian and Cyclist only. From 0.45 to 0.20, Car goes 1.83 -> 2.30 on
+> the target but 69.70 -> 69.65 on the source, so "zero domain-specific improvement"
+> was too strong. The +0.47 is small, plateaus (2.20 at 0.10 and 0.01) and has no
+> confidence interval: not a working repair. See [[Operating point]].
+
+> [!bug] "22.9% of target objects get a prediction within 2.5 m"
+> 22.9 is nearby predictions per 100 labelled objects; the share of objects with one is **21.2%**.
 """
 
 # -------------------------------------------------------------- open questions
@@ -405,7 +430,8 @@ fine-tune the detection head** on unlabeled target frames, backbone frozen.
 
 - First experiment here that trains weights
 - Feasible on the [[Jetson]] for the head alone, but slow
-- The obvious use of the 540-frame calibration split, which no result has touched
+- The obvious use of the 540-frame calibration split, on which no teacher AP has been
+  recorded
 
 ## 2. Recover the cars the fitter drops
 
@@ -416,8 +442,8 @@ remaining gain.==
 
 ## 3. Recall before box quality
 
-Perfect boxes on everything currently detected reach only 14.10, because 77% of objects
-are never found. Until detection improves, box-refinement is capped at a fifth of source
+Perfect boxes on everything currently detected reach only 14.10, because 79% of objects
+have no prediction within 2.5 m at score >= 0.4 (21.2% have one). Until detection improves, box-refinement is capped at a fifth of source
 performance. This orders the whole programme.
 
 ## 4. Things the measurements cannot yet separate
@@ -508,7 +534,8 @@ Current title: *Which Component Fails When a Roadside Detector Moves?*
 
 A stronger result than the original: a systematic demonstration, each with a control,
 that **nine label-free interventions cannot close a roadside cross-domain gap**, plus a
-label-free teacher that recovers 4.2x without training ([[Label-Free Teacher]]). That is
+label-free teacher that reaches 4.2x the unchanged detector's centre-distance AP without
+training, on the frames used to develop it ([[Label-Free Teacher]]). That is
 the evidence-backed case for the compute the next stage needs, rather than asking on spec.
 """
 

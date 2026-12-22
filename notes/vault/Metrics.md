@@ -13,11 +13,11 @@ tags:
 
 ## The three in use
 
-| metric | what it demands | baseline | best achieved |
+| metric | what it demands | baseline | best reportable |
 |---|---|---|---|
-| **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 1.95 |
-| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **17.87** |
-| **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** |
+| **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 2.00 (v4) |
+| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **18.16** (v4) |
+| **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** (v5) |
 
 Prof. Liu's `ngperception` TUTORIAL reports centre distance, where his own model reads
 0.467 by centre distance against 0.157 by IoU 0.5. The "usually around 30%" expectation

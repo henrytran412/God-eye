@@ -47,8 +47,9 @@ nothing, three recover +13.31.
 ## The recall ceiling
 
 Even with every matched box made perfect, cross-domain AP reaches only **14.10**,
-because just **22.9%** of target objects get any prediction within 2.5 m against
-**76.5%** in-domain. Box quality cannot be repaired on objects never found.
+because the target has just **22.9** nearby predictions per 100 labelled objects against
+**76.5** in-domain (score >= 0.4, within 2.5 m). Box quality cannot be repaired on
+objects never found.
 
 Decomposing the 68.91 AP Car drop: ~84% ceiling collapse (detection), ~16% box quality.
 
