@@ -1,0 +1,11 @@
+ROADMAP s02: 588468 returns, 2064 cells, 1755 on the core surface, 1837 after growing
+ROADMAP s03: 2927322 returns, 2254 cells, 1474 on the core surface, 1634 after growing
+ROADMAP s04: 712517 returns, 1253 cells, 552 on the core surface, 648 after growing
+ROADMAP s03 minus s04: median -0.104 m, p10 -0.302, p90 -0.006 over 461 shared cells
+ROADMAP s03 minus s02: median +0.008 m, p10 -0.004, p90 +0.154 over 1359 shared cells
+ROADMAP pooled minus v5 single sweep, s03: median +0.084 m, p10 -0.015, p90 +0.275
+ROADMAP pooled minus v5 single sweep, s04: median +0.094 m, p10 -0.234, p90 +0.439
+ROADMAP pooled minus road single sweep, s03: median +0.014 m, p10 -0.125, p90 +0.847
+ROADMAP pooled minus road single sweep, s04: median +0.114 m, p10 -0.287, p90 +0.755
+wrote /home/sjsujetson/godeye/out/exp/c03aah.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 73s
+wrote /home/sjsujetson/godeye/out/exp/c03aah_roadgrow.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps

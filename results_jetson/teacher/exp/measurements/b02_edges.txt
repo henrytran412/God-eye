@@ -1,0 +1,7 @@
+2379 matched source cars; edge offsets (left, top, right, bottom), fraction of 2D box
+  median [       0.01       0.046      -0.011      -0.039]  IQR [      0.035       0.041       0.032       0.041]
+  looking down 0-5 deg: n 470, median [      0.008       0.068      -0.013       -0.05]
+  looking down 5-10 deg: n 1157, median [      0.006       0.052      -0.009      -0.041]
+  looking down 10-20 deg: n 555, median [       0.01       0.033       -0.01      -0.035]
+  looking down 20-90 deg: n 197, median [      0.019       0.021       -0.02      -0.022]
+wrote /home/sjsujetson/godeye/out/exp/smoke_x1280.json: 20 frames, 274 vehicle boxes (13.7/frame), 13s

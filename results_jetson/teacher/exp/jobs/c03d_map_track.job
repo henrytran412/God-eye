@@ -1,0 +1,7 @@
+#EXPECT vs c02bc. OFFLINE. Shared road map, then track smoothing and motion heading: averages down the 0.3 m position noise; BEV +3, 3D +3
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/assemble.py $O/c02bc.props --base $BASE --track --out $O/c03d_map_track.pkl && score c03d_map_track $O/c03d_map_track.pkl

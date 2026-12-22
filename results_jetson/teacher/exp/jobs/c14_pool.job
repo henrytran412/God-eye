@@ -1,0 +1,8 @@
+#EXPECT vs c01. Part A9, OFFLINE tracks: three motion-compensated sweeps per car. More fits, CD +1
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --links $O/b6.links --out $O/c14.props && run python3 $X/assemble.py $O/c14.props --base $BASE --out $O/c14_pool.pkl && score c14_pool $O/c14_pool.pkl
+run python3 $X/assemble.py $O/c14.props --base $BASE --track --out $O/c15_pool_track.pkl && score c15_pool_track $O/c15_pool_track.pkl

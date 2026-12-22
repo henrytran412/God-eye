@@ -1,0 +1,4 @@
+#EXPECT vs unchanged: ordinary pseudo-labels, little change in Car AP
+W=/home/sjsujetson/godeye/out/exp/headtrain; D=/home/sjsujetson/godeye/dock.sh
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$W/code:\$PYTHONPATH; $*"; }
+run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/train_head.py predict --cache /home/sjsujetson/godeye/out/exp/headtrain/cache_score --base /home/sjsujetson/godeye/out/tumtraf/tumtraf_int8_outputs.pkl --out /home/sjsujetson/godeye/out/exp/headtrain/pred_self.pkl --state /home/sjsujetson/godeye/out/exp/headtrain/ckpt/self_head.pt && run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/score_subset.py configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml /home/sjsujetson/godeye/out/exp/headtrain/pred_self.pkl --name self --work /home/sjsujetson/godeye/out/exp/headtrain/work --ledger /home/sjsujetson/godeye/out/exp/headtrain/scores.jsonl

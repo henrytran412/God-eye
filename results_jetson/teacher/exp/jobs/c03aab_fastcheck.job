@@ -1,0 +1,10 @@
+#EXPECT no score. The fast scorer equals the original evaluator to 0.01 on four stored runs
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/score.py $CFG $T/yolo5_mono.pkl --name r1_v5 --work $O/work --ledger $O/unused.jsonl --check $O/scores.jsonl
+run python3 $X/score.py $CFG $O/c00_mono.pkl --name c00_v5_mono_only --work $O/work --ledger $O/unused.jsonl --check $O/scores.jsonl
+run python3 $X/score.py $CFG $O/c02bc_roadshared.pkl --name c02bc_roadshared --work $O/work --ledger $O/unused.jsonl --check $O/scores.jsonl
+run python3 $X/score.py $CFG $O/c03a_map_faces.pkl --name c03a_map_faces --work $O/work --ledger $O/unused.jsonl --check $O/scores.jsonl

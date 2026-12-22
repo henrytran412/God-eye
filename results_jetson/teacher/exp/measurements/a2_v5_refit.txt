@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/a2_v5_refit.pkl  {'boxes2d': 7972, 'fitted': 7962, 'refined': 0, 'added': 0, 'mono': 3702}

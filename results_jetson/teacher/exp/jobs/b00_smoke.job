@@ -1,0 +1,16 @@
+#EXPECT unit tests pass; options-off proposals equal v5 on 20 frames; no-zoom rerun equals stored baseline
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/test_exp.py
+run python3 $X/propose.py $CFG --yolo $Y --size $T/size_srcLWH.json --out $O/smoke.props --limit 20
+run python3 $X/assemble.py $O/smoke.props --base $BASE --out $O/smoke_v5.pkl
+run python3 $X/same.py $O/smoke_v5.pkl $T/yolo5_mono.pkl
+run python3 $X/propose.py $CFG --yolo $Y --size $T/size_srcLWH.json --out $O/smoke2.props --limit 20 --faces --thin --retry inset,ground,four,all --road
+run python3 $X/assemble.py $O/smoke2.props --base $BASE --out $O/smoke_trk.pkl --track --georank
+run python3 $X/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --tiles none --limit 20 --out $O/smoke_nozoom.pkl
+run python3 $X/same.py $O/smoke_nozoom.pkl $BASE --sb 540
+run python3 $X/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --limit 20 --out $O/smoke_zoom.pkl
+run python3 $X/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --limit 20 --sham --out $O/smoke_sham.pkl

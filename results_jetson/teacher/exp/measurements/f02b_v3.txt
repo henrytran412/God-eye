@@ -1,0 +1,24 @@
+wrote /home/sjsujetson/godeye/out/exp/heads.pkl: 141 tracks; boxes with own heading 3271, only the place's 1061, none 5
+wrote /home/sjsujetson/godeye/out/exp/f02b_smoke.props: 40 frames, 397 boxes, 115 LiDAR-fitted, 282 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 5s
+wrote /home/sjsujetson/godeye/out/exp/f02b.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 96s
+wrote /home/sjsujetson/godeye/out/exp/f02b_v3.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f02b_v3_track.pkl: 1620 frames, 8300 vehicles, 328 of them filled gaps
+BUDGET 8300 fitted boxes, 3782 paired. 3D@0.5 / BEV@0.5
+BUDGET none                       | all  19.44  33.10 | s03  15.73  30.01 | s04  46.28  49.61 | all_ground  18.26  32.93 | s03_ground  14.66  29.79 | s04_ground  46.74  49.57 | all_cars  22.32  37.92
+BUDGET z                          | all  28.26  33.84 | s03  25.22  30.62 | s04  49.09  49.61 | all_ground  30.83  32.93 | s03_ground  27.52  29.79 | s04_ground  49.57  49.57 | all_cars  32.68  39.88
+BUDGET h                          | all  19.50  33.10 | s03  15.97  30.01 | s04  46.42  49.61 | all_ground  19.36  32.93 | s03_ground  15.19  29.79 | s04_ground  46.67  49.57 | all_cars  22.50  37.92
+BUDGET size                       | all  21.34  35.48 | s03  17.79  32.19 | s04  46.42  49.61 | all_ground  21.05  33.99 | s03_ground  16.73  31.89 | s04_ground  46.66  49.57 | all_cars  24.41  40.38
+BUDGET along                      | all  20.96  36.72 | s03  17.23  33.91 | s04  46.86  49.59 | all_ground  21.60  36.14 | s03_ground  17.93  33.01 | s04_ground  46.88  49.61 | all_cars  24.16  43.29
+BUDGET across                     | all  25.08  37.56 | s03  22.94  35.89 | s04  40.62  49.61 | all_ground  24.79  37.68 | s03_ground  21.21  36.04 | s04_ground  48.75  49.57 | all_cars  29.50  44.15
+BUDGET yaw                        | all  19.73  34.48 | s03  16.21  31.55 | s04  46.50  49.61 | all_ground  19.41  33.26 | s03_ground  15.62  30.33 | s04_ground  48.88  49.57 | all_cars  22.64  40.66
+BUDGET z+h                        | all  28.26  33.84 | s03  25.18  30.62 | s04  49.49  49.61 | all_ground  31.68  32.93 | s03_ground  28.67  29.79 | s04_ground  49.57  49.57 | all_cars  32.68  39.88
+BUDGET z+size                     | all  30.24  35.89 | s03  27.14  32.82 | s04  49.49  49.61 | all_ground  33.82  33.99 | s03_ground  30.64  31.89 | s04_ground  49.57  49.57 | all_cars  34.84  42.28
+BUDGET along+across               | all  35.55  50.49 | s03  33.77  50.21 | s04  49.15  51.90 | all_ground  35.46  50.58 | s03_ground  33.62  50.29 | s04_ground  49.15  51.90 | all_cars  41.24  58.59
+BUDGET size+along                 | all  24.02  38.94 | s03  21.11  36.09 | s04  46.82  49.59 | all_ground  23.87  37.20 | s03_ground  20.16  35.39 | s04_ground  46.81  49.61 | all_cars  28.11  44.35
+BUDGET along+across+yaw           | all  46.00  56.97 | s03  45.23  55.74 | s04  49.22  51.90 | all_ground  46.16  57.00 | s03_ground  45.48  55.79 | s04_ground  49.22  51.90 | all_cars  52.79  65.66
+BUDGET z+size+along               | all  36.09  38.95 | s03  33.15  36.11 | s04  49.58  49.61 | all_ground  37.06  37.20 | s03_ground  35.24  35.39 | s04_ground  49.61  49.61 | all_cars  42.46  44.37
+BUDGET z+size+along+across        | all  57.74  57.79 | s03  58.08  58.21 | s04  51.90  51.90 | all_ground  57.74  57.84 | s03_ground  58.08  58.19 | s04_ground  51.90  51.90 | all_cars  66.59  66.59
+BUDGET size+along+across+yaw      | all  48.87  58.32 | s03  48.42  58.65 | s04  49.20  51.90 | all_ground  49.11  58.36 | s03_ground  48.69  58.76 | s04_ground  49.20  51.90 | all_cars  55.88  68.74
+BUDGET z+h+size+along+across+yaw  | all  58.26  58.32 | s03  58.58  58.65 | s04  51.90  51.90 | all_ground  58.26  58.36 | s03_ground  58.58  58.76 | s04_ground  51.90  51.90 | all_cars  68.74  68.74
+BUDGET bottom height, label minus box, day: median +0.07 m, p10 -0.20, p90 +0.63
+BUDGET bottom height, label minus box, night: median +0.03 m, p10 -0.23, p90 +0.12

@@ -1,0 +1,4 @@
+wrote /home/sjsujetson/godeye/out/exp/f03_heavyp.props: 1620 frames, 8971 boxes, 5115 LiDAR-fitted, 3856 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 170s
+wrote /home/sjsujetson/godeye/out/exp/f03_heavy.pkl: 1620 frames, 8971 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f03_heavyp.parked: 20 still tracks, 9 with a clear long side, 494 boxes
+wrote /home/sjsujetson/godeye/out/exp/f03_heavy_T.pkl: 1620 frames, 9278 vehicles, 307 of them filled gaps

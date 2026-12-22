@@ -1,0 +1,5 @@
+wrote /home/sjsujetson/godeye/out/exp/b6.props: 1620 frames, 7962 boxes, 4260 LiDAR-fitted, 3702 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 56s
+wrote /home/sjsujetson/godeye/out/exp/b6.pkl: 1620 frames, 7962 vehicles, 0 of them filled gaps
+SAME 1620 frames, 14629 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00
+wrote /home/sjsujetson/godeye/out/exp/b6.links: 13938 past views for 7962 boxes
+heights for 19 tracks, 1110 boxes: p10/50/90 [1.42 1.49 1.84]

@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/c03aai_track.pkl: 1620 frames, 8217 vehicles, 245 of them filled gaps

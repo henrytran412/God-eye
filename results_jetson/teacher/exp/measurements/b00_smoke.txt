@@ -1,0 +1,9 @@
+wrote /home/sjsujetson/godeye/out/exp/smoke.props: 20 frames, 214 boxes, 56 LiDAR-fitted, 158 ground-plane, size 4.25/1.7/1.4 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 3s
+wrote /home/sjsujetson/godeye/out/exp/smoke_v5.pkl: 20 frames, 214 cars
+SAME 20 frames, 332 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00
+wrote /home/sjsujetson/godeye/out/exp/smoke2.props: 20 frames, 214 boxes, 98 LiDAR-fitted, 116 ground-plane, size 4.25/1.7/1.4 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 5s
+wrote /home/sjsujetson/godeye/out/exp/smoke_trk.pkl: 20 frames, 227 cars
+wrote /home/sjsujetson/godeye/out/exp/smoke_nozoom.pkl: 20 frames, 8.0 boxes/frame
+SAME 20 frames, 159 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00
+wrote /home/sjsujetson/godeye/out/exp/smoke_zoom.pkl: 20 frames, 10.9 boxes/frame
+wrote /home/sjsujetson/godeye/out/exp/smoke_sham.pkl: 20 frames, 8.0 boxes/frame
