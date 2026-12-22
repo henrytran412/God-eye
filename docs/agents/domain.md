@@ -39,9 +39,11 @@ Terms already load-bearing in this project, for reference until `CONTEXT.md` exi
 domain* (DAIR-V2X-I) and *target domain* (TUMTraf Intersection), *component attribution*
 (substituting ground truth for one predicted field at a time), *repair* (an intervention that uses
 no target labels), *label-free teacher* (YOLO boxes lifted to 3D with LiDAR geometry),
-*centre-distance AP* (the nuScenes metric; always name the metric beside an AP number), *baseline*
-(a prior-art method compared against — never the proposed method), and *oracle* (uses target ground
-truth, so it marks the achievable ceiling). `notes/vault/` explains each in more depth.
+and *centre-distance AP* (the nuScenes metric). Always name the metric beside an AP number. The
+unchanged detector is the control for every repair and appears as the *baseline* in results tables.
+*Prior-art baselines* are existing methods used for comparison. An *oracle* uses target ground
+truth and marks a ceiling only within its own experiment and assumptions. It is never a competitor.
+`notes/vault/` explains each in more depth.
 
 ## Flag ADR conflicts
 
