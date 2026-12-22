@@ -1,6 +1,6 @@
 # Handoff: training-free experiments on the Jetson
 
-Updated 22 Dec 2026, 15:43. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
+Updated 22 Dec 2026, 15:45. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
 ledger by `experiments_md.py`; verdicts are typed into `results_jetson/teacher/exp/notes.json`).
 
 ## Running without us
@@ -27,6 +27,7 @@ logged and skipped. It survives a lost connection or a dead laptop, not a reboot
 | `c03aah` | 5.42 | 19.30 | 33.30 | + road map holes filled: score-neutral, kept as a label-free correction |
 
 | `f02b` | **15.66** | **27.03** | 34.31 | V3 fit on `c03aah`; headings OFFLINE. New base, holds against `c03aah` |
+| `f02bz` | **19.44** | **31.57** | 40.77 | V3 + tracking, OFFLINE. Best row; one-vehicle check still to do |
 | `c03aai` | 10.74 | 23.61 | **41.48** | old fit + tracking, OFFLINE. 3D and CD-AP gains hold; the BEV gain over `c03aah` is not shown |
 
 Dropped: `c03a`, `c03ab` (forcing visible sides through the points). Main target: strict 3D@0.5 of 20.
@@ -57,7 +58,11 @@ Everything from `f04` on uses the V3 fit; compare plain rows with `f02b`, `_T` r
   `~/godeye/out/exp/headtrain/scores.jsonl`. Its features use the shipped calibration, a known limit. Its scorer was checked on `c01`.
 - `z1`-`z3` camera scale and its sham (about 2 h).
 
-**Frozen candidate:** `~/godeye/exp/candidates/v3_20261222/` (code, inputs, outputs, commands; read-only), hashes in
+**Final candidate 1 = `f02bz` (19.44 / 31.57 / 40.77, OFFLINE):** `~/godeye/exp/candidates/final_candidate_1/`, read-only, rebuilt with
+`run_dev.sh OUTDIR`; hashes in `results_jetson/teacher/exp/candidates/final_candidate_1.sha256`. Its last step was rebuilt with zero
+difference; job `f03d` checks the full chain. It runs on development frames only and is not ready for the held-out test.
+
+**Frozen earlier, V3 per frame:** `~/godeye/exp/candidates/v3_20261222/` (code, inputs, outputs, commands; read-only), hashes in
 `results_jetson/teacher/exp/candidates/v3_20261222.sha256`. It still assumes frames 540-2159.
 
 ## Known limits and open leads
@@ -70,6 +75,9 @@ Everything from `f04` on uses the V3 fit; compare plain rows with `f02b`, `_T` r
 - The parked-car step (`f02a`, `parked.py`) is out: its gain was one vehicle and its night loss another.
 
 ## Next
+
+0. **First: bottom height.** On `f02bz`, bottom height alone right gives 3D 27.84. Do not tune anything to pass 20: state a cause first.
+   Read `f10c` (road map before growing) and `f09` (height per track), then the causal rows `f02d` and `f03b`.
 
 1. For each run: paired 95% intervals against its comparison (`bootstrap_ci.py` for CD-AP, `bootstrap_iou.py` for
    3D and BEV; blocks of 2, 5, 10 s). Keep only what is above zero and does not clearly hurt day or night.

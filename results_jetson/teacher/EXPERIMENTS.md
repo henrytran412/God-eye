@@ -39,6 +39,8 @@
 | `f02b_v3` | 15.66 | 27.03 | 35.26 | 49.27 | 34.31 | 15.46 | 27.71 | 18.11 | 32.39 | 62.5 |
 | `f02b_v3_track` | 19.44 | 33.10 | 45.21 | 57.67 | 40.77 | 19.18 | 32.70 | 22.32 | 37.92 | 65.3 |
 | `f02bz_v3_track` | 19.44 | 31.57 | 44.02 | 57.50 | 40.77 | 19.19 | 32.28 | 22.25 | 37.51 | 65.3 |
+| `f02c_v3_nohead` | 11.15 | 28.25 | 35.23 | 46.20 | 34.58 | 10.98 | 27.88 | 13.16 | 33.63 | 62.8 |
+| `f02c_v3_nohead_track` | 14.19 | 31.42 | 40.29 | 57.80 | 41.04 | 13.97 | 31.03 | 16.69 | 35.98 | 65.6 |
 
 ### By recording: s03 (sunny day) and s04 (rainy night)
 
@@ -69,6 +71,8 @@
 | `f02b_v3` | 13.31 | 24.98 | 36.70 | 61.0 | 40.61 | 46.76 | 22.21 | 34.6 |
 | `f02b_v3_track` | 15.73 | 30.01 | 43.70 | 69.6 | 46.28 | 49.61 | 22.89 | 35.0 |
 | `f02bz_v3_track` | 15.70 | 28.73 | 43.70 | 69.6 | 46.46 | 49.61 | 22.89 | 35.0 |
+| `f02c_v3_nohead` | 9.36 | 27.57 | 37.26 | 62.2 | 36.51 | 43.14 | 22.15 | 34.8 |
+| `f02c_v3_nohead_track` | 10.67 | 28.73 | 44.27 | 69.6 | 45.21 | 49.79 | 23.19 | 35.2 |
 
 ## Run log
 
@@ -387,6 +391,32 @@ run python3 $X/budget.py $CFG $O/f02b_v3_track.pkl --base $BASE --work $O/work -
 ```
 run python3 $X/assemble.py $O/f02b.props --base $BASE --track --out $O/f02bz_v3_track.pkl && score f02bz_v3_track $O/f02bz_v3_track.pkl
 run python3 $X/budget.py $CFG $O/f02bz_v3_track.pkl --base $BASE --work $O/work --out $O/budget_f02bz.json
+```
+
+### `f02c_v3_nohead`
+
+- **Started** 2026-12-22 15:40:16 (board clock); code `bf43b4ffd7cf`; output `7c1292b3e462`
+- **Expected, written before the score:** vs f02b. The same fit with no heading prior, so nothing in the fit is offline: shows what the headings add
+- **Verdict:** **Kept as the per-frame row without look-ahead in the fit.** V3 with no heading prior; only the road map is pooled over s03 (offline by day, causal at night). Against `c03aah` at 5 s blocks: strict 3D +5.73 [+3.46, +7.88], BEV +8.95 [+5.16, +14.25], CD-AP +1.28 [+0.26, +2.13]. By point score, the offline headings of `f02b` add 4.5 points of strict 3D and nothing to BEV; that difference has no interval yet.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --out $O/f02c.props
+run python3 $X/assemble.py $O/f02c.props --base $BASE  --out $O/f02c_v3_nohead.pkl && score f02c_v3_nohead $O/f02c_v3_nohead.pkl
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --out $O/f02c_v3_nohead_track.pkl && score f02c_v3_nohead_track $O/f02c_v3_nohead_track.pkl
+```
+
+### `f02c_v3_nohead_track`
+
+- **Started** 2026-12-22 15:40:16 (board clock); code `bf43b4ffd7cf`; output `c3b6d20725ef`
+- **Expected, written before the score:** vs f02b. The same fit with no heading prior, so nothing in the fit is offline: shows what the headings add
+- **Verdict:** OFFLINE through tracking only. Strict 3D is 5.25 points below `f02bz` and BEV and CD-AP are level, so the headings matter for strict 3D even with tracking. No interval has been computed.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --out $O/f02c.props
+run python3 $X/assemble.py $O/f02c.props --base $BASE  --out $O/f02c_v3_nohead.pkl && score f02c_v3_nohead $O/f02c_v3_nohead.pkl
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --out $O/f02c_v3_nohead_track.pkl && score f02c_v3_nohead_track $O/f02c_v3_nohead_track.pkl
 ```
 
 ## Where the constants come from
