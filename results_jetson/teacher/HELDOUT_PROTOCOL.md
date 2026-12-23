@@ -11,6 +11,7 @@ Three are compared. A fourth is **descriptive only**: no claim rests on it.
 |---|---|---|---|---|
 | `baseline` | V2XFusion INT8, unchanged: the stored `tumtraf_int8_outputs.pkl` | shipped | - | no |
 | `baseline_cal` | *descriptive:* the same model and weights, only the camera calibration corrected | corrected | - | no |
+| `cand1` | *descriptive:* the earlier final candidate (V3 fit + tracking, run `f02bz`), so that the choice between it and `final` can be seen | corrected | one map from s03 | **yes (offline)** |
 | `v5` | teacher frozen at commit `f600160` (`teacher_runs_v5.sh` arguments, `--start 540` changed to `--start 0`) | shipped, because it is frozen | each sweep's own | no |
 | `final` | one configuration chosen on development frames 540-2159, frozen as a folder | corrected | one map from s03 | **yes (offline)** |
 
@@ -166,3 +167,4 @@ For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
     FRAME_INDEX    = ________
     CAL            = ________
     CAL_MODEL      = ________
+    CAND1          = ________

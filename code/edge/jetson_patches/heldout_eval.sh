@@ -55,6 +55,13 @@ if grep -qs '^ *CAL *=' "$PROTOCOL"; then
 CAL:$H/cal
 CAL_MODEL:$CAL_MODEL"
 fi
+# a further descriptive row, candidate 1, runs exactly when the protocol has a CAND1 line
+C1=""
+if grep -qs '^ *CAND1 *=' "$PROTOCOL"; then
+  C1=cand1; STEPS="$STEPS $C1.iou $C1.cd"
+  INPUTS="$INPUTS
+CAND1:$H/cand1"
+fi
 
 RESCORE=""
 case "${1:-} $#" in
@@ -85,10 +92,11 @@ while IFS=: read -r name path; do
 done <<< "$INPUTS"
 [ -f "$H/final/final.sh" ] || die "no $H/final/final.sh"
 [ -z "$CAL" ] || [ -f "$H/cal/run.sh" ] || die "no $H/cal/run.sh"
+[ -z "$C1" ] || [ -f "$H/cand1/final.sh" ] || die "no $H/cand1/final.sh"
 for f in "$H"/*.py; do   # final/ looks for its modules here first
   [ "${f##*/}" = bootstrap_ci.py ] || die "$f: only bootstrap_ci.py may sit beside this script"
 done
-! grep -qE -- '--(oracle2d|eval)([^[:alnum:]_-]|$)' "$H/final/final.sh" ||
+! grep -qE -- '--(oracle2d|eval)([^[:alnum:]_-]|$)' "$H/final/final.sh" ${C1:+"$H/cand1/final.sh"} ||
   die "final.sh passes --oracle2d (target labels) or --eval (scores during the fit)"
 [ -x "$D" ] || die "no $D"
 
@@ -120,6 +128,7 @@ finish(){
   grep -h -A1 'frames, ' "$A"/*.cd*.log
   local held="" cal=""; [ $MODE != heldout ] || held=" --held-out"
   [ -z "$CAL" ] || cal=" $CAL=$CAL.pkl"
+  [ -z "$C1" ] || cal="$cal $C1=$C1.pkl"
   cat <<EOF
 Intervals, on the PC, after copying the pickles of $A and the detector pickle there:
   python bootstrap_ci.py --labels <raw TUMTraf> --start $START --end $END$held --block 2,5,10 \\
@@ -153,7 +162,7 @@ log "image|$(docker image inspect --format '{{.Id}}' cmpelkk/jetson-llm:latest 2
 
 # same configs as development, pointed at this run's frames, each with its own evaluator folder
 INFOS=$A/infos.pkl
-for name in fit baseline v5 final $CAL; do
+for name in fit baseline v5 final $CAL $C1; do
   cfg=$BF/$(config $name)
   [ ! -e "$cfg" ] || stop "$cfg already exists"
   sed -e "s#\${dataset_root + \"/tumtraf_infos_[a-z]*[.]pkl\"}#$INFOS#g" \
@@ -175,9 +184,12 @@ step final.fit "$A/final.fit.log" "" "$D" "env $HELD CFG=$FIT PRED=$PRED START=$
 [ -z "$CAL" ] ||
   step $CAL.fit "$A/$CAL.fit.log" "" "$D" "env $HELD PYTHONPATH=$H/final:\$PYTHONPATH CFG=$FIT PRED=$PRED CALIB=$H/final/inputs/calib_A.json MODEL=$CAL_MODEL OUT=$A/$CAL.pkl bash $H/cal/run.sh" ||
   stop $CAL.fit
-step check "$A/check.log" "final: 540 frames" "$D" "python3 $H/bootstrap_ci.py --check-predictions $INFOS baseline=$PRED@$START ${CAL:+$CAL=$A/$CAL.pkl} v5=$A/v5.pkl final=$A/final.pkl" ||
+[ -z "$C1" ] ||
+  step $C1.fit "$A/$C1.fit.log" "" "$D" "env $HELD CFG=$FIT PRED=$PRED START=$START YOLO=$Y OUT=$A/$C1.pkl bash $H/cand1/final.sh" ||
+  stop $C1.fit
+step check "$A/check.log" "final: 540 frames" "$D" "python3 $H/bootstrap_ci.py --check-predictions $INFOS baseline=$PRED@$START ${CAL:+$CAL=$A/$CAL.pkl} v5=$A/v5.pkl final=$A/final.pkl ${C1:+$C1=$A/$C1.pkl}" ||
   stop "predictions do not match the frames (see check.log)"
-for f in yolo.json v5.pkl final.pkl ${CAL:+$CAL.pkl}; do log "output|$f|$(hash_of "$A/$f")"; done
+for f in yolo.json v5.pkl final.pkl ${CAL:+$CAL.pkl} ${C1:+$C1.pkl}; do log "output|$f|$(hash_of "$A/$f")"; done
 
 # ---- score, once. The marker is written before the first step that uses a label.
 ( set -o noclobber; echo "$A" > "$MARK" ) 2>/dev/null || stop "another run reached scoring first"
