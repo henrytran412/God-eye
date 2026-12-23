@@ -5,7 +5,8 @@ TUMTraf set (sequences s01 and s02) are scored **once**, by `code/edge/jetson_pa
 
 ## Systems
 
-Three are compared. A fourth is **descriptive only**: no claim rests on it.
+Three are compared (`baseline`, `v5`, `final`). The others are **descriptive only**: no claim
+rests on them.
 
 | name | what it is | camera calibration | road height | uses later frames |
 |---|---|---|---|---|
@@ -18,6 +19,11 @@ Three are compared. A fourth is **descriptive only**: no claim rests on it.
 - **`final` is offline:** its tracks and headings use later frames, so it is not what a live roadside
   unit could produce. `final - v5` compares two whole systems (calibration, road map, size prior,
   box fit, tracking), not one change.
+- **`final` adapts to the recording it is scored on:** it builds its background map and aligns its
+  pooled sweeps from that recording's LiDAR. No label is used.
+- **How `final` was chosen:** by a rule written before the last development runs were scored. Its gain
+  over `cand1` (3.8 points of strict 3D AP) was above zero with 2 and 5 s blocks; with 10 s blocks two
+  bootstrap implementations disagreed. `cand1` is included so that the choice can be judged.
 - **Road map:** every fourth LiDAR sweep of recording **s03** (4 May 2022, frames 564-1596),
   unlabeled, used for every recording.
 - **Corrected calibration:** estimated without labels from **development recordings**. Intrinsics and
