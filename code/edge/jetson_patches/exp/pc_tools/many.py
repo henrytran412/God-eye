@@ -1,6 +1,6 @@
 # build many jobs and send them over one connection
 import subprocess, os, pathlib, tempfile, tarfile, io, sys
-S=os.environ["TEMP"]+"/claude/s/821224040880/scratchpad"
+S=os.environ["GODEYE_SCRATCH"]                 # scratch folder holding these helpers
 src=open(S+"/job.sh",encoding="utf8").read()
 head=src.split("cat <<'P'\n")[1].split("\nP\n")[0]
 P="run python3 $X/propose.py $CFG --yolo {y} --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json {opt} --out $O/{n}.props"

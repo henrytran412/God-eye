@@ -43,7 +43,7 @@ for r in rows:
     print(f"- **Expected, written before the score:** {s.get('expect','not recorded')}")
     print(f"- **Verdict:** {notes['runs'].get(r['name'], 'NOT YET JUDGED')}")
     if j:
-        body = [x for x in jobs[j].splitlines() if x.startswith(("run ", "score "))]
+        body = [x for x in jobs[j].splitlines() if x.startswith(("run ", "score ", "$D "))]
         print("- **Commands:**\n\n```\n" + "\n".join(body) + "\n```")
     print()
 print(notes["tail"])

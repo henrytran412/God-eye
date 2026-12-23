@@ -1053,7 +1053,7 @@ run python3 $X/assemble.py $O/k05.props --base $BASE --georank --out $O/k05_live
 
 - **Started** 2026-12-22 17:43:30 (board clock); code `5ef7cd20759a`; output `4c910f635a7b`
 - **Expected, written before the score:** LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
-- **Verdict:** **Final live version by the rule, pending the checker's one-vehicle test.** Uses past sweeps only: V3 fit without offline headings, a road map and background mask from the March development sweeps (s02), three past sweeps pooled per car, geometry ranking, causal tracker. Against `f03ab_live_frame`: strict 3D +7.06 [+3.41, +11.07], BEV +10.79 [+5.47, +14.99], CD-AP +6.85 [+3.71, +10.10], all above zero at 2, 5 and 10 s. Against v5: +16.33 [+10.00, +23.67], +21.58 [+14.07, +28.87], +14.66 [+10.21, +19.32]. No difference from the offline `k01_no_seeds` is shown at all three block lengths, though its strict 3D is 4.99 lower and shown lower at 2 and 5 s. Limits: "live" means no future frame of the recording is used; run time was not measured, so real-time operation is not shown. The camera calibration is estimated from the scored recordings, and s02's own 24 frames see maps that include themselves. It finds 42 of 62 day cars and 4 of 10 night cars, so again the gain is placement and ranking.
+- **Verdict:** **Final live version by the rule.** The checker's one-vehicle test passed: with any single vehicle left out, strict 3D stays at 13.01 or more. Uses past sweeps only: V3 fit without offline headings, a road map and background mask from the March development sweeps (s02), three past sweeps pooled per car, geometry ranking, causal tracker. Against `f03ab_live_frame`: strict 3D +7.06 [+3.41, +11.07], BEV +10.79 [+5.47, +14.99], CD-AP +6.85 [+3.71, +10.10], all above zero at 2, 5 and 10 s. Against v5: +16.33 [+10.00, +23.67], +21.58 [+14.07, +28.87], +14.66 [+10.21, +19.32]. No difference from the offline `k01_no_seeds` is shown at all three block lengths, though its strict 3D is 4.99 lower and shown lower at 2 and 5 s. Limits: "live" means no future frame of the recording is used; it does not run in real time as written (roughly 0.6 s a frame taken one at a time, without the detector, against a sensor period of about 0.1 s; an indication from job `k11`, not a benchmark). The camera calibration is estimated from the scored recordings, and s02's own 24 frames see maps that include themselves. It finds 42 of 62 day cars and 4 of 10 night cars, so again the gain is placement and ranking.
 - **Commands:**
 
 ```
@@ -1157,11 +1157,11 @@ run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --no
 
 - **Started** 2026-12-22 18:20:12 (board clock); code `7e0b7b55ace2`; output `39fb24f49f30`
 - **Expected, written before the score:** Criterion in the log: on s04, none of 3D, BEV and CD shown worse than k05_live_no_seeds. Expected about level, since the two maps agree to about 1 cm
-- **Verdict:** **The s03 maps work for the held-out live row, by the criterion fixed before the run.** `k05_live_no_seeds` with road and background maps from s03 instead of s02. On s04 alone nothing is shown worse at 2, 5 and 10 s: strict 3D 44.72 to 44.41 (5 s [-3.17, +1.90]), BEV 47.46 to 47.16 ([-3.15, +0.00]), CD-AP 24.93 to 24.54 ([-1.18, +0.29]). The BEV upper bounds sit exactly at zero, and s04 rests on four cars, so this shows no clear harm, not equality. **Its 20.18 strict 3D over all frames must not be quoted as reaching 20:** on s03 it uses a map of the same recording, so it is not live there, and the difference from 18.28 is not shown.
+- **Verdict:** **The s03 maps work for the held-out live row, by the criterion fixed before the run.** `k05_live_no_seeds` with road and background maps from s03 instead of s02. On s04 alone nothing is shown worse at 2, 5 and 10 s: strict 3D 44.72 to 44.41 (5 s [-3.17, +1.90]), BEV 47.46 to 47.16 ([-3.15, +0.00]), CD-AP 24.93 to 24.54 ([-1.18, +0.29]). The BEV upper bounds sit exactly at zero, and s04 rests on four cars, so this shows no clear harm, not equality. **Its 20.18 strict 3D over all frames is not a result to quote, and does not reach the target of 20:** on s03 it uses a map of the same recording, so it is not live there, and the difference from 18.28 is not shown.
 - **Commands:**
 
 ```
-
+$D "export FINAL_DEV=1 MAPS=s03 YOLO_CACHE=$O/pkg_live.pkl.work/yolo.json CFG=$CFG PRED=$BASE OUT=$O/n01_live_s03maps.pkl; bash $R/godeye/exp/live/final.sh" && score n01_live_s03maps $O/n01_live_s03maps.pkl
 ```
 
 ## Where the constants come from
@@ -1178,4 +1178,40 @@ run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --no
 - `f02a`: a jump to 14.00 that came from one parked car.
 - The first edge-offset measurement used DAIR's camera labels and had the wrong sign.
 - `c03aag` was stopped by hand because it blocked the queue; it was not a crash.
+
+## Input files of the final packages
+
+The same name is the same file in every package. `final/` has all but `bg_s03_any.pkl`; `cand1/` has the calibration, the size and `road_s03b.pkl`; `live/` has all seven.
+
+| file | sha256 | made by |
+|---|---|---|
+| `bg_s02_any.pkl` | `07a8356b222cbffa20c052dd63f06b321f42242bbc2274db6a451358c349e703` | `background.py --share s02` (job `f110_smoke`), the s02 entry stored under the key `any` |
+| `bg_s03_any.pkl` | `d9bec0560140fff847fc2e57991f659c1e5c0badf6a934b42c9e1de916b5b43e` | the s03 entry of `bg.pkl` (`background.py` with its defaults, job `b01`: every fourth s03 sweep, 0.25 m voxels, occupied in at least half of them; 19,573 voxels), stored under the key `any` |
+| `calib_A.json` | `a71d7456306c2831f26980dfd9142286698da7e955d962833f3eef76366c8f68` | camera calibration arm A, see `exp/calibration/README.md` |
+| `clip_virtuallidar.json` | `65333ed9f40cb585936f2f61c9a3e38c646030bf88d7b0b48d25c27f8a54d424` | `source_sizes.py`: 1st to 99th percentile of the same cars |
+| `road_s02.pkl` | `38e77a529ed109b4aac61651d703c917ecb730a00ff6b7a4551fabf32dc619d7` | `roadmap.py --share s02` (job `f03ab`): 24 March development sweeps |
+| `road_s03b.pkl` | `c0f8e956ee1e21707f48f4787f8b93f915eb2c8700fd78bda6df42d6dbe34c66` | `roadmap.py --share s03` (job `c03aah`): every fourth s03 sweep |
+| `size_virtuallidar.json` | `1d57a6dca300a6102ec56bb3cf550282625e4c3525375aa4e87c5e8c80cd8f51` | `source_sizes.py`: median DAIR LiDAR-frame training car |
+
+`bg.pkl`, the source of `bg_s03_any.pkl`: `35fd5e0ef439594f41c19444c6996b68fc58e2d0b1673f2309c06740419eaf03`.
+
+## Head-only training pilot: what ran
+
+Jobs `l_h0` to `l_h8`, 22 Dec 2026 from 18:26:59 (board clock). A first try at 17:13 stopped at its gate on a precision mismatch, before any training. Scripts frozen in `~/godeye/out/exp/headtrain/code/`:
+
+- `train_head.py` `49e4a37d40128f755911290015b7e9cbbf595b01079d4bcbb78c722768fa75b4`: commit `0032d13` of branch head-training, unchanged.
+- `cache_features.py` `c127406c914fd74dcdf3105ff2b87aa66ec18ac4957e2a10bf2205fc33b30634`: the same commit plus one changed line (`exp/headtrain_patch/`), which compares the cached features in the head's own precision.
+
+Commit `47284f5` fixes the same mismatch more generally; it did not run. Limits known beforehand: the teacher is run `c01`, not a later one, and the features use the shipped camera calibration.
+
+**Result: the pilot did not produce a usable detector.** Scored frames 1339-2159 only (821 frames, 1,672 cars); trained on 564-1183; one seed. The gate passed (3.78 GiB, 27 minutes projected), each training took about a minute for 620 steps, and every frozen tensor stayed identical. The unchanged head equals the stored detector outputs on all 821 frames.
+
+| head | 3D@.5 | BEV@.5 | CD-AP | recall, 1 FP/frame | car boxes |
+|---|---|---|---|---|---|
+| unchanged | 0.00 | 0.16 | 0.96 | 12.1 | 400 |
+| trained on its own confident cars | 0.05 | 0.18 | 2.10 | 17.3 | 1,057 |
+| trained on the teacher's cars (`c01`) | 0.10 | 1.22 | 3.21 | 19.4 | **68,142** |
+| the teacher itself (`c01`) | 4.02 | 14.91 | 17.32 | 41.7 | 1,540 |
+
+Teacher-trained against unchanged: CD-AP +2.25 [+0.55, +3.84] and BEV +1.07 [+0.02, +6.23] at 5 s blocks, above zero at 2 and 10 s too; strict 3D is not shown. Teacher-trained against self-trained: CD-AP +1.11 [+0.38, +1.75]; BEV and 3D not shown. The teacher itself is 14.11 [+9.24, +21.60] CD-AP points above the head trained on it. **These gains must not be read as success:** the teacher-trained head emits about 83 car boxes a frame, 52,765 of them above 0.45, so it has lost its selectivity. A likely cause, not tested, is the loss: cells without a teacher box count as unknown, not as background, and are held only weakly to the old score. The safety probe looked at the first 50 steps only and saw nothing. The box counts are totals before the range filter.
 

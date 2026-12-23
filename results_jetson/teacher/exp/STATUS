@@ -170,3 +170,19 @@
 2026-12-22 18:26:59|l_h0_gate|START|mem 5355M temp 45C|code 7e0b7b55ace2|#EXPECT no score: 20 training frames cached and 10 throwaway steps; cache gives the model's boxes, peak <= 6.1 GiB, <= 45 min projected
 2026-12-22 18:27:53|l_h0_gate|END rc=0|54s
 2026-12-22 18:27:53|l_h1_cache_train|START|mem 5359M temp 46C|code 7e0b7b55ace2|#EXPECT no score: 620 training frames cached
+2026-12-22 18:35:35|l_h1_cache_train|END rc=0|462s
+2026-12-22 18:35:35|l_h2_cache_score|START|mem 5362M temp 49C|code 7e0b7b55ace2|#EXPECT no score: 821 scored frames cached
+2026-12-22 18:44:51|l_h2_cache_score|END rc=0|556s
+2026-12-22 18:44:51|l_h3_train_self|START|mem 5382M temp 50C|code 7e0b7b55ace2|#EXPECT no score: 620 steps on the head's own confident cars
+2026-12-22 18:46:09|l_h3_train_self|END rc=0|78s
+2026-12-22 18:46:09|l_h4_train_teacher|START|mem 6000M temp 48C|code 7e0b7b55ace2|#EXPECT no score: 620 steps on the teacher's cars
+2026-12-22 18:47:08|l_h4_train_teacher|END rc=0|59s
+2026-12-22 18:47:08|l_h5_unchanged|START|mem 6023M temp 48C|code 7e0b7b55ace2|#EXPECT reference: unchanged head on the scored frames
+2026-12-22 18:48:19|l_h5_unchanged|END rc=0|71s
+2026-12-22 18:48:19|l_h6_self|START|mem 6076M temp 48C|code 7e0b7b55ace2|#EXPECT vs unchanged: ordinary pseudo-labels, little change in Car AP
+2026-12-22 18:49:34|l_h6_self|END rc=0|75s
+2026-12-22 18:49:34|l_h7_teacher|START|mem 6095M temp 47C|code 7e0b7b55ace2|#EXPECT vs self: Car AP up if the teacher adds something the head can learn
+2026-12-22 18:51:04|l_h7_teacher|END rc=0|90s
+2026-12-22 18:51:04|l_h8_teacher_direct|START|mem 6127M temp 47C|code 7e0b7b55ace2|#EXPECT the frozen teacher itself on the same frames
+2026-12-22 18:51:24|l_h8_teacher_direct|END rc=0|20s
+2026-12-22 18:51:33|RUNNER|STOPPED

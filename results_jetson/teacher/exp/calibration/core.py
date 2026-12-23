@@ -3,7 +3,7 @@ for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.enviro
 from pathlib import Path
 import numpy as np
 from sklearn.cluster import DBSCAN
-HERE=Path(__file__).parent; ROOT=Path("D:/Thucbao/Du hoc/SJSU/Fall 2026/GhostGuard"); OUT=ROOT/"jetson_artifacts/out"
+HERE=Path(__file__).parent; OUT=Path(os.environ["GODEYE_OUT"])        # folder with teacher/ and teacher_inputs/
 V5=dict(CAR_L=4.25,CAR_W=1.70,CAR_H=1.40); SRC=dict(CAR_L=4.27,CAR_W=1.88,CAR_H=1.56)
 T=dict(np=np,DBSCAN=DBSCAN,CELL=4.0,L_RANGE=(3.6,5.6),W_RANGE=(1.6,2.2),H_RANGE=(1.35,2.4),**V5)
 _t=ast.parse((OUT/"teacher_inputs/label_free_teacher.py").read_text(encoding="utf-8-sig"))

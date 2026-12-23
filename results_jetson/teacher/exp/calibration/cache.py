@@ -4,7 +4,7 @@ for v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS"): os.enviro
 from pathlib import Path
 import numpy as np
 from multiprocessing import Pool
-ROOT=Path("D:/Thucbao/Du hoc/SJSU/Fall 2026/GhostGuard"); RAW=ROOT/"raw/dataset/TUMTraf"
+RAW=Path(os.environ["GODEYE_RAW"])        # the raw TUMTraf folder
 CAM="s110_camera_basler_south1_8mm"; LID="s110_lidar_ouster_south"; HERE=Path(__file__).parent
 def yawq(x,y,z,w): return float(np.arctan2(2*(w*z+x*y),1-2*(y*y+z*z)))
 def one(job):
