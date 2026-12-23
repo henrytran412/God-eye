@@ -20,8 +20,16 @@ threshold and bring the score close to zero.
 [Car matching check](results_jetson/teacher/TEACHER.md#1-the-30-is-not-a-metric-artefact),
 [component attribution](results_jetson/repair/ATTRIBUTION.md)
 
-Why the detector misses cars remains open after the intensity test and camera calibration
-audit, and the effect of the target's 1.69× wider lens remains untested. Thinning the source
+Why the detector misses cars remains open. The intensity test did not explain it. An earlier
+audit reported the camera calibration as sound, but it could not see a pixel-level error: the
+calibration shipped with TUMTraf is wrong for the recordings scored here. At night the images
+are magnified by about 6% against the same calibration file, and by day LiDAR projects about 8
+to 18 px too low ([method](https://github.com/henrytran412/God-eye/tree/245c440/results_jetson/teacher/exp/calibration)).
+Correcting it does not recover the detector. On the 1,620-frame INT8 split, Car 3D AP at IoU
+0.5 goes from 1.83 to 0.19, BEV AP from 3.69 to 0.94 and centre-distance AP from 6.45 to 3.96,
+and night stays at 0.00 in 3D. Why it is worse by day is open.
+
+The effect of the target's 1.69× wider lens remains untested. Thinning the source
 LiDAR cost 5.12 points of moderate INT8 Car 3D AP at IoU 0.5, compared with the 67.87-point gap
 between the 2,016-frame source validation set and the 1,620-frame target split.
 [Attribution controls](results_jetson/repair/ATTRIBUTION.md)
@@ -80,7 +88,9 @@ across classes. More calibration runs are needed to estimate their variability.
 The label-free teacher runs beside unchanged INT8 V2XFusion and supplies the Car boxes for
 scoring. On the 1,620-frame TUMTraf split used during development, preliminary Car
 centre-distance AP went from **6.45 to 27.21**, and strict Car 3D AP at IoU 0.5 (moderate)
-went from **1.83 to 1.95**. A held-out test is still needed. [Teacher results](results_jetson/teacher/TEACHER.md)
+went from **1.83 to 1.95**. The two count different objects: 3D and BEV "Car" on these frames
+includes trucks and buses (2,445 of 8,030 labels, about 30%), while centre-distance AP counts
+cars only. A held-out test is still needed. [Teacher results](results_jetson/teacher/TEACHER.md)
 
 Next, test whether fine-tuning the detection head with pseudo-labels improves recall and
 strict box quality. A separate test will check whether the FP16 heading-error clusters near
@@ -126,7 +136,7 @@ archive/ghostguard/       The abandoned earlier project (see below)
 
 | file | what it solves |
 |---|---|
-| `tumtraf_to_dair.py` | Converts TUMTraf OpenLABEL into DAIR-V2X-I layout so the *verified* `dair2kitti.py` and `gen_info_dair.py` run unchanged. Camera choice, transform direction and ground alignment each verified by measurement, not assumption. |
+| `tumtraf_to_dair.py` | Converts TUMTraf OpenLABEL into DAIR-V2X-I layout so the *verified* `dair2kitti.py` and `gen_info_dair.py` run unchanged. Camera choice, transform direction and ground alignment each verified by measurement, not assumption. The camera calibration values come from the dataset, and are wrong for the recordings scored here. |
 | `rotate_iou_cpu.py` + `test_rotate_iou.py` | CPU rotated-box IoU, because **numba's CUDA backend segfaults on this board** (a trivial kernel exits 139). Unit-tested, including the 90°-rotation case where a sign error hides. |
 | `eval_crossdataset.py` | Runs a source-domain model on a target domain **without recalibrating** — deliberately, since source-domain calibration is the effect under test. |
 | `loc_error.py`, `yaw_check.py` | Measure box errors on matched predictions, including the spread in heading. |

@@ -455,8 +455,16 @@ html{scroll-behavior:smooth}
   On the 1,620 scored TUMTraf frames, <b>73.7% of labelled cars had no prediction of any class
   within 2&nbsp;m</b>, even when counting all INT8 predictions down to a score of 0.10.</p>
 
-  <p>Why the detector misses cars remains open after the intensity test and camera calibration
-  audit, and the effect of the target's 1.69&times; wider lens remains untested. Thinning the source
+  <p>Why the detector misses cars remains open. The intensity test did not explain it. An earlier
+  audit reported the camera calibration as sound, but it could not see a pixel-level error: the
+  calibration shipped with TUMTraf is wrong for the recordings scored here. At night the images
+  are magnified by about 6% against the same calibration file, and by day LiDAR projects about
+  8 to 18&nbsp;px too low (<a href="https://github.com/henrytran412/God-eye/tree/245c440/results_jetson/teacher/exp/calibration">method</a>).
+  Correcting it does not recover the detector. On the 1,620-frame INT8 split, Car 3D AP at IoU 0.5
+  goes from 1.83 to 0.19, BEV AP from 3.69 to 0.94 and centre-distance AP from 6.45 to 3.96, and
+  night stays at 0.00 in 3D. Why it is worse by day is open.</p>
+
+  <p>The effect of the target's 1.69&times; wider lens remains untested. Thinning the source
   LiDAR cost 5.12 points of moderate INT8 Car 3D AP at IoU 0.5, compared with the 67.87-point gap
   between the 2,016-frame source validation set and the 1,620-frame target split.</p>
 
@@ -533,7 +541,9 @@ html{scroll-behavior:smooth}
   <p>A label-free teacher runs beside unchanged INT8 V2XFusion and supplies the Car boxes for
   scoring. On the 1,620-frame TUMTraf split used during development, preliminary Car
   centre-distance AP went from <b>6.45 to 27.21</b>, and strict Car 3D AP at IoU 0.5
-  (moderate) went from <b>1.83 to 1.95</b>. A held-out test is still needed.</p>
+  (moderate) went from <b>1.83 to 1.95</b>. The two count different objects: 3D and BEV "Car"
+  on these frames includes trucks and buses (2,445 of 8,030 labels, about 30%), while
+  centre-distance AP counts cars only. A held-out test is still needed.</p>
 
   <h3>What to measure</h3>
   <ul>
@@ -601,7 +611,8 @@ html{scroll-behavior:smooth}
       <p>The mmcv-full 1.7.2 wheel compiled against torch&nbsp;2.6 on aarch64 has no public
       equivalent and is kept, along with a TUMTraf&rarr;DAIR converter whose camera choice,
       transform direction and ground alignment were each verified by measurement rather than
-      assumption.</p>
+      assumption. The camera calibration values come from the dataset, and are wrong for the
+      recordings scored here.</p>
     </div>
   </details>
 </section>

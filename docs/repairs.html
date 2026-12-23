@@ -289,6 +289,9 @@ footer p{max-width:none; margin:0 0 7px}
   Pedestrian and Cyclist, judged at 0.25, stay on the right side of theirs. That is the whole class
   pattern, explained.</p>
 
+  <p>The evaluator measures height along the camera axis, which points about 29° below horizontal
+  here, so errors along the ray and in height mix and can cancel in the 3D score.</p>
+
   <p>Even with every matched Car box made perfect, moderate Car 3D AP at IoU 0.5 reached only
   14.10 on all 2,160 INT8 target frames. Counting predictions of all classes with scores of
   0.4 or higher and a labelled object within 2.5 m gives <b>22.9 nearby predictions per 100
@@ -417,11 +420,21 @@ footer p{max-width:none; margin:0 0 7px}
         fused features everywhere — which would look exactly like this failure.</p>
         <p class="why">Projecting ground-truth centres through the stored calibration: 100% land in
         front of the camera in both domains, 96.5% on the image for the source and 84.2% for the
-        target. Sound. It did surface a real gap nobody had quantified — the target lens is
+        target. We read that as sound; the check could not see a pixel-level error, and that
+        conclusion is withdrawn. It did surface a real gap nobody had quantified — the target lens is
         <b>1.69× wider</b> (focal 1293 against 2183), with objects at 31.6 m median depth against
         68.3 m.</p>
+        <p class="why">A later label-free check found that the calibration shipped with TUMTraf is
+        wrong for the scored recordings: at night the images are magnified by about 6% against the
+        same file, putting objects near the edges 50 to 60 px off, and by day LiDAR projects about 8
+        to 18 px too low (<a href="https://github.com/henrytran412/God-eye/tree/245c440/results_jetson/teacher/exp/calibration">method</a>).
+        Correcting it, a test outside the nine, does not recover the detector. On 1,620 INT8 frames,
+        Car 3D AP at IoU 0.5 goes from 1.83 to 0.19, BEV AP from 3.69 to 0.94 and centre-distance AP
+        from 6.45 to 3.96, and night stays at 0.00 in 3D. Why it is worse by day is open. KITTI "Car"
+        (3D and BEV) includes trucks and buses, about 30% of its labels (2,445 of 8,030);
+        centre-distance AP counts cars only.</p>
         <div class="outcome">
-          <span class="chip flat">Calibration is sound</span>
+          <span class="chip flat">"Sound" withdrawn</span>
           <span class="res" style="color:var(--faint)">Diagnostic, not a repair</span>
         </div>
       </div>
@@ -439,7 +452,7 @@ footer p{max-width:none; margin:0 0 7px}
         near +0.49.</b> Car and Pedestrian decline monotonically as the cloud rises; the curve tracks
         how many points survive the crop, not label alignment.</p>
         <div class="outcome">
-          <span class="chip flat">Converter cleared</span>
+          <span class="chip flat">No z offset</span>
           <span class="res" style="color:var(--faint)">Best 2.08 against a 1.73 control, on 400 frames</span>
         </div>
       </div>
@@ -545,9 +558,10 @@ footer p{max-width:none; margin:0 0 7px}
   <div class="note">
     <p><b>The negative results are the result.</b> Each attempt was designed to be falsifiable and
     several were designed specifically to catch our own pipeline rather than the domains. The
-    ground-plane sweep was built to expose a converter bug and instead cleared it; the density test
+    ground-plane sweep was built to expose a converter z bug and found none; the density test
     ran on the source so the control could not be confounded. The operating-point sweep measured
-    how each class responded on both domains. The cross-dataset measurement stands.</p>
+    how each class responded on both domains. The cross-dataset numbers were measured with the
+    dataset's shipped calibration, which is wrong; correcting it does not recover the detector.</p>
   </div>
 </section>
 
