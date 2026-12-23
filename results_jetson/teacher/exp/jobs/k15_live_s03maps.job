@@ -1,0 +1,7 @@
+#EXPECT Criterion in the log: on s04, none of 3D, BEV and CD shown worse than k05_live_no_seeds. Expected about level, since the two maps agree to about 1 cm
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+$D "export FINAL_DEV=1 MAPS=s03 YOLO_CACHE=$O/pkg_live.pkl.work/yolo.json CFG=$CFG PRED=$BASE OUT=$O/n01_live_s03maps.pkl; bash $R/godeye/exp/live/final.sh" && score n01_live_s03maps $O/n01_live_s03maps.pkl

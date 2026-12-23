@@ -1,0 +1,2 @@
+job("f03a_causal_sure","vs f02d_v3_causal and f02c. Past only. A new track's velocity is mostly noise, so motion headings wait until the speed beats 3 sigma: 3D and BEV recover to at least f02c. Second row also keeps each frame's own position: shows whether smoothing or heading did the harm",
+  "run python3 $X/test_exp.py", asm("f03a_causal_sure","f02c","--track --lag 0 --sure"), asm("f03a_causal_sure_ownxy","f02c","--track --lag 0 --sure --own-xy"))

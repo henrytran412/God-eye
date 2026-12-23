@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/plumb.pkl: 60 frames, 7.7 boxes/frame
+SAME 60 frames, 462 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00

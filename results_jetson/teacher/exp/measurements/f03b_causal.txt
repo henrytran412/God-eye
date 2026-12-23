@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/f03b_causal.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f03b_delay05.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps

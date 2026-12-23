@@ -1,0 +1,10 @@
+#EXPECT OFFLINE rows end in _T: tracking, motion heading, piled-up heading for still cars. vs f02d and f02b. V3 fit plus still-car headings plus tracking; then the same fit without offline headings under the causal tracker and with 0.5 s delay (the road map is still pooled over the recording)
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/parked.py $CFG $O/f02b.props --out $O/f02b.parked && run python3 $X/assemble.py $O/f02b.props --base $BASE --track --parked $O/f02b.parked  --out $O/f02e_v3_still_T.pkl && score f02e_v3_still_T $O/f02e_v3_still_T.pkl
+run python3 $X/budget.py $CFG $O/f02e_v3_still_T.pkl --base $BASE --work $O/work --out $O/budget_f02e.json
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0 --out $O/f02e_v3_causal.pkl && score f02e_v3_causal $O/f02e_v3_causal.pkl
+run python3 $X/assemble.py $O/f02c.props --base $BASE --track --lag 0.5 --out $O/f02e_v3_delay05.pkl && score f02e_v3_delay05 $O/f02e_v3_delay05.pkl

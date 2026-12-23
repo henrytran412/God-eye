@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/yolo_m1280.json: 1620 frames, 15184 vehicle boxes (9.4/frame), 369s
+wrote /home/sjsujetson/godeye/out/exp/yolo_x1280.json: 1620 frames, 16128 vehicle boxes (10.0/frame), 745s

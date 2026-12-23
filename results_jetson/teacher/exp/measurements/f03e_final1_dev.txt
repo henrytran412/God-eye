@@ -1,0 +1,11 @@
+wrote /home/sjsujetson/godeye/out/exp/final1_cached.pkl.work/base.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 72s
+wrote /home/sjsujetson/godeye/out/exp/final1_cached.pkl.work/heads.pkl: 141 tracks; boxes with own heading 3271, only the place's 1061, none 5
+wrote /home/sjsujetson/godeye/out/exp/final1_cached.pkl.work/v3.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 87s
+wrote /home/sjsujetson/godeye/out/exp/final1_cached.pkl: 1620 frames, 8300 vehicles, 328 of them filled gaps
+SAME 1620 frames, 14967 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00
+wrote /home/sjsujetson/godeye/out/exp/final1_fresh.pkl.work/yolo.json: 1620 frames, 12974 vehicle boxes (8.0/frame), 143s
+wrote /home/sjsujetson/godeye/out/exp/final1_fresh.pkl.work/base.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 72s
+wrote /home/sjsujetson/godeye/out/exp/final1_fresh.pkl.work/heads.pkl: 141 tracks; boxes with own heading 3271, only the place's 1061, none 5
+wrote /home/sjsujetson/godeye/out/exp/final1_fresh.pkl.work/v3.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 87s
+wrote /home/sjsujetson/godeye/out/exp/final1_fresh.pkl: 1620 frames, 8300 vehicles, 328 of them filled gaps
+SAME 1620 frames, 14967 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00

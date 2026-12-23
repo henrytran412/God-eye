@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/headtrain/pred_self.pkl; boxes over 0.45 by class on scored frames [326, 1, 0, 0, 0, 0, 0, 145, 455, 0]

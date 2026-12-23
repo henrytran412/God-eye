@@ -1,0 +1,5 @@
+POSE z>2.0 s03 against itself (other sweeps): 2114 of 11040 points matched, residual 0.005 m; road points at (30,-10) (30,10) (50,0) would move by dz [0.0, 0.001, 0.001], dxy [0.002, 0.002, 0.002] m
+POSE z>2.0 s04 against s03: 1855 of 12066 points matched, residual 0.012 m; road points at (30,-10) (30,10) (50,0) would move by dz [-0.007, -0.005, -0.012], dxy [0.008, 0.019, 0.017] m
+POSE z>3.5 s03 against itself (other sweeps): 1750 of 8504 points matched, residual 0.004 m; road points at (30,-10) (30,10) (50,0) would move by dz [-0.0, 0.0, 0.0], dxy [0.002, 0.003, 0.003] m
+POSE z>3.5 s04 against s03: 1515 of 8530 points matched, residual 0.011 m; road points at (30,-10) (30,10) (50,0) would move by dz [-0.007, -0.005, -0.011], dxy [0.007, 0.02, 0.021] m
+POSE calibration s02/s03/s04 identical: [True, True, True] max difference 0.0

@@ -1,0 +1,7 @@
+#EXPECT Unchanged V2XFusion on all recordings with the arm A calibration: the fair baseline for every teacher gain. Car above 1.83 / 3.69 / 6.45 if calibration was part of its failure
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --tiles none --calib $R/godeye/exp/calib_A.json --out $O/base_calA.pkl && score c05_det_calA $O/base_calA.pkl --classes 3

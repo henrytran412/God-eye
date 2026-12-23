@@ -1,0 +1,10 @@
+#EXPECT new pipeline with no options equals v5 on all 1620 frames; the +0.35 m offset sits mainly in ground-plane boxes
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/propose.py $CFG --yolo $Y --size $T/size_srcLWH.json --out $O/v5.props
+run python3 $X/assemble.py $O/v5.props --base $BASE --out $O/c00_v5.pkl && run python3 $X/same.py $O/c00_v5.pkl $T/yolo5_mono.pkl --n 1620
+run python3 $X/assemble.py $O/v5.props --base $BASE --only lidar --out $O/c00_lidar.pkl && score c00_v5_lidar_only $O/c00_lidar.pkl
+run python3 $X/assemble.py $O/v5.props --base $BASE --only mono --mono-weight 1 --out $O/c00_mono.pkl && score c00_v5_mono_only $O/c00_mono.pkl

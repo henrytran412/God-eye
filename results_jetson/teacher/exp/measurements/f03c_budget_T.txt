@@ -1,0 +1,19 @@
+BUDGET 8217 fitted boxes, 3773 paired. 3D@0.5 / BEV@0.5
+BUDGET none                       | all  10.74  23.61 | s03   7.96  19.82 | s04  43.61  49.00 | all_ground  10.86  23.61 | s03_ground   7.50  19.68 | s04_ground  45.96  48.98 | all_cars  12.96  26.51
+BUDGET z                          | all  18.39  24.16 | s03  14.61  20.25 | s04  49.04  49.00 | all_ground  21.61  23.61 | s03_ground  17.97  19.68 | s04_ground  48.98  48.98 | all_cars  21.02  28.38
+BUDGET h                          | all  11.32  23.61 | s03   8.22  19.82 | s04  46.03  49.00 | all_ground  11.01  23.61 | s03_ground   7.61  19.68 | s04_ground  45.96  48.98 | all_cars  13.44  26.51
+BUDGET size                       | all  12.63  24.29 | s03   9.64  21.40 | s04  46.20  49.00 | all_ground  12.26  25.43 | s03_ground   8.70  21.43 | s04_ground  45.96  48.97 | all_cars  14.91  28.28
+BUDGET along                      | all  16.41  29.57 | s03  13.29  26.19 | s04  45.84  48.99 | all_ground  15.64  28.85 | s03_ground  11.68  24.91 | s04_ground  46.03  49.00 | all_cars  19.17  34.28
+BUDGET across                     | all  14.04  26.14 | s03  10.21  22.31 | s04  46.94  49.65 | all_ground  13.86  26.48 | s03_ground   9.99  23.01 | s04_ground  46.95  49.65 | all_cars  16.52  30.59
+BUDGET yaw                        | all  20.02  37.13 | s03  18.29  35.09 | s04  43.61  49.00 | all_ground  20.11  37.28 | s03_ground  18.07  35.32 | s04_ground  45.96  48.97 | all_cars  23.74  43.68
+BUDGET z+h                        | all  17.84  24.16 | s03  14.38  20.26 | s04  49.04  49.00 | all_ground  23.54  23.61 | s03_ground  19.55  19.68 | s04_ground  48.98  48.98 | all_cars  21.36  28.39
+BUDGET z+size                     | all  19.54  25.95 | s03  15.73  21.99 | s04  49.04  49.00 | all_ground  24.37  25.44 | s03_ground  21.32  21.44 | s04_ground  48.97  48.97 | all_cars  23.01  30.28
+BUDGET along+across               | all  23.88  33.50 | s03  21.15  30.69 | s04  49.16  51.92 | all_ground  22.02  33.54 | s03_ground  18.67  31.13 | s04_ground  49.16  51.92 | all_cars  27.58  38.60
+BUDGET size+along                 | all  18.84  31.42 | s03  15.41  27.96 | s04  45.83  48.99 | all_ground  17.26  29.45 | s03_ground  13.23  26.70 | s04_ground  46.02  49.00 | all_cars  22.30  36.23
+BUDGET along+across+yaw           | all  45.65  57.01 | s03  45.32  57.44 | s04  49.22  51.92 | all_ground  45.61  57.06 | s03_ground  45.26  57.50 | s04_ground  49.22  51.92 | all_cars  53.82  65.77
+BUDGET z+size+along               | all  28.27  31.54 | s03  25.64  28.06 | s04  48.68  48.99 | all_ground  29.38  29.45 | s03_ground  26.64  26.70 | s04_ground  49.00  49.00 | all_cars  32.79  36.34
+BUDGET z+size+along+across        | all  35.42  35.45 | s03  32.64  32.67 | s04  51.92  51.92 | all_ground  35.42  35.49 | s03_ground  32.64  32.71 | s04_ground  51.92  51.92 | all_cars  40.62  40.63
+BUDGET size+along+across+yaw      | all  48.67  59.73 | s03  48.36  60.19 | s04  49.20  51.92 | all_ground  48.79  59.79 | s03_ground  48.73  60.25 | s04_ground  49.20  51.92 | all_cars  57.09  68.60
+BUDGET z+h+size+along+across+yaw  | all  59.69  59.73 | s03  60.16  60.19 | s04  51.92  51.92 | all_ground  59.69  59.79 | s03_ground  60.16  60.25 | s04_ground  51.92  51.92 | all_cars  68.60  68.60
+BUDGET bottom height, label minus box, day: median +0.07 m, p10 -0.20, p90 +0.63
+BUDGET bottom height, label minus box, night: median +0.03 m, p10 -0.23, p90 +0.12

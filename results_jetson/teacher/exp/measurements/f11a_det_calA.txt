@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/base_calA.pkl: 1620 frames, 5.4 boxes/frame

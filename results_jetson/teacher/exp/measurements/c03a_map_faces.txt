@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/c03a_map_faces.props: 1620 frames, 7962 boxes, 4360 LiDAR-fitted, 3602 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 98s
+wrote /home/sjsujetson/godeye/out/exp/c03a_map_faces.pkl: 1620 frames, 7962 vehicles, 0 of them filled gaps

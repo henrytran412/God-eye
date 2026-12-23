@@ -1,0 +1,9 @@
+#EXPECT OFFLINE rows end in _T: tracking, motion heading, piled-up heading for still cars. vs c03aah and f01. Trucks and buses with source sizes: merged 3D and BEV up several points, cars-only flat
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --heavy $O/types_virtuallidar.json --out $O/f03_heavyp.props
+run python3 $X/assemble.py $O/f03_heavyp.props --base $BASE  --out $O/f03_heavy.pkl && score f03_heavy $O/f03_heavy.pkl
+run python3 $X/parked.py $CFG $O/f03_heavyp.props --out $O/f03_heavyp.parked && run python3 $X/assemble.py $O/f03_heavyp.props --base $BASE --track --parked $O/f03_heavyp.parked  --out $O/f03_heavy_T.pkl && score f03_heavy_T $O/f03_heavy_T.pkl

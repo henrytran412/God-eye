@@ -1,0 +1,5 @@
+wrote /home/sjsujetson/godeye/out/exp/v5.props: 1620 frames, 7962 boxes, 4260 LiDAR-fitted, 3702 ground-plane, size 4.25/1.7/1.4 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 55s
+wrote /home/sjsujetson/godeye/out/exp/c00_v5.pkl: 1620 frames, 7962 vehicles, 0 of them filled gaps
+SAME 1620 frames, 14629 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00
+wrote /home/sjsujetson/godeye/out/exp/c00_lidar.pkl: 1620 frames, 4260 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/c00_mono.pkl: 1620 frames, 3702 vehicles, 0 of them filled gaps

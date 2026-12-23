@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/k04.props: 1620 frames, 9620 boxes, 5016 LiDAR-fitted, 2956 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 233s
+wrote /home/sjsujetson/godeye/out/exp/k04_no_v3.pkl: 1620 frames, 8161 vehicles, 189 of them filled gaps

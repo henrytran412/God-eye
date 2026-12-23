@@ -1,0 +1,5 @@
+#EXPECT no score: 20 training frames cached and 10 throwaway steps; cache gives the model's boxes, peak <= 6.1 GiB, <= 45 min projected
+W=/home/sjsujetson/godeye/out/exp/headtrain; D=/home/sjsujetson/godeye/dock.sh
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$W/code:\$PYTHONPATH; $*"; }
+nvpmodel -q 2>/dev/null || true
+run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/cache_features.py configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml /home/sjsujetson/godeye/ptq_dair_calibrated.pth --set train --out /home/sjsujetson/godeye/out/exp/headtrain/smoke_cache --limit 20 --source /home/sjsujetson/bevfusion/fp16_ref.pth && run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/train_head.py train --arm teacher --cache /home/sjsujetson/godeye/out/exp/headtrain/smoke_cache --teacher /home/sjsujetson/godeye/out/exp/headtrain/teacher.props --size /home/sjsujetson/godeye/out/exp/headtrain/size.json --out /home/sjsujetson/godeye/out/exp/headtrain/smoke --smoke && touch /home/sjsujetson/godeye/out/exp/headtrain/gate.ok

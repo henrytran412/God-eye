@@ -1,0 +1,5 @@
+wrote /home/sjsujetson/godeye/out/exp/n01_live_s03maps.pkl.work/base.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 78s
+wrote /home/sjsujetson/godeye/out/exp/n01_live_s03maps.pkl.work/links.pkl: 13781 past views for 7972 boxes
+heights for 0 tracks, 0 boxes: p10/50/90 [nan nan nan]
+wrote /home/sjsujetson/godeye/out/exp/n01_live_s03maps.pkl.work/boxes.props: 1620 frames, 7972 boxes, 4979 LiDAR-fitted, 2993 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 88s
+wrote /home/sjsujetson/godeye/out/exp/n01_live_s03maps.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps

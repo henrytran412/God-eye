@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/c03aah.parked: 26 still tracks, 12 with a clear long side, 1536 boxes
+wrote /home/sjsujetson/godeye/out/exp/f02a_still_T.pkl: 1620 frames, 8217 vehicles, 245 of them filled gaps

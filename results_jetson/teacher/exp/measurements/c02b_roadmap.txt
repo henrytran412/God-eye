@@ -1,0 +1,11 @@
+ROADMAP s02: 588468 returns, 2064 road cells
+ROADMAP s03: 2927322 returns, 2254 road cells
+ROADMAP s04: 712517 returns, 1253 road cells
+ROADMAP s03 minus s04: median -0.189 m, p10 -0.886, p90 +0.050 over 968 shared cells
+ROADMAP s03 minus s02: median +0.012 m, p10 -0.005, p90 +0.400 over 1648 shared cells
+ROADMAP pooled minus v5 single sweep, s03: median +0.081 m, p10 -0.093, p90 +1.283
+ROADMAP pooled minus v5 single sweep, s04: median +0.140 m, p10 -1.593, p90 +1.146
+ROADMAP pooled minus road single sweep, s03: median +0.019 m, p10 -0.533, p90 +1.399
+ROADMAP pooled minus road single sweep, s04: median +0.110 m, p10 -1.749, p90 +1.380
+wrote /home/sjsujetson/godeye/out/exp/c02b_roadmap.props: 1620 frames, 7962 boxes, 4221 LiDAR-fitted, 3741 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 72s
+wrote /home/sjsujetson/godeye/out/exp/c02b_roadmap.pkl: 1620 frames, 7962 vehicles, 0 of them filled gaps

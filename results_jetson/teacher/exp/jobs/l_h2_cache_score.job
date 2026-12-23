@@ -1,0 +1,4 @@
+#EXPECT no score: 821 scored frames cached
+W=/home/sjsujetson/godeye/out/exp/headtrain; D=/home/sjsujetson/godeye/dock.sh
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$W/code:\$PYTHONPATH; $*"; }
+test -e /home/sjsujetson/godeye/out/exp/headtrain/gate.ok && run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/cache_features.py configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml /home/sjsujetson/godeye/ptq_dair_calibrated.pth --set score --out /home/sjsujetson/godeye/out/exp/headtrain/cache_score

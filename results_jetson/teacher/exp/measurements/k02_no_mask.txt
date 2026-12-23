@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/k02_no_mask.pkl: 1620 frames, 8251 vehicles, 279 of them filled gaps

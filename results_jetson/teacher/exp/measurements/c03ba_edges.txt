@@ -1,0 +1,8 @@
+2017 matched source cars; edge offsets (left, top, right, bottom), fraction of 2D box
+  median [      -0.04      -0.034       0.038       0.027]  IQR [      0.104       0.133       0.092       0.106]
+  looking down 0-5 deg: n 322, median [     -0.029       0.011       0.011      -0.067]
+  looking down 5-10 deg: n 987, median [     -0.051      -0.013       0.043       0.013]
+  looking down 10-20 deg: n 462, median [     -0.032      -0.064       0.026       0.062]
+  looking down 20-90 deg: n 246, median [     -0.033      -0.151       0.055       0.121]
+wrote /home/sjsujetson/godeye/out/exp/c07_edges.props: 1620 frames, 7964 boxes, 4260 LiDAR-fitted, 3704 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 56s
+wrote /home/sjsujetson/godeye/out/exp/c07_edges.pkl: 1620 frames, 7964 vehicles, 0 of them filled gaps

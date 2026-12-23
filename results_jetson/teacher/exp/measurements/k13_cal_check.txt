@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/cal_none.pkl: 80 frames, 8.1 boxes/frame
+wrote /home/sjsujetson/godeye/out/exp/cal_A.pkl: 80 frames, 7.2 boxes/frame

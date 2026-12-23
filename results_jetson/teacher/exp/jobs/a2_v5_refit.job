@@ -1,0 +1,8 @@
+#EXPECT refit v5 from cached YOLO boxes: identical boxes, identical scores
+R=/home/sjsujetson; X=$R/godeye/exp; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "$*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $R/godeye/label_free_teacher.py $CFG $BASE --start 540 --yolo $Y --mode teacher --yaw-offset-deg 0 --fit2d --size $T/size_srcLWH.json --mono --out $O/a2_v5_refit.pkl
+score a2_v5_refit $O/a2_v5_refit.pkl

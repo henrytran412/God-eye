@@ -1,0 +1,1 @@
+car-only ground truth: 5585 cars kept, 2445 trucks and buses removed

@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/k011_no_rank.pkl: 1620 frames, 8251 vehicles, 279 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/k011_no_track.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps

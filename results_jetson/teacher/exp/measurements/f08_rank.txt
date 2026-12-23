@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/f08_georank.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f08_combo1.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps

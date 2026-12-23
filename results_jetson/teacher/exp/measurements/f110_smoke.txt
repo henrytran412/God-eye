@@ -1,0 +1,9 @@
+wrote /home/sjsujetson/godeye/out/exp/k00a.props: 60 frames, 636 boxes, 313 LiDAR-fitted, 298 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 39s
+wrote /home/sjsujetson/godeye/out/exp/k00a.pkl: 60 frames, 643 vehicles, 7 of them filled gaps
+s02 24 frames, 116359 voxels seen, 44885 static
+s03 259 frames, 234514 voxels seen, 19573 static
+s04 141 frames, 130931 voxels seen, 10364 static
+wrote /home/sjsujetson/godeye/out/exp/live.links: 13666 past views for 7972 boxes
+heights for 0 tracks, 0 boxes: p10/50/90 [nan nan nan]
+wrote /home/sjsujetson/godeye/out/exp/k00b.props: 60 frames, 660 boxes, 309 LiDAR-fitted, 302 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 46s
+wrote /home/sjsujetson/godeye/out/exp/k00b.pkl: 60 frames, 660 vehicles, 0 of them filled gaps

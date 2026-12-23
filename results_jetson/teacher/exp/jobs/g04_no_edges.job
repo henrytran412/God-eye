@@ -1,0 +1,8 @@
+#EXPECT One-out: g01 without edges. Lower than g01 if edges earns its place
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/propose.py $CFG --yolo $O/yolo_x1280.json --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --heavy $O/types_virtuallidar.json --bg $O/bg.pkl --seeds --retry inset,ground,four,all --out $O/g04_no_edgesp.props
+run python3 $X/assemble.py $O/g04_no_edgesp.props --base $BASE --track  --out $O/g04_no_edges_T.pkl && score g04_no_edges_T $O/g04_no_edges_T.pkl

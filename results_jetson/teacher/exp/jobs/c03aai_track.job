@@ -1,0 +1,7 @@
+#EXPECT vs c03aah. OFFLINE. Smoothing, one size per track, heading from motion, gaps up to 0.35 s: heading error falls from 11 degrees; BEV and 3D +4
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+run python3 $X/assemble.py $O/c03aah.props --base $BASE --track --out $O/c03aai_track.pkl && score c03aai_track $O/c03aai_track.pkl
