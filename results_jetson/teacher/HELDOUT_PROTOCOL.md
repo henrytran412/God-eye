@@ -2,16 +2,19 @@
 
 Commit this, with the blanks filled, **before** the run. Frames **0-539** of the converted
 TUMTraf set (sequences s01 and s02) are scored **once**, by `code/edge/jetson_patches/heldout_eval.sh`.
+It is a test at the same site, in which some systems adapt to the unlabeled test recording, on frames
+whose labels have been seen in aggregate.
 
 ## Systems
 
-Three are compared (`baseline`, `v5`, `final`). The others are **descriptive only**: no claim
-rests on them.
+Three are compared (`baseline`, `v5`, `final`). `live` is descriptive or carries its own claim, as
+chosen below. The others are **descriptive only**: no claim rests on them.
 
 | name | what it is | camera calibration | road height | uses later frames |
 |---|---|---|---|---|
 | `baseline` | V2XFusion INT8, unchanged: the stored `tumtraf_int8_outputs.pkl` | shipped | - | no |
 | `baseline_cal` | *descriptive:* the same model and weights, only the camera calibration corrected | corrected | - | no |
+| `live` | the live version (run `k05_live_no_seeds`): a frame's boxes use that frame and earlier frames of its recording, never later ones. Its road and background maps were made beforehand from s03, recorded later than these frames, so they show a prepared map, not one from the past. Run time is not measured and real-time operation is not claimed | corrected (offline) | one map from s03 | no (calibration and maps prepared beforehand) |
 | `cand1` | *descriptive:* the earlier final candidate (V3 fit + tracking, run `f02bz`), so that the choice between it and `final` can be seen | corrected | one map from s03 | **yes (offline)** |
 | `v5` | teacher frozen at commit `f600160` (`teacher_runs_v5.sh` arguments, `--start 540` changed to `--start 0`) | shipped, because it is frozen | each sweep's own | no |
 | `final` | one configuration chosen on development frames 540-2159, frozen as a folder | corrected | one map from s03 | **yes (offline)** |
@@ -19,8 +22,13 @@ rests on them.
 - **`final` is offline:** its tracks and headings use later frames, so it is not what a live roadside
   unit could produce. `final - v5` compares two whole systems (calibration, road map, size prior,
   box fit, tracking), not one change.
-- **`final` adapts to the recording it is scored on:** it builds its background map and aligns its
-  pooled sweeps from that recording's LiDAR. No label is used.
+- **`final` adapts to the recording it is scored on:** its background map comes from every fourth
+  LiDAR sweep of that recording (every sweep if it has fewer than 100), later ones included, and its
+  pooled sweeps are aligned from the recording's own tracks. No label is used.
+- **Headings are shared between recordings of the same site** (`final`, `cand1`): a box's likely
+  heading may come from tracks in the other recording of the run.
+- **Non-car boxes:** `v5`, `cand1`, `final` and `live` keep the detector's stored non-car
+  predictions. Some of those classes (van, truck, bus) count as KITTI Car in the IoU metrics.
 - **How `final` was chosen:** by a rule written before the last development runs were scored. Its gain
   over `cand1` (3.8 points of strict 3D AP) was above zero with 2 and 5 s blocks; with 10 s blocks two
   bootstrap implementations disagreed. `cand1` is included so that the choice can be judged.
@@ -29,12 +37,16 @@ rests on them.
 - **Corrected calibration:** estimated without labels from **development recordings**. Intrinsics and
   pose for s02 and s03 were fitted to road paint seen in s03; s04 instead applies an image
   registration to s03 on the shipped day values. s01 has none until step 0.
-- **Size prior:** `final` uses the median of DAIR-V2X-I's LiDAR-frame training labels (4.26 x 1.87 x
+  **The calibration is offline for every corrected system** (`baseline_cal`, `cand1`, `final`,
+  `live`): it is fitted on whole development recordings and, for s01 and s02, checked in step 0
+  against images from the whole test recording. All of them use one identical `calib_A.json`.
+- **Size prior:** `final`, `cand1` and `live` use the median of DAIR-V2X-I's LiDAR-frame training labels (4.26 x 1.87 x
   1.55 m), `v5` that of its camera labels (4.25 x 1.70 x 1.40 m). Both are source labels, but
-  `final`'s set was picked knowing the target medians were closer to it.
+  that set was picked knowing the target medians were closer to it.
 - No system reads a target label while it produces boxes. `final`'s choices, like `v5`'s, were made
   by comparing against development labels. `v5` uses a `yolo11m.pt` cache made during the run;
-  `final` makes its own from the same weights (640 px, stored from confidence 0.05, used from 0.3).
+  `final`, `cand1` and `live` each make their own from the same weights (640 px, stored from
+  confidence 0.05, used from 0.3).
 
 ## Metrics
 
@@ -50,28 +62,59 @@ rests on them.
 
 ## Comparisons, and what counts as success
 
-Intervals are 95% paired bootstrap intervals from `bootstrap_ci.py` (2000 draws, seed 0), resampling
-blocks of time within each sequence, at block lengths of **2, 5 and 10 s**. The three lengths are a
-sensitivity rule on one set of frames, not three independent tests.
+Intervals are 95% percentile bootstrap intervals of paired differences, from `bootstrap_ci.py`,
+resampling blocks of time within each sequence at block lengths of **2, 5 and 10 s**. The three
+lengths are a sensitivity rule on one set of frames, not three independent tests.
+
+**The success rule uses method C** (`--circular`): a block may start at any moment of its recording
+and wraps round, the last one is cut so that a draw covers the recording's duration, so every frame
+has the same expected weight; 10,000 draws for each of the seeds 11, 22 and 33, pooled. The
+fixed-grid blocks (method B, 2000 draws, seed 0) are also printed for centre distance and **do not
+decide**.
 
 1. **The gain holds:** `v5 - baseline` in the primary metric.
 2. **The final configuration improves on v5:** `final - v5`, claimed only if 1 succeeds.
+3. **The live version improves on v5**, only if `LIVE_ROLE` is `claim`: `live - v5`, claimed only if
+   1 succeeds. Comparisons 2 and 3 are judged separately; with two of them the chance that one
+   succeeds by luck is higher than with one, and no correction is applied. It is not a claim of
+   real-time operation.
 
 A comparison **succeeds** only if the lower end of its interval is above 0 at all three block
 lengths. Point difference 0 or below: **failed**. Above 0 but an interval reaches 0:
 **not shown**, and reported in those words. No ratio (such as 4.2x) is a success criterion.
 On 540 frames a gain of a few points over v5 may well come out "not shown".
 
+**If `STRICT_3D` is `success-rule`** (chosen below), comparisons 2 and 3 succeed only if they pass the
+same test on both centre-distance AP **and strict 3D AP@0.5** (merged KITTI Car, moderate, R40, cut
+0.45; `--iou`, method C). If only one of the two passes, that is what is reported and the comparison
+does not succeed. Comparison 1 is judged on centre distance alone: `v5` did not raise strict 3D on
+development (1.95 against 1.83). The same choice adds the question the project asks:
+
+4. **The final version improves on the unchanged detector:** `final - baseline`, and `live - baseline`
+   if `LIVE_ROLE` is `claim`. Same test on both metrics, claimed only if 1 succeeds. With `reported`
+   this comparison is description only.
+
+## Choices for the user, before approval
+
+The script refuses a blank. The rehearsal may use `descriptive` and `reported`: no computation on
+the board depends on them.
+
+    LIVE_ROLE      = ________   (`descriptive`, or `claim`: comparison 3 applies)
+    STRICT_3D      = ________   (`reported`: 3D intervals are descriptive; `success-rule`: they decide too)
+
 ## Reported whatever the outcome
 
 All five metrics and the four distance thresholds for every system; `final - baseline`,
-`baseline_cal - baseline` and `final - baseline_cal` (description, no claim); the
+`baseline_cal - baseline`, `final - baseline_cal`, `final - cand1`, `live - v5` and `final - live`
+(description, no claim, unless a comparison above applies to them); the
 intervals at 2, 5 and 10 s; per-sequence values **and differences**; the sensitivity rows; GT,
 prediction and **distinct-car** counts; every hash, the run logs of every attempt, and any crash or
 restart. As a descriptive extra with no claim: **one-to-one recall within 2 m at 1 false positive
-per frame** (equal scores stand or fall together). The intervals are computed
-on the PC from the saved outputs, and their GT counts and point estimates must equal the board's
-`cd_ap.py` output (to two decimals). A mismatch is reported and explained.
+per frame** (equal scores stand or fall together). Paired 3D and BEV AP@0.5 intervals (method C) are
+reported for every pair, whatever `STRICT_3D` says. The intervals are computed on the PC from the
+saved outputs (for 3D and BEV, with the board's `label_2` and `calib` of these frames, copied after
+scoring), and their GT counts and point estimates must equal the board's `cd_ap.py` and evaluator
+output (to two decimals). A mismatch is reported and explained.
 
 ## After the run
 
@@ -82,6 +125,8 @@ on the PC from the saved outputs, and their GT counts and point estimates must e
   their logs are kept, and the reason is recorded. **After it**, a full run is refused: only a
   scoring step that did not finish is repeated (`--rescore <system>.<iou|cd>`), on the same saved
   predictions, keeping its partial log. `HELDOUT_DONE` is written only when every scoring step finished.
+- The fits' config points to a copy of the info file with the annotations removed; scoring reads the
+  full slice.
 - Before the marker, every prediction file must hold exactly the 540 frame tokens, in order
   and without repeats, with finite boxes of shape (n, 9) and finite scores.
 
@@ -98,8 +143,10 @@ homography H. **Rule, fixed now:**
 - If H moves no point of the 1920x1200 image by more than 2 px, the recording uses the day values
   (`K_day`, `l2c_day`). Otherwise it uses H K_day [R|t], split into intrinsics and pose as in
   `final_cal.py`.
-- The only change allowed is the s01 and s02 entries of `final/inputs/calib_A.json`. Patch count,
-  residual, largest shift and the values used are written into this section, without any score.
+- The only change allowed is the s01 and s02 entries of `calib_A.json`, made alike in every copy
+  (`final/`, `cand1/`, `live/`); `cal/` is passed `final`'s file. The script refuses if any copy
+  differs. Patch count, residual, largest shift and the values used are written into this section,
+  without any score.
 
 Order: step 0, new hashes, rehearsal, approval.
 
@@ -107,8 +154,9 @@ Order: step 0, new hashes, rehearsal, approval.
 
 `bash heldout_eval.sh --rehearsal` runs the same script, the same frozen inputs and every
 system on **development frames 1327-1866** (270 of s03, 270 of s04), with its own output folder
-(`out/rehearsal`), config names and approval file (`REHEARSAL_APPROVED`). It reads nothing of
-frames 0-539. Its numbers are not results. To rehearse again after scoring started, delete
+(`out/rehearsal`), config names and approval file (`REHEARSAL_APPROVED`). It opens and hashes full
+files that include frames 0-539 (the stored detector pickle, the info file and the frame index), but
+no result, image, cloud or label of those frames is used. Its numbers are not results. To rehearse again after scoring started, delete
 `out/rehearsal`.
 
 ## Known limits
@@ -133,7 +181,8 @@ frames 0-539. Its numbers are not results. To rehearse again after scoring start
 ## Frozen inputs
 
 On the board, under `/home/sjsujetson/godeye/heldout/`: this file, `heldout_eval.sh`,
-`bootstrap_ci.py`, `v5/`, `final/` and `cal/` (no other `.py` file directly in that folder). Copy code with `git show <commit>:<path>` so it keeps LF line
+`bootstrap_ci.py`, `bootstrap_iou.py` (branch `jetson-experiments`, commit `d4072a1`), `v5/`,
+`final/`, `cal/`, `cand1/` and `live/` (no other `.py` file directly in that folder). Copy code with `git show <commit>:<path>` so it keeps LF line
 endings (a Windows checkout adds CRLF, which breaks the shell script and changes hashes). Run
 `bash heldout_eval.sh --hashes` there to get the values (it runs nothing). The test starts only when
 every blank is filled and matches, and `HELDOUT_APPROVED` beside this file holds the sha256 of the
@@ -147,6 +196,13 @@ and recordings from `CFG` and `frame_index.json`, keeps intermediate files besid
 inside `final/`), and writes to `$OUT`, with `mmcv.dump`, one prediction entry per frame of `CFG`.
 The real run, and only it, also sets `FINAL_HELDOUT=approved`.
 
+For every fit the script clears `MODE`, `MAPS`, `RANK`, `WEIGHTS`, `YOLO_CACHE` and `FINAL_DEV` in the
+container command, so the frozen folders' own defaults apply, and also sets `MODE=offline` for `final`
+and `cand1`, and `MODE=live MAPS=s03` for `live`. (`final/` and `live/` ignore such settings from
+outside unless `FINAL_DEV=1`; their defaults are the same values.) `cand1/` and `live/` follow the same contract as
+`final/`. To run without `cand1` or `live`, remove its table row and its line below before approval
+(for `live`, also the `LIVE_ROLE` line).
+
 `cal/run.sh` gets `CFG`, `PRED`, `CALIB` (`final`'s `calib_A.json`), `MODEL`
 (`ptq_dair_calibrated.pth`) and `OUT`, with `final/` on `PYTHONPATH`, and writes the same kind of
 file: V2XFusion with the corrected calibration and nothing else changed (without the correction it
@@ -159,6 +215,7 @@ For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
     FINAL_COMMIT   = ________   (full 40-character git commit the final folder came from)
     RUN_SCRIPT     = ________
     BOOTSTRAP      = ________
+    BOOTSTRAP_IOU  = ________
     V5_CODE        = ________
     V5_SIZE        = ________
     FINAL          = ________
@@ -174,3 +231,4 @@ For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
     CAL            = ________
     CAL_MODEL      = ________
     CAND1          = ________
+    LIVE           = ________
