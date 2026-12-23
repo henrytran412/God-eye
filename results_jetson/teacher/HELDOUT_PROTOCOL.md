@@ -3,30 +3,43 @@
 Commit this, with the blanks filled, **before** the run. Frames **0-539** of the converted
 TUMTraf set (sequences s01 and s02) are scored **once**, by `code/edge/jetson_patches/heldout_eval.sh`.
 
-## Systems (exactly three)
+## Systems
 
-| name | what it is |
-|---|---|
-| `baseline` | V2XFusion INT8, unchanged: the stored `tumtraf_int8_outputs.pkl` |
-| `v5` | teacher frozen at commit `f600160`: its `label_free_teacher.py`, size file and `teacher_runs_v5.sh` arguments, with only `--start 540` changed to `--start 0` |
-| `final` | one configuration chosen on development frames 540-2159, frozen as a folder (below) |
+Three are compared. A fourth is **descriptive only**: no claim rests on it.
 
-No system reads a target label while it produces boxes. Both teachers use the same YOLO cache
-(`yolo11m.pt`, made during the run) unless `final` builds its own, with weights from its folder or
-the hashed `yolo11m.pt`. If `final` uses later frames of a recording (tracking, pooled maps), it is
-reported as **offline**, beside an online `v5`.
+| name | what it is | camera calibration | road height | uses later frames |
+|---|---|---|---|---|
+| `baseline` | V2XFusion INT8, unchanged: the stored `tumtraf_int8_outputs.pkl` | shipped | - | no |
+| `baseline_cal` | *descriptive:* the same model and weights, only the camera calibration corrected | corrected | - | no |
+| `v5` | teacher frozen at commit `f600160` (`teacher_runs_v5.sh` arguments, `--start 540` changed to `--start 0`) | shipped, because it is frozen | each sweep's own | no |
+| `final` | one configuration chosen on development frames 540-2159, frozen as a folder | corrected | one map from s03 | **yes (offline)** |
+
+- **`final` is offline:** its tracks and headings use later frames, so it is not what a live roadside
+  unit could produce. `final - v5` compares two whole systems (calibration, road map, size prior,
+  box fit, tracking), not one change.
+- **Road map:** every fourth LiDAR sweep of recording **s03** (4 May 2022, frames 564-1596),
+  unlabeled, used for every recording.
+- **Corrected calibration:** estimated without labels from **development recordings**. Intrinsics and
+  pose for s02 and s03 were fitted to road paint seen in s03; s04 instead applies an image
+  registration to s03 on the shipped day values. s01 has none until step 0.
+- **Size prior:** `final` uses the median of DAIR-V2X-I's LiDAR-frame training labels (4.26 x 1.87 x
+  1.55 m), `v5` that of its camera labels (4.25 x 1.70 x 1.40 m). Both are source labels, but
+  `final`'s set was picked knowing the target medians were closer to it.
+- No system reads a target label while it produces boxes. `final`'s choices, like `v5`'s, were made
+  by comparing against development labels. `v5` uses a `yolo11m.pt` cache made during the run;
+  `final` makes its own from the same weights (640 px, stored from confidence 0.05, used from 0.3).
 
 ## Metrics
 
 - **Primary:** Car centre-distance AP, mean over 0.5 / 1 / 2 / 4 m, exactly as `cd_ap.py` computes
   it, with **no added score cut** (as in the development figures).
 - **Secondary:** Car moderate BEV AP@0.5, 3D AP@0.5, BEV AP@0.25, 3D AP@0.25. The IoU evaluator
-  discards boxes scoring 0.45 or lower; that cut (`KITTI_SCORE_THR=0.45`) is **the same for all
-  three systems** and is not changed.
+  discards boxes scoring 0.45 or lower; that cut (`KITTI_SCORE_THR=0.45`) is **the same for every
+  system** and is not changed.
   The IoU evaluator also counts van, truck and bus predictions as Car (`result2kitti.py`), while the
   primary metric uses only the car class, so the two are not directly comparable.
-- **Sensitivity:** centre-distance AP again with boxes scoring 0.45 or lower removed, all three
-  systems. It never replaces the primary figure.
+- **Sensitivity:** centre-distance AP again with boxes scoring 0.45 or lower removed, every
+  system. It never replaces the primary figure.
 
 ## Comparisons, and what counts as success
 
@@ -44,7 +57,8 @@ On 540 frames a gain of a few points over v5 may well come out "not shown".
 
 ## Reported whatever the outcome
 
-All five metrics and the four distance thresholds for all three systems; `final - baseline`; the
+All five metrics and the four distance thresholds for every system; `final - baseline`,
+`baseline_cal - baseline` and `final - baseline_cal` (description, no claim); the
 intervals at 2, 5 and 10 s; per-sequence values **and differences**; the sensitivity rows; GT,
 prediction and **distinct-car** counts; every hash, the run logs of every attempt, and any crash or
 restart. As a descriptive extra with no claim: **one-to-one recall within 2 m at 1 false positive
@@ -54,20 +68,38 @@ on the PC from the saved outputs, and their GT counts and point estimates must e
 
 ## After the run
 
-- **No re-tuning.** None of the three systems, the cut, the metrics or the criteria changes, and
+- **No re-tuning.** No system, cut, metric or criterion changes, and
   nothing is rescored with a variant. A later improvement needs a recording not yet opened.
 - The script writes `out/heldout/SCORING_STARTED` just before the first step that uses a label.
   **Before it**, a failed run is restarted and gets a new `attempt_N` folder; earlier folders and
   their logs are kept, and the reason is recorded. **After it**, a full run is refused: only a
   scoring step that did not finish is repeated (`--rescore <system>.<iou|cd>`), on the same saved
-  predictions, keeping its partial log. `HELDOUT_DONE` is written only when all six steps finished.
-- Before the marker, all three prediction files must hold exactly the 540 frame tokens, in order
+  predictions, keeping its partial log. `HELDOUT_DONE` is written only when every scoring step finished.
+- Before the marker, every prediction file must hold exactly the 540 frame tokens, in order
   and without repeats, with finite boxes of shape (n, 9) and finite scores.
+
+## Step 0, before approval: calibration check of s01 and s02
+
+**Needs the user's approval, which has not been given.** Images only: camera images of s01 (frames
+0-281) and s02 (282-539). No label file, point cloud, detector or score is used, and `cache.py` is
+not used, because it also reads labels. Method: step 1 of `exp/calibration/METHOD.md`, per
+recording: average about 120 evenly spaced frames, match patches against the s03 average, fit one
+homography H. **Rule, fixed now:**
+
+- A registration counts only with at least 100 inlier patches and a median residual of at most
+  0.5 px. If it fails for either recording, the test is not run and the user decides what next.
+- If H moves no point of the 1920x1200 image by more than 2 px, the recording uses the day values
+  (`K_day`, `l2c_day`). Otherwise it uses H K_day [R|t], split into intrinsics and pose as in
+  `final_cal.py`.
+- The only change allowed is the s01 and s02 entries of `final/inputs/calib_A.json`. Patch count,
+  residual, largest shift and the values used are written into this section, without any score.
+
+Order: step 0, new hashes, rehearsal, approval.
 
 ## Rehearsal (required before the real run)
 
-`bash heldout_eval.sh --rehearsal` runs the same script, the same frozen inputs and all three
-systems on **development frames 1327-1866** (270 of s03, 270 of s04), with its own output folder
+`bash heldout_eval.sh --rehearsal` runs the same script, the same frozen inputs and every
+system on **development frames 1327-1866** (270 of s03, 270 of s04), with its own output folder
 (`out/rehearsal`), config names and approval file (`REHEARSAL_APPROVED`). It reads nothing of
 frames 0-539. Its numbers are not results. To rehearse again after scoring started, delete
 `out/rehearsal`.
@@ -87,25 +119,32 @@ frames 0-539. Its numbers are not results. To rehearse again after scoring start
   with no prediction within 2 m). The values were not shared. The detector is fixed, so this cannot
   affect which configuration is chosen, but the frames are not completely unseen.
 - Frames 540-563 (development) are the same sequence, s02, right after the split, sharing cars.
+- s01 and s02 are from 7 March, the road map and calibration from 4 May. That the sensors had not
+  moved is checked only by step 0 (camera); the LiDAR's pose is not checked.
 - The mmdet3d evaluator and container image are not hashed (the image ID is logged).
 
 ## Frozen inputs
 
 On the board, under `/home/sjsujetson/godeye/heldout/`: this file, `heldout_eval.sh`,
-`bootstrap_ci.py`, `v5/` and `final/`. Copy code with `git show <commit>:<path>` so it keeps LF line
+`bootstrap_ci.py`, `v5/`, `final/` and `cal/` (no other `.py` file directly in that folder). Copy code with `git show <commit>:<path>` so it keeps LF line
 endings (a Windows checkout adds CRLF, which breaks the shell script and changes hashes). Run
 `bash heldout_eval.sh --hashes` there to get the values (it runs nothing). The test starts only when
 every blank is filled and matches, and `HELDOUT_APPROVED` beside this file holds the sha256 of the
 filled file (`sha256sum HELDOUT_PROTOCOL.md > HELDOUT_APPROVED`), so any later edit needs a new
 approval.
 
-`final/` holds `final.sh` and every file it needs beyond the hashed ones. It is run inside the
-container with `CFG`, `PRED` (all 2,160 frames), `START` (the first frame of `CFG`: 0 here, 1327 in
-rehearsal, 540 on all development frames), `YOLO` and `OUT` set. It takes its frames and sequence
-boundaries from `CFG`, assumes no split, keeps intermediate files beside `$OUT` (never inside
-`final/`), and writes to `$OUT`, with `mmcv.dump`, one prediction entry per frame of `CFG`, e.g.:
+`final/` holds `final.sh` and every file it needs beyond the hashed ones, with its inputs in
+`final/inputs/` (`calib_A.json` needs an entry for every recording scored). It is run inside the
+container with `CFG`, `PRED` (all 2,160 frames), `START`, `YOLO` and `OUT` set; it takes its frames
+and recordings from `CFG` and `frame_index.json`, keeps intermediate files beside `$OUT` (never
+inside `final/`), and writes to `$OUT`, with `mmcv.dump`, one prediction entry per frame of `CFG`.
+The real run, and only it, also sets `FINAL_HELDOUT=approved`.
 
-    python3 "$(dirname "$0")/label_free_teacher.py" "$CFG" "$PRED" --start "$START" --yolo "$YOLO" <args> --out "$OUT"
+`cal/run.sh` gets `CFG`, `PRED`, `CALIB` (`final`'s `calib_A.json`), `MODEL`
+(`ptq_dair_calibrated.pth`) and `OUT`, with `final/` on `PYTHONPATH`, and writes the same kind of
+file: V2XFusion with the corrected calibration and nothing else changed (without the correction it
+must reproduce the stored baseline). To run without the fourth row, remove its table row and the
+`CAL` and `CAL_MODEL` lines below before approval.
 
 For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
 `b59d7a00067fbc077cd7822dc72c4d21eda44a39705a82a41d21fcafd539e79b`.
@@ -124,3 +163,6 @@ For reference, `f600160`'s `label_free_teacher.py` with LF line endings is
     EVAL_SUBSET    = ________
     EVAL_CONFIG    = ________
     INFOS          = ________
+    FRAME_INDEX    = ________
+    CAL            = ________
+    CAL_MODEL      = ________

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Held-out test (frames 0-539, three systems, scored once) and its rehearsal. Rules: HELDOUT_PROTOCOL.md.
+# Held-out test (frames 0-539, scored once) and its rehearsal. Rules: HELDOUT_PROTOCOL.md.
 #   bash heldout_eval.sh --hashes                 print the values for the protocol's blanks; runs nothing
 #   bash heldout_eval.sh [--rehearsal]            run; --rehearsal uses development frames 1327-1866
 #   bash heldout_eval.sh [--rehearsal] --rescore v5.iou     repeat one scoring step that did not finish
@@ -9,10 +9,10 @@ CDIR=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34
 SRC_CFG=$CDIR/tumtraf_recal.yaml
 ALL_INFOS=$R/data/tumtraf-dair/tumtraf_infos_val.pkl
 PRED=$G/out/tumtraf/tumtraf_int8_outputs.pkl
+CAL_MODEL=$G/ptq_dair_calibrated.pth
 PROTOCOL=$H/HELDOUT_PROTOCOL.md
 # set inside the container command for every scoring step: a host export need not reach Docker
 EVAL_ENV="env KITTI_SCORE_THR=0.45 KITTI_CAR_LOOSE=1"
-STEPS="baseline.iou baseline.cd v5.iou v5.cd final.iou final.cd"
 
 die(){ echo "REFUSED: $*" >&2; exit 1; }
 # a file's sha256, or for a folder the sha256 of its sorted file list with hashes
@@ -29,6 +29,8 @@ if [ "${1:-}" = "--rehearsal" ]; then
   MODE=rehearsal; START=1327; APPROVAL=$H/REHEARSAL_APPROVED; FLAG=" --rehearsal"; shift
 fi
 END=$((START + 540)); BASE=$G/out/$MODE; MARK=$BASE/SCORING_STARTED
+# final.sh and cal/run.sh refuse frames below 540 without this; only the real run sets it
+HELD=""; [ $MODE != heldout ] || HELD="FINAL_HELDOUT=approved"
 
 INPUTS="RUN_SCRIPT:$0
 BOOTSTRAP:$H/bootstrap_ci.py
@@ -42,7 +44,17 @@ CACHE_YOLO:$G/cache_yolo.py
 CD_AP:$G/cd_ap.py
 EVAL_SUBSET:$G/eval_subset.py
 EVAL_CONFIG:$BF/$SRC_CFG
-INFOS:$ALL_INFOS"
+INFOS:$ALL_INFOS
+FRAME_INDEX:$R/data/tumtraf-dair/frame_index.json"
+
+# the fourth, descriptive row (detector with corrected calibration) runs exactly when the protocol has a CAL line
+CAL=""; STEPS="baseline.iou baseline.cd v5.iou v5.cd final.iou final.cd"
+if grep -qs '^ *CAL *=' "$PROTOCOL"; then
+  CAL=baseline_cal; STEPS="baseline.iou baseline.cd $CAL.iou $CAL.cd v5.iou v5.cd final.iou final.cd"
+  INPUTS="$INPUTS
+CAL:$H/cal
+CAL_MODEL:$CAL_MODEL"
+fi
 
 RESCORE=""
 case "${1:-} $#" in
@@ -72,6 +84,10 @@ while IFS=: read -r name path; do
   [ "$got" = "$want" ] || die "$name: $path is $got, protocol says $want"
 done <<< "$INPUTS"
 [ -f "$H/final/final.sh" ] || die "no $H/final/final.sh"
+[ -z "$CAL" ] || [ -f "$H/cal/run.sh" ] || die "no $H/cal/run.sh"
+for f in "$H"/*.py; do   # final/ looks for its modules here first
+  [ "${f##*/}" = bootstrap_ci.py ] || die "$f: only bootstrap_ci.py may sit beside this script"
+done
 ! grep -qE -- '--(oracle2d|eval)([^[:alnum:]_-]|$)' "$H/final/final.sh" ||
   die "final.sh passes --oracle2d (target labels) or --eval (scores during the fit)"
 [ -x "$D" ] || die "no $D"
@@ -102,11 +118,12 @@ finish(){
   fi
   log "${MODE^^}_DONE"
   grep -h -A1 'frames, ' "$A"/*.cd*.log
-  local held=""; [ $MODE != heldout ] || held=" --held-out"
+  local held="" cal=""; [ $MODE != heldout ] || held=" --held-out"
+  [ -z "$CAL" ] || cal=" $CAL=$CAL.pkl"
   cat <<EOF
-Intervals, on the PC, after copying v5.pkl, final.pkl (from $A) and the detector pickle there:
+Intervals, on the PC, after copying the pickles of $A and the detector pickle there:
   python bootstrap_ci.py --labels <raw TUMTraf> --start $START --end $END$held --block 2,5,10 \\
-      baseline=tumtraf_int8_outputs.pkl v5=v5.pkl final=final.pkl
+      baseline=tumtraf_int8_outputs.pkl$cal v5=v5.pkl final=final.pkl
   and again with --min-score 0.45
 EOF
   exit 0; }
@@ -136,7 +153,7 @@ log "image|$(docker image inspect --format '{{.Id}}' cmpelkk/jetson-llm:latest 2
 
 # same configs as development, pointed at this run's frames, each with its own evaluator folder
 INFOS=$A/infos.pkl
-for name in fit baseline v5 final; do
+for name in fit baseline v5 final $CAL; do
   cfg=$BF/$(config $name)
   [ ! -e "$cfg" ] || stop "$cfg already exists"
   sed -e "s#\${dataset_root + \"/tumtraf_infos_[a-z]*[.]pkl\"}#$INFOS#g" \
@@ -153,11 +170,14 @@ step yolo "$A/yolo.log" "" "$D" "cd $G/weights && python3 $G/cache_yolo.py $BF/$
   stop yolo
 step v5.fit "$A/v5.fit.log" "" "$D" "python3 $H/v5/label_free_teacher.py $FIT $PRED --start $START --yolo $Y --mode teacher --yaw-offset-deg 0 --fit2d --size $H/v5/size_srcLWH.json --mono --out $A/v5.pkl" ||
   stop v5.fit
-step final.fit "$A/final.fit.log" "" "$D" "env CFG=$FIT PRED=$PRED START=$START YOLO=$Y OUT=$A/final.pkl bash $H/final/final.sh" ||
+step final.fit "$A/final.fit.log" "" "$D" "env $HELD CFG=$FIT PRED=$PRED START=$START YOLO=$Y OUT=$A/final.pkl bash $H/final/final.sh" ||
   stop final.fit
-step check "$A/check.log" "final: 540 frames" "$D" "python3 $H/bootstrap_ci.py --check-predictions $INFOS baseline=$PRED@$START v5=$A/v5.pkl final=$A/final.pkl" ||
+[ -z "$CAL" ] ||
+  step $CAL.fit "$A/$CAL.fit.log" "" "$D" "env $HELD PYTHONPATH=$H/final:\$PYTHONPATH CFG=$FIT PRED=$PRED CALIB=$H/final/inputs/calib_A.json MODEL=$CAL_MODEL OUT=$A/$CAL.pkl bash $H/cal/run.sh" ||
+  stop $CAL.fit
+step check "$A/check.log" "final: 540 frames" "$D" "python3 $H/bootstrap_ci.py --check-predictions $INFOS baseline=$PRED@$START ${CAL:+$CAL=$A/$CAL.pkl} v5=$A/v5.pkl final=$A/final.pkl" ||
   stop "predictions do not match the frames (see check.log)"
-for f in yolo.json v5.pkl final.pkl; do log "output|$f|$(hash_of "$A/$f")"; done
+for f in yolo.json v5.pkl final.pkl ${CAL:+$CAL.pkl}; do log "output|$f|$(hash_of "$A/$f")"; done
 
 # ---- score, once. The marker is written before the first step that uses a label.
 ( set -o noclobber; echo "$A" > "$MARK" ) 2>/dev/null || stop "another run reached scoring first"
