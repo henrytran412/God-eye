@@ -21,8 +21,8 @@ fine-tune the detection head** on unlabeled target frames, backbone frozen.
 
 [[Corrections]] showed 89.4% of target cars have LiDAR points, yet the fitter converts
 only 53% of YOLO's boxes. The losses are inside the pipeline — the 8% frustum shrink,
-ground removal, the 5-point cluster minimum — not for lack of evidence. ==Cheapest
-remaining gain.==
+ground removal, the 5-point cluster minimum, and possibly the calibration error, not yet
+separated — not for lack of evidence. ==Cheapest remaining gain.==
 
 ## 3. Recall before box quality
 
@@ -36,6 +36,7 @@ performance. This orders the whole programme.
   target pair turns a case study into an attribution.
 - **The 1.69x focal gap** feeding a camera branch the model cannot run without
   ([[Domain Shift]]). Measured, untested as a cause.
+- **Why a corrected calibration scores worse by day** ([[Calibration audit]]).
 - **A supervised oracle** would let every repair be reported as a fraction of the
   recoverable gap, the convention the adaptation literature uses.
 

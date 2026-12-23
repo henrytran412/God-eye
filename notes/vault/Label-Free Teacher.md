@@ -26,6 +26,10 @@ Nothing is trained. No target label is read at run time; target labels were used
 compare variants during development. V2XFusion's Pedestrian and Cyclist predictions
 pass through untouched, so any change in the Car row is the teacher's doing.
 
+These runs use the camera calibration shipped with TUMTraf, which is wrong for these
+recordings ([[Calibration audit]]). "Car" in the 3D and BEV columns includes trucks and
+buses; CD-AP counts cars only.
+
 | Run | 3D@0.5 | BEV@0.5 | 3D@0.25 | BEV@0.25 | CD-AP | Note |
 |---|---|---|---|---|---|---|
 | Baseline | 1.83 | 3.69 | 6.26 | 9.21 | **6.45** | V2XFusion unchanged. |

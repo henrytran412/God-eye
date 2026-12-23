@@ -178,7 +178,9 @@ Matched car pairs (score ≥ 0.4) carry several modest errors at once:
 A 22° yaw error on a 4.1 × 1.9 m box puts BEV IoU at roughly 0.47 — just under
 the 0.5 threshold Car is scored at. Height under-prediction then drags 3D IoU to
 about 0.37. Each axis alone is survivable; together they land the wrong side of
-the line.
+the line. The evaluator measures height along the camera axis, which points about
+29° below horizontal here, so errors along the ray and in height mix and can
+cancel in the 3D score.
 
 That resolves what first looked like a contradiction. Substituting one field
 recovers almost nothing (+0.06 for yaw) because the others still fail the
@@ -190,7 +192,7 @@ class pattern directly: Pedestrian and Cyclist are scored at IoU 0.25 and retain
 "it is all recall". It is that several components degrade moderately and Car's
 strict IoU threshold converts that into a total loss.**
 
-## The camera branch is load-bearing, and its calibration is sound
+## The camera branch is load-bearing, and the shipped calibration is wrong
 
 | repair | Car 3d | Ped 3d | Cyc 3d |
 |---|---|---|---|
@@ -207,13 +209,38 @@ information-free feature map, which may be worse than a proper camera-free path.
 The honest reading is *the model cannot tolerate a constant image*.
 
 `calib_check.py` then audited the geometry by projecting GT centres through
-`lidar2camera` and the intrinsics. Both domains are sound — 100% of centres in
-front of the camera, 96.5% landing on the image for DAIR and 84.2% for TUMTraf —
-so the converter did not break the calibration. It did quantify a domain gap the
+`lidar2camera` and the intrinsics: 100% of centres in front of the camera, 96.5%
+landing on the image for DAIR and 84.2% for TUMTraf. This document read that as
+"both domains are sound". **That is withdrawn**: the check can catch a grossly
+broken transform, not one that is off by pixels. It did quantify a domain gap the
 proposal never mentioned: **TUMTraf's lens is 1.69× wider** (fx 1293 against
 2183), with objects at 31.6 m median depth against 68.3 m. The branch the model
 depends on is seeing objects at an apparent scale it never trained on, and no
 input patch reaches that.
+
+### The calibration shipped with TUMTraf is wrong for the scored recordings
+
+Estimated later from images, point clouds and the shipped file, without labels
+(branch `jetson-experiments`, `results_jetson/teacher/exp/calibration/`):
+
+- **Night** (s04, frames 1597–2159): the images are magnified by about 6% against
+  the same calibration file, and objects near the image edges are 50 to 60 px off.
+- **Day** (the s02 tail and s03): LiDAR projects about 8 to 18 px too low. A refit
+  lowers the road-paint error from 7.3 to 0.8 px on image areas left out of the fit.
+- The dataset also ships two different intrinsics for this one camera.
+
+**Correcting it does not recover the detector.** INT8, the 1,620 scored frames:
+
+| calibration | Car 3D@0.5 | Car BEV@0.5 | centre-distance AP |
+|---|---|---|---|
+| shipped | 1.83 | 3.69 | 6.45 |
+| corrected | 0.19 | 0.94 | 3.96 |
+
+Night stays at 0.00 in 3D. An independent review found no error in how the
+correction is applied; why it is worse by day is open. So calibration is not the
+explanation of the missed cars. KITTI "Car" (3D and BEV) on these frames includes
+trucks and buses, 2,445 of 8,030 labels (about 30%); centre-distance AP counts
+cars only.
 
 ## The converter's z handling is NOT at fault
 
@@ -237,10 +264,11 @@ cloud rises, Cyclist peaks at +0.5 and follows. What the curve tracks is the
 range crop — every metre up costs points off a cloud that already loses 54.5% to
 the +3 m ceiling — not label alignment.
 
-So the 0.49 m gap between predicted and true box centres is the model genuinely
-mislocating objects in an unfamiliar domain. **The cross-dataset numbers stand as
-a real domain-shift measurement, not an artifact of our pipeline.** That was the
-outcome worth having, even though it removes the last repair candidate.
+So the 0.49 m gap between predicted and true box centres is not a z offset in the
+input cloud. The cross-dataset numbers were measured with the shipped calibration,
+which is wrong (above); **correcting it does not recover the detector**, so it
+does not explain them. That was the outcome worth having, even though it removed
+what was then the last repair candidate.
 
 The −0.50 point does lift Car to 2.08 against the 1.73 control, but Pedestrian
 falls 51.66 → 34.77 and Cyclist 36.92 → 28.91 at the same time, and by −1.00 Car
@@ -274,7 +302,7 @@ evidence; this is that trap, met directly, on our own data.
 | 4 | intensity replaced by a constant | 0.23 | much worse |
 | 5 | camera input blanked | 0.00 | total collapse |
 | 6 | input thinned to target density (in-domain control) | 64.58 | density costs only 5.12 |
-| 7 | camera calibration audit | — | geometry sound in both domains |
+| 7 | camera calibration audit | — | too coarse to see the error found later; "sound" withdrawn |
 | 8 | z shift, seven points | ≤ 2.08 | no misalignment peak |
 | 9 | z = −0.50 on the full split | 1.32 | worse; the peak was noise |
 
@@ -282,7 +310,8 @@ The only gain on Car that holds on the full split is repair 3's +0.47 AP. The
 source's Car does not share it (69.70 → 69.65), though its Pedestrian and Cyclist
 gain at least as much as the target's. It is small, plateaus (2.20 at 0.10 and
 0.01) and has no confidence interval. **None of the nine training-free
-interventions is a working repair for Car.**
+interventions is a working repair for Car.** Nor is the calibration correction
+tried afterwards (above).
 
 That is the finding. The failure is conjunctive — several components degrade
 moderately at once and Car's IoU 0.5 threshold converts that into a total loss —
@@ -294,8 +323,9 @@ evidence-backed case for compute next year rather than an assumption.
 
 - Whether the converter drops or misplaces target objects has not been ruled out
   as a contributor to the low match rate (22.9 nearby predictions per 100
-  labelled objects), though the calibration audit and the z sweep both came back
-  clean.
+  labelled objects), though the z sweep came back clean. The calibration audit
+  could not see pixel-level errors.
+- Why the corrected calibration scores worse by day.
 - The camera-scale gap (1.69× focal length, 2.2× median object depth) is
   measured but untested as a cause; testing it needs a resized-input experiment
   or retraining.

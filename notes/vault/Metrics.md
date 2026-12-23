@@ -16,12 +16,19 @@ tags:
 | metric | what it demands | baseline | best reportable |
 |---|---|---|---|
 | **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 2.00 (v4) |
-| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **18.16** (v4) |
+| **BEV AP @ IoU 0.5** | footprint and heading; ignores the evaluator's height axis | 3.69 | **18.16** (v4) |
 | **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** (v5) |
 
 Prof. Liu's `ngperception` TUTORIAL reports centre distance, where his own model reads
 0.467 by centre distance against 0.157 by IoU 0.5. The "usually around 30%" expectation
 is a centre-distance number.
+
+## What "Car" and "height" mean here
+
+KITTI "Car" (3D and BEV) on the TUMTraf frames includes trucks and buses, 2,445 of 8,030
+labels (about 30%); centre-distance AP counts cars only. The evaluator measures height
+along the camera axis, which points about 29 deg below horizontal here, so errors along
+the ray and in height mix and can cancel in the 3D score.
 
 ## Why Car looks so much worse than Pedestrian
 

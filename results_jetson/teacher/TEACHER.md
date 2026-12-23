@@ -49,9 +49,18 @@ applied to detection (`label_free_teacher.py`):
 V2XFusion's car predictions are replaced. Its Pedestrian and Cyclist predictions
 pass through unchanged, which is why those two columns never move below.
 
+The scores in this file were measured with the camera calibration shipped with
+TUMTraf, which is wrong for these recordings: night images are magnified by about
+6%, and by day LiDAR projects about 8 to 18 px too low
+(`../repair/ATTRIBUTION.md`). Steps 3 and 4 project through it.
+
 ## 3. Results
 
 Car moderate on the 1,620-frame evaluation split. Ped and Cyc are at IoU 0.25.
+"Car" in the 3D and BEV columns includes trucks and buses (2,445 of 8,030 labels,
+about 30%); CD-AP counts cars only. The evaluator measures height along the camera
+axis, which points about 29° below horizontal here, so errors along the ray and in
+height mix and can cancel in the 3D score.
 
 | run | Car 3D@0.5 | BEV@0.5 | 3D@0.25 | BEV@0.25 | CD-AP |
 |---|---|---|---|---|---|
@@ -112,9 +121,10 @@ Centre-distance AP of v5 by threshold: 0.5 m 2.07, 1 m 21.91, 2 m 34.35,
   per car, but it is not empty. An earlier figure of ~48% came from a footprint
   test still drawn 90° rotated, and is withdrawn. So the 47% of YOLO boxes the
   LiDAR fitter could not fit are mostly lost *inside the pipeline* (the 8%
-  frustum shrink, ground removal, the 5-point cluster minimum), not for lack of
-  points. The ground-plane fallback recovers them coarsely. A fitter that keeps
-  more of that evidence should recover them better, and is the cheapest next gain.
+  frustum shrink, ground removal, the 5-point cluster minimum, and possibly the
+  calibration error; these are not separated), not for lack of points. The
+  ground-plane fallback recovers them coarsely. A fitter that keeps more of that
+  evidence should recover them better, and is the cheapest next gain.
 - **Car size from unlabeled LiDAR** (`lidar_size_stats.py`, validated on source
   first). Height is recovered in both domains (target 1.45 against 1.50
   labelled, which holds for the 540 calibration frames only). Width is not:

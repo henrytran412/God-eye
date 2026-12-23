@@ -19,7 +19,7 @@ previous one ruled out, so the sequence is the argument.
 | [[Intensity neutralised]] | 0.23 | much worse |
 | [[Camera blanked]] | 0.00 | collapse |
 | [[Density control]] | — | exonerated |
-| [[Calibration audit]] | — | sound |
+| [[Calibration audit]] | — | withdrawn |
 | [[Ground-plane sweep]] | 2.08 | no peak |
 | [[Ground-plane, confirmed]] | 1.32 | did not replicate |
 
@@ -27,6 +27,9 @@ previous one ruled out, so the sequence is the argument.
 > The only gain on the full split — lowering the evaluator's operating point, +0.47 —
 > is small, plateaus and has no confidence interval. The **source's** Pedestrian and
 > Cyclist gain at least as much from it; its Car does not.
+
+A calibration correction tried after the nine does not recover the detector either: see
+[[Calibration audit]].
 
 ## Why none of them worked
 

@@ -51,5 +51,11 @@ and because a reader of the older documents will otherwise trust them.
 > was too strong. The +0.47 is small, plateaus (2.20 at 0.10 and 0.01) and has no
 > confidence interval: not a working repair. See [[Operating point]].
 
+> [!bug] "The camera calibration is sound"
+> The audit saw 100% of GT centres in front of the camera and 84.2% on the image, which
+> cannot show a pixel-level error. The calibration shipped with TUMTraf is wrong for the
+> scored recordings (night magnified about 6%, day LiDAR 8-18 px low). Correcting it does
+> not recover the detector, so it does not explain the missed cars. See [[Calibration audit]].
+
 > [!bug] "22.9% of target objects get a prediction within 2.5 m"
 > 22.9 is nearby predictions per 100 labelled objects; the share of objects with one is **21.2%**.

@@ -40,9 +40,9 @@ REPAIRS = [
     ("Density control", None, "exonerated",
      "The target supplies 9,508 in-range points per frame against the source's 37,930.",
      "Thinning the *source* to that density and scoring in-domain cost Car only **5.12 AP** of a 67.87 AP gap."),
-    ("Calibration audit", None, "sound",
+    ("Calibration audit", None, "withdrawn",
      "The camera is essential, so broken projection geometry would poison the fused features everywhere.",
-     "100% of GT centres project in front of the camera in both domains. It did reveal a **1.69x focal-length gap** (1293 vs 2183)."),
+     "100% of GT centres project in front of the camera in both domains, which cannot show a pixel-level error, so 'sound' is withdrawn. The calibration shipped with TUMTraf is wrong for the scored recordings: night images are magnified about 6% (edges 50-60 px off) and by day LiDAR projects 8-18 px too low, both estimated without labels; the dataset also ships two different intrinsics for the camera. Correcting it does not recover the detector: Car 3D@0.5 1.83 -> 0.19, BEV@0.5 3.69 -> 0.94, CD-AP 6.45 -> 3.96, night 0.00 in 3D. Why it is worse by day is open. KITTI Car (3D, BEV) includes trucks and buses, about 30% of its labels; CD-AP counts cars only. The audit did reveal a **1.69x focal-length gap** (1293 vs 2183)."),
     ("Ground-plane sweep", 2.08, "no peak",
      "Target labels sit where source labels do, but the point cloud ground looked ~1 m lower.",
      "Seven shifts from -0.5 to +1.5 m with z=0 as control. No peak near the predicted offset; the curve just tracks the range crop."),
@@ -166,7 +166,9 @@ on [[Datasets#TUMTraf Intersection|TUMTraf]] (Munich). Zero-shot, no recalibrati
 ## It is not a metric artefact
 
 Scored by nuScenes centre distance, the loosest standard metric, the target still
-reads **6.45** against **95.51** in-domain. For each target GT car, the nearest
+reads **6.45** against **95.51** in-domain. Centre distance counts cars only; the KITTI "Car"
+in the table above also includes trucks and buses (2,445 of 8,030 labels on the 1,620
+scored frames, about 30%). For each target GT car, the nearest
 prediction within 2 m (INT8 model, 1,620 scored frames, predictions of any class,
 scores down to 0.10) was:
 
@@ -187,7 +189,8 @@ In-domain, 98.7% of cars get a car prediction. ==The detector places nothing wit
            ["median object depth", "68.3 m", "31.6 m"],
            ["median detection score", "0.987", "0.286"]]) + """
 Sparser input is real but is **not** the cause — see the density control in
-[[Repair Attempts]].
+[[Repair Attempts]]. The shipped camera calibration is also wrong for these recordings, but
+correcting it does not recover the detector — see [[Calibration audit]].
 
 Next: [[Component Attribution]].
 """
@@ -248,12 +251,19 @@ NOTES["Metrics.md"] = fm("Metrics", ["method", "metrics"]) + """# Metrics
 | metric | what it demands | baseline | best reportable |
 |---|---|---|---|
 | **3D AP @ IoU 0.5** | height, elevation, footprint, heading all near-exact | 1.83 | 2.00 (v4) |
-| **BEV AP @ IoU 0.5** | footprint and heading; ignores height | 3.69 | **18.16** (v4) |
+| **BEV AP @ IoU 0.5** | footprint and heading; ignores the evaluator's height axis | 3.69 | **18.16** (v4) |
 | **Centre distance (nuScenes)** | a box within 0.5–4 m; ignores size and heading entirely | 6.45 | **27.21** (v5) |
 
 Prof. Liu's `ngperception` TUTORIAL reports centre distance, where his own model reads
 0.467 by centre distance against 0.157 by IoU 0.5. The "usually around 30%" expectation
 is a centre-distance number.
+
+## What "Car" and "height" mean here
+
+KITTI "Car" (3D and BEV) on the TUMTraf frames includes trucks and buses, 2,445 of 8,030
+labels (about 30%); centre-distance AP counts cars only. The evaluator measures height
+along the camera axis, which points about 29 deg below horizontal here, so errors along
+the ray and in height mix and can cancel in the 3D score.
 
 ## Why Car looks so much worse than Pedestrian
 
@@ -289,6 +299,9 @@ previous one ruled out, so the sequence is the argument.
 > The only gain on the full split — lowering the evaluator's operating point, +0.47 —
 > is small, plateaus and has no confidence interval. The **source's** Pedestrian and
 > Cyclist gain at least as much from it; its Car does not.
+
+A calibration correction tried after the nine does not recover the detector either: see
+[[Calibration audit]].
 
 ## Why none of them worked
 
@@ -337,6 +350,10 @@ frozen 2D foundation models for semantics. This applies the same recipe to detec
 Nothing is trained. No target label is read at run time; target labels were used to
 compare variants during development. V2XFusion's Pedestrian and Cyclist predictions
 pass through untouched, so any change in the Car row is the teacher's doing.
+
+These runs use the camera calibration shipped with TUMTraf, which is wrong for these
+recordings ([[Calibration audit]]). "Car" in the 3D and BEV columns includes trucks and
+buses; CD-AP counts cars only.
 
 """ + tbl(["Run", "3D@0.5", "BEV@0.5", "3D@0.25", "BEV@0.25", "CD-AP", "Note"],
           [[n, f"{a:.2f}", f"{b:.2f}", f"{c:.2f}", f"{d:.2f}", f"**{e:.2f}**", note]
@@ -415,6 +432,12 @@ and because a reader of the older documents will otherwise trust them.
 > was too strong. The +0.47 is small, plateaus (2.20 at 0.10 and 0.01) and has no
 > confidence interval: not a working repair. See [[Operating point]].
 
+> [!bug] "The camera calibration is sound"
+> The audit saw 100% of GT centres in front of the camera and 84.2% on the image, which
+> cannot show a pixel-level error. The calibration shipped with TUMTraf is wrong for the
+> scored recordings (night magnified about 6%, day LiDAR 8-18 px low). Correcting it does
+> not recover the detector, so it does not explain the missed cars. See [[Calibration audit]].
+
 > [!bug] "22.9% of target objects get a prediction within 2.5 m"
 > 22.9 is nearby predictions per 100 labelled objects; the share of objects with one is **21.2%**.
 """
@@ -437,8 +460,8 @@ fine-tune the detection head** on unlabeled target frames, backbone frozen.
 
 [[Corrections]] showed 89.4% of target cars have LiDAR points, yet the fitter converts
 only 53% of YOLO's boxes. The losses are inside the pipeline — the 8% frustum shrink,
-ground removal, the 5-point cluster minimum — not for lack of evidence. ==Cheapest
-remaining gain.==
+ground removal, the 5-point cluster minimum, and possibly the calibration error, not yet
+separated — not for lack of evidence. ==Cheapest remaining gain.==
 
 ## 3. Recall before box quality
 
@@ -452,6 +475,7 @@ performance. This orders the whole programme.
   target pair turns a case study into an attribution.
 - **The 1.69x focal gap** feeding a camera branch the model cannot run without
   ([[Domain Shift]]). Measured, untested as a cause.
+- **Why a corrected calibration scores worse by day** ([[Calibration audit]]).
 - **A supervised oracle** would let every repair be reported as a fraction of the
   recoverable gap, the convention the adaptation literature uses.
 
@@ -482,6 +506,10 @@ Sparser and closer: 9,508 in-range points per frame, median 21 points on a car, 
 > [!note] Labels are sound
 > 99.8% of TUMTraf GT sits inside `point_cloud_range`, better than DAIR's own 80.9%, and
 > GT z matches (-1.00 vs -0.90). The conversion is not the problem — see [[Corrections]].
+
+> [!warning] The shipped camera calibration is wrong
+> For the scored recordings, night images are magnified about 6% and by day LiDAR projects
+> 8-18 px too low. See [[Calibration audit]].
 
 Both feed [[Domain Shift]].
 """
