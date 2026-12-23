@@ -36,15 +36,27 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
 Terms already load-bearing in this project, for reference until `CONTEXT.md` exists: *source
-domain* (DAIR-V2X-I) and *target domain* (TUMTraf Intersection), *component attribution*
-(substituting ground truth for one predicted field at a time), *repair* (an intervention that uses
-no target labels), *label-free teacher* (YOLO boxes lifted to 3D with LiDAR geometry),
-*centre-distance AP* (the nuScenes metric; always name the metric beside an AP number), *baseline*
-(a prior-art method compared against — never the proposed method), and *oracle* (uses target ground
-truth, so it marks the achievable ceiling). `notes/vault/` explains each in more depth.
+domain* (DAIR-V2X-I) and *target domain* (TUMTraf Intersection).
+
+- **Component attribution.** Substitute ground truth for individual predicted fields to estimate
+  their effects, and for multiple fields together to measure the joint effect.
+- **Label-free repair.** A change that reads no target label while it produces boxes and is not
+  trained on any. If target labels helped to choose between versions, say so beside the result. The
+  **label-free teacher** lifts YOLO boxes to 3D with LiDAR geometry.
+- **Centre-distance AP.** The nuScenes metric based on ground-plane centre distance. Name the AP
+  metric alongside every reported number.
+- **Baseline.** The unchanged V2XFusion control for repair experiments, or a prior-art method used
+  for comparison. Specify the precision and evaluation split when quoting the unchanged control.
+- **Oracle.** A diagnostic reference that uses target ground truth to estimate a ceiling under
+  fixed assumptions. For example, the component-substitution oracle holds the set of detections
+  fixed. Report oracles outside the method comparison.
+
+See the [research vault index](../../notes/vault/00%20Index.md) for experimental context.
 
 ## Flag ADR conflicts
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+If your output contradicts an existing ADR, name the decision and explain why it may need to be
+reopened. For example:
 
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _This proposal conflicts with the ADR on calibration split isolation. Reopen the decision if the
+> experiment requires a different split._
