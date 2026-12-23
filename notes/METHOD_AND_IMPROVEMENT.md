@@ -84,7 +84,18 @@ The checker's agreed wording for the offline comparison is “k01 improves stric
 3. **Repair ranking before another sweep of settings.** Hold candidate boxes fixed and compare the current formula with a score that preserves plausible boxes with sparse LiDAR support or truncation. Measure both ordering and which boxes cross 0.45, report uncensored AP alongside the historical cut, and compare one-to-one 2 m coverage at the same false-positive budget. Use source data or predeclared sensor criteria to set the rule. Report per-vehicle coverage as well as AP, since the source-fitted alternative has already shown that the two can move in opposite directions. [1, 6]
 4. **Use a bigger GPU to test where learning helps.** Start with a supervised frozen-feature head using permitted target development labels to test what those features can represent. Compare ordinary LiDAR self-training (ST3D) and a matched V2XFusion self-training control, then change only the pseudo-label provider to the camera–LiDAR teacher. Check performance on DAIR as well as roadside data. Use a 12–16 GB pilot GPU for cached head work, and request 24 GB or more for partial unfreezing or a full-model pilot if the smaller runs identify a feature bottleneck. [Bigger-GPU plan](BIGGER_GPU_PLAN.md) · [ST3D](https://arxiv.org/pdf/2103.05346)
 
-**Head-training pilot — pending.** No result is available for this report.
+## 7. Head-training pilot
+
+A first head-only pilot trained the detector's last layers on the Jetson, with one seed and 620 steps, and left the rest of the network frozen. It raised centre-distance AP from 1.0 to 3.2 and did not reach its teacher's 17.3. Its scores are not calibrated: it puts out about 83 Car boxes per frame, most of them above the 0.45 cut, where the unchanged head puts out 0.5. It is not a usable detector. [1]
+
+| Frames 1339–2159 of the development set (821) | Strict 3D AP@0.5 | BEV AP@0.5 | Centre-distance AP | Cars found at one false positive per frame |
+|---|---:|---:|---:|---:|
+| Unchanged head | 0.00 | 0.16 | 0.96 | 12.1% |
+| Trained on its own confident boxes | 0.05 | 0.18 | 2.10 | 17.3% |
+| Trained on the teacher's boxes | 0.10 | 1.22 | 3.21 | 19.4% |
+| The teacher itself (`c01`, an early version) | 4.02 | 14.91 | 17.32 | 41.7% |
+
+By the checker's intervals only the centre-distance gain is shown (the experiment log's fixed blocks put BEV just above zero, [0.02, 6.23] at 5 s): +2.25 over the unchanged head (+0.9 to +3.8 at 10 s) and +1.11 over self-training (+0.6 to +1.7). Among all of its boxes, 51.6% of the cars are found, against 12.1% before. The frozen features therefore seem to hold more cars than the head reports, but this training did not teach it what is not a car. A likely cause, not tested, is that places without a teacher box were treated as unknown instead of background. These rows use other frames than the main table and cannot be compared with it. One short run is not evidence for or against training in general. The two trained models come on top of the 86 variants counted above.
 
 ## References and experiment records
 
