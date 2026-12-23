@@ -114,7 +114,12 @@ per frame** (equal scores stand or fall together). Paired 3D and BEV AP@0.5 inte
 reported for every pair, whatever `STRICT_3D` says. The intervals are computed on the PC from the
 saved outputs (for 3D and BEV, with the board's `label_2` and `calib` of these frames, copied after
 scoring), and their GT counts and point estimates must equal the board's `cd_ap.py` and evaluator
-output (to two decimals). A mismatch is reported and explained.
+output to within 0.05: a box that lies exactly on a distance limit can fall on either side of it by
+rounding (0.02 in the rehearsal). Any difference is reported and explained.
+
+**Strict 3D AP with each single vehicle left out** is printed beside the table for every system. In
+the rehearsal one car (`s04:8f26`) supplied 252 of 990 strict 3D matches, and the order of `live` and
+`final` changed without it. This is description: it does not change a verdict.
 
 ## After the run
 
@@ -166,6 +171,9 @@ no result, image, cloud or label of those frames is used. Its numbers are not re
   of cars, and only two sequences, so whole-sequence resampling is not informative here.
 - Intervals describe sampling within these two sequences. With about 3 blocks of 10 s per
   sequence they are rough, and parked cars persist across blocks.
+- In the rehearsal, also 540 frames, a strict 3D gain had to be about 10 points to be shown safely at
+  10 s, and 4 to 9 points between similar versions. A gain like that of `final` over `cand1` will most
+  likely come out "not shown".
 - Not pristine: labels on these frames fed the size medians and the 2,160-frame attribution, the
   yaw check read the first 600 frames, and the baseline's IoU AP on all 2,160 frames (which
   includes these) is published.
