@@ -69,7 +69,8 @@ def main():
     head, got = model.heads["object"], {}
     hooks = [head.shared_conv.register_forward_hook(lambda m, i, o: got.update(feat=o.detach())),
              head.task_heads[0].register_forward_hook(
-                 lambda m, i, o: got.update(car=o["heatmap"][0, 0].detach().clone(), rot=o["rot"][0].detach().clone()))]
+                 lambda m, i, o: got.update(car=o["heatmap"][0, 0].detach().clone(), rot=o["rot"][0].detach().clone(),
+                                            autocast=torch.is_autocast_enabled()))]
     loader = torch.utils.data.DataLoader(torch.utils.data.Subset(ds, [f - 540 for f in frames]), batch_size=1,
                                          num_workers=2, collate_fn=partial(V.collate_fn, is_return_depth=False))
     entries, t0, drift, wide = [], None, 0.0, 0
@@ -80,15 +81,19 @@ def main():
             full = model(return_loss=False, **d)[0]
             meta, token = full["metas"], full["metas"]["token"]
             assert H.frame_of(token) == frame, (token, frame)
-            feat, car, rot = got["feat"], got["car"], got["rot"]     # decode() below fires the hooks again
+            feat, car, rot, auto = (got[k] for k in ("feat", "car", "rot", "autocast"))   # decode() fires hooks again
+            if not entries:                       # what the full model really runs in, for the log
+                print(f"HEAD precision: features {feat.dtype}, autocast {auto}, weights "
+                      f"{sorted({f'{n.split(chr(46))[0]} {p.dtype}' for n, p in head.named_parameters()})}")
             for dtype in (torch.float16, torch.float32):
                 kept = feat.to(dtype)
-                if same(full, H.decode(head, kept, meta)):
+                if same(full, H.decode(head, kept, meta, auto)):
                     break
             else:
                 raise SystemExit(f"frame {frame}: the cached features do not give the full model's boxes")
             wide += dtype == torch.float32
-            again = head.task_heads[0](kept.to(feat.dtype))["heatmap"][0, 0]
+            with H.own_precision(head, auto):
+                again = head.task_heads[0](kept)["heatmap"][0, 0]
             drift = max(drift, float((again - car).abs().max()))
             rec = dict(token=token, meta=meta, feat=kept.cpu(), car=car.float().cpu(), rot=rot.float().cpu())
             if a.set == "train":
@@ -120,7 +125,8 @@ def main():
     swaps = H.swapped() - swap0
     with open(os.path.join(a.out, "manifest.json"), "x") as f:
         json.dump(dict(set=a.set, checkpoint_sha256=H.sha(a.checkpoint), head_sha256=H.sha(os.path.join(a.out, "head.pt")),
-                       shape=list(feat.shape), sec_per_frame=spf, peak_used_gib=peak, swapped=swaps, frames=entries), f)
+                       shape=list(feat.shape), autocast=auto, sec_per_frame=spf, peak_used_gib=peak,
+                       swapped=swaps, frames=entries), f)
     print(f"CACHED {len(entries)} {a.set} frames {tuple(feat.shape)}, {wide} needed FP32, "
           f"max Car logit drift {drift:.4f}, {spf:.2f} s/frame, peak used {peak:.2f} GiB, {swaps} swap pages")
 

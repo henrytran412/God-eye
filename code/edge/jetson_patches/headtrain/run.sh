@@ -25,6 +25,7 @@ job(){  # name, expectation, command lines
   n=$1; e=$2; shift 2
   { echo "#EXPECT $e"
     echo "W=$W; D=$G/dock.sh"
+    [ $n = h0_gate ] || echo 'test -e $W/gate.ok || { echo "skipped: the gate has not passed"; exit 0; }'
     echo 'run(){ echo "CMD $*"; $D "export PYTHONPATH=$W/code:\$PYTHONPATH; $*"; }'
     printf '%s\n' "$@"
   } > $X/jobs/.$n
@@ -39,8 +40,8 @@ predict(){ echo "run python3 $C/train_head.py predict --cache $W/cache_score --b
 job h0_gate "no score: 20 training frames cached and 10 throwaway steps; cache gives the model's boxes, peak <= 6.1 GiB, <= 45 min projected" \
   "nvpmodel -q 2>/dev/null || true" \
   "$(cache train smoke_cache) --limit 20 --source $SOURCE && $(train teacher smoke_cache smoke) --smoke && touch $W/gate.ok"
-job h1_cache_train "no score: 620 training frames cached" "test -e $W/gate.ok && $(cache train cache_train)"
-job h2_cache_score "no score: 821 scored frames cached" "test -e $W/gate.ok && $(cache score cache_score)"
+job h1_cache_train "no score: 620 training frames cached" "$(cache train cache_train)"
+job h2_cache_score "no score: 821 scored frames cached" "$(cache score cache_score)"
 job h3_train_self "no score: 620 steps on the head's own confident cars" "$(train self cache_train ckpt)"
 job h4_train_teacher "no score: 620 steps on the teacher's cars" "$(train teacher cache_train ckpt)"
 job h5_unchanged "reference: unchanged head on the scored frames" \

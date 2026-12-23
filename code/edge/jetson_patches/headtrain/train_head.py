@@ -17,6 +17,7 @@ THE TEACHER IN USE (run.sh default: b6.props, the boxes of run c01_size_lidarlbl
   the teacher's arguments and says OFFLINE when they use later or pooled frames.
 """
 import argparse
+import contextlib
 import hashlib
 import io
 import json
@@ -222,10 +223,27 @@ def fit(head, get, tgts, order, log=print):
     check_frozen(head, before, names)
 
 
-def decode(head, feat, meta):
+@contextlib.contextmanager
+def own_precision(head, autocast=False):
+    """Run the task heads as the full model does: every convolution gets its input in its own
+    weights' precision (shared_conv, the task heads and their branches need not match), and
+    under autocast when the full model ran the head under it."""
+    def cast(conv, inputs):
+        return (inputs[0].to(conv.weight.dtype),)
+    hooks = [m.register_forward_pre_hook(cast) for m in head.task_heads.modules()
+             if isinstance(m, torch.nn.modules.conv._ConvNd)]
+    try:
+        with torch.autocast("cuda", enabled=autocast):
+            yield
+    finally:
+        for h in hooks:
+            h.remove()
+
+
+def decode(head, feat, meta, autocast=False):
     """The stock head after its shared convolution, and the stock decoder."""
-    feat = feat.to(next(head.parameters()).dtype)
-    boxes, scores, labels = head.get_bboxes([[t(feat)] for t in head.task_heads], [meta])[0]
+    with own_precision(head, autocast):
+        boxes, scores, labels = head.get_bboxes([[t(feat)] for t in head.task_heads], [meta])[0]
     return {"boxes_3d": boxes.to("cpu"), "scores_3d": scores.cpu(), "labels_3d": labels.cpu(), "metas": meta}
 
 
@@ -344,7 +362,7 @@ def predict(a):
             r = outs[frame_of(e["token"]) - 540]
             assert r["metas"]["token"] == e["token"], "base outputs are for other frames"
             x = get(i)
-            d = decode(head, x["feat"].cuda(), x["meta"])
+            d = decode(head, x["feat"].cuda(), x["meta"], man.get("autocast", False))
             matched += same(d, stored[frame_of(e["token"]) - 540])
             r.update({k: d[k] for k in ("boxes_3d", "scores_3d", "labels_3d")})
             count += np.bincount(d["labels_3d"][d["scores_3d"] > 0.45].numpy(), minlength=10)

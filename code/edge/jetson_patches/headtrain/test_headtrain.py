@@ -33,6 +33,40 @@ class Head(nn.Module):
         self.task_heads = nn.ModuleList([Task(), Task()])
 
 
+class Forward(Task):
+    def forward(self, x):                                         # as SeparateHead returns its branches
+        return {name: branch(x) for name, branch in self.named_children()}
+
+
+class MixedHead(nn.Module):
+    """The head's parts in their own precisions, as on the board."""
+    def __init__(self, shared, tasks):
+        super().__init__()
+        self.shared_conv = nn.Conv2d(8, 8, 1).to(shared)          # registered first, as in CenterHead
+        self.task_heads = nn.ModuleList([Forward(), Forward()]).to(tasks)
+
+    def get_bboxes(self, preds, metas):
+        self.seen = [p[0] for p in preds]
+        return [(torch.zeros(0, 9), torch.zeros(0), torch.zeros(0))]
+
+
+def test_mixed_precision():
+    torch.manual_seed(0)
+    half, full = torch.float16, torch.float32
+    for shared, tasks, odd in ((half, full, None), (full, half, None), (half, half, full)):
+        head = MixedHead(shared, tasks).eval()
+        if odd:                                       # one branch unlike the rest of its task head
+            head.task_heads[0].rot.to(odd)
+        feat = torch.randn(1, 8, 16, 16).to(shared)   # what shared_conv hands on
+        with torch.no_grad():
+            H.decode(head, feat, {})
+            for task, got in zip(head.task_heads, head.seen):
+                for name, branch in task.named_children():
+                    want = branch(feat.to(branch[-1].weight.dtype))
+                    assert got[name].dtype == want.dtype and torch.equal(got[name], want), (shared, tasks, name)
+        assert not any(m._forward_pre_hooks for m in head.modules()), "hooks left behind"
+
+
 def test_round_trip():
     cells, tgt, wgt, kept = H.targets(CARS, np.array([.9, .8]), np.ones((2, 8), np.float32), rot_map(0.4), CFG)
     assert len(cells) == 2
@@ -135,4 +169,5 @@ def test_parity():
 
 if __name__ == "__main__":
     test_round_trip(); test_unknown_is_not_background(); test_teacher_rows(); test_frozen(); test_frames(); test_parity()
+    test_mixed_precision()
     print("ok")
