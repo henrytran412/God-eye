@@ -1215,3 +1215,18 @@ Commit `47284f5` fixes the same mismatch more generally; it did not run. Limits 
 
 Teacher-trained against unchanged: CD-AP +2.25 [+0.55, +3.84] and BEV +1.07 [+0.02, +6.23] at 5 s blocks, above zero at 2 and 10 s too; strict 3D is not shown. Teacher-trained against self-trained: CD-AP +1.11 [+0.38, +1.75]; BEV and 3D not shown. The teacher itself is 14.11 [+9.24, +21.60] CD-AP points above the head trained on it. **These gains must not be read as success:** the teacher-trained head emits about 83 car boxes a frame, 52,765 of them above 0.45, so it has lost its selectivity. A likely cause, not tested, is the loss: cells without a teacher box count as unknown, not as background, and are held only weakly to the old score. The safety probe looked at the first 50 steps only and saw nothing. The box counts are totals before the range filter.
 
+## Rehearsal of the held-out test, 22 Dec 2026, 18:53 to 19:14 (board clock)
+
+A technical rehearsal on development frames 1327-1866 (540 frames, 1,470 cars, 31 distinct cars). Held-out script at commit `4c8574a`, packages at `01fdf11`. It ended with REHEARSAL_DONE at the first attempt, in 20 min 34 s. Lowest available memory was 3.4 GiB, no step ran out of memory. Files: `exp/rehearsal/`.
+
+| system | 3D@.5 | BEV@.5 | CD-AP |
+|---|---|---|---|
+| detector, shipped calibration | 0.00 | 0.16 | 1.24 |
+| detector, corrected calibration | 0.00 | 0.07 | 1.27 |
+| v5 | 4.26 | 16.69 | 21.70 |
+| candidate 1 | 24.17 | 29.57 | 29.82 |
+| final (offline) | 26.35 | 31.05 | 31.55 |
+| live | 30.65 | 37.20 | 37.58 |
+
+**These are not results to quote.** The frames are part of the development set on which every choice was made; the strict 3D values above 20 describe this easier third of it, not the whole set (19.44, 23.26 and 18.28 there). The final version is not shown to beat candidate 1 here (strict 3D +2.18 [-3.60, +8.94], method C, 5 s). The live row's lead over the final one is not shown in strict 3D or BEV. The choice of the final version was fixed before and does not change.
+

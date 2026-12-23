@@ -1,7 +1,16 @@
 # Handoff: training-free experiments on the Jetson
 
-Updated 22 Dec 2026, 15:52. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
+Updated 22 Dec 2026, 19:25. **Finished for today; nothing is running.** See "State at the end of 22 Dec" first. Results: `results_jetson/teacher/EXPERIMENTS.md` (built from the board's
 ledger by `experiments_md.py`; verdicts are typed into `results_jetson/teacher/exp/notes.json`).
+
+## State at the end of 22 Dec
+
+- **Final offline version:** `k01_no_seeds` (`final/`). **Live version:** `k05_live_no_seeds` (`live/`). **Earlier candidate:** `f02bz` (`cand1/`).
+- The rehearsal of the held-out test passed on frames 1327-1866. The real test has NOT run; it needs the user's approval and a calibration check
+  of s01 and s02 first (`exp/calibration/METHOD.md`, step 1), which opens held-out images.
+- On the board: queue stopped and empty. `~/godeye/heldout/` is the rehearsed package, `~/godeye/out/rehearsal/attempt_1/` its outputs.
+- Not done: camera scale (still untested), a better head-training loss, run time on a live stream.
+- The sections below describe the middle of the day and are kept as a record.
 
 ## Running without us
 

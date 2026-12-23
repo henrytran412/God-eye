@@ -1,0 +1,317 @@
+frames 1327..1866: 540 frames, 1470 GT car, 31 distinct cars, score cut None, seed 0
+  baseline: 347 predictions  @0.5m   0.00  @1m   0.00  @2m   1.22  @4m   3.75   | mean CD-AP   1.24   | recall@1FP/frame  12.9
+  baseline_cal: 330 predictions  @0.5m   0.00  @1m   0.00  @2m   1.11  @4m   3.97   | mean CD-AP   1.27   | recall@1FP/frame  12.1
+  cand1: 1587 predictions  @0.5m   7.84  @1m  21.83  @2m  37.81  @4m  51.82   | mean CD-AP  29.82   | recall@1FP/frame  56.9
+  live: 1555 predictions  @0.5m  14.91  @1m  31.96  @2m  47.39  @4m  56.05   | mean CD-AP  37.58   | recall@1FP/frame  56.3
+  v5: 1537 predictions  @0.5m   0.55  @1m  12.84  @2m  26.97  @4m  46.45   | mean CD-AP  21.70   | recall@1FP/frame  47.9
+  final: 1584 predictions  @0.5m  14.68  @1m  25.21  @2m  37.39  @4m  48.89   | mean CD-AP  31.55   | recall@1FP/frame  58.2
+
+by sequence (point estimates): CD-AP, and recall@1FP/frame in brackets
+  s03: 270 frames, 741 GT, 24 distinct cars  baseline   5.12 (21.3)  baseline_cal   3.43 (15.9)  cand1  30.72 (67.6)  live  38.35 (65.0)  v5  29.18 (47.8)  final  35.16 (67.7)
+      baseline_cal - baseline  diff  -1.69 (-5.4)
+      cand1 - baseline         diff +25.60 (+46.3)
+      live - baseline          diff +33.23 (+43.7)
+      v5 - baseline            diff +24.06 (+26.5)
+      final - baseline         diff +30.04 (+46.4)
+      cand1 - baseline_cal     diff +27.30 (+51.7)
+      live - baseline_cal      diff +34.92 (+49.1)
+      v5 - baseline_cal        diff +25.76 (+31.8)
+      final - baseline_cal     diff +31.74 (+51.8)
+      live - cand1             diff  +7.63 (-2.6)
+      v5 - cand1               diff  -1.54 (-19.8)
+      final - cand1            diff  +4.44 (+0.1)
+      v5 - live                diff  -9.16 (-17.3)
+      final - live             diff  -3.18 (+2.7)
+      final - v5               diff  +5.98 (+20.0)
+  s04: 270 frames, 729 GT, 7 distinct cars  baseline   0.00 (4.3)  baseline_cal   0.00 (8.2)  cand1  32.15 (44.3)  live  34.34 (44.4)  v5  19.96 (39.0)  final  36.67 (44.9)
+      baseline_cal - baseline  diff  +0.00 (+4.0)
+      cand1 - baseline         diff +32.15 (+40.1)
+      live - baseline          diff +34.34 (+40.2)
+      v5 - baseline            diff +19.96 (+34.7)
+      final - baseline         diff +36.67 (+40.6)
+      cand1 - baseline_cal     diff +32.15 (+36.1)
+      live - baseline_cal      diff +34.34 (+36.2)
+      v5 - baseline_cal        diff +19.96 (+30.7)
+      final - baseline_cal     diff +36.67 (+36.6)
+      live - cand1             diff  +2.19 (+0.1)
+      v5 - cand1               diff -12.19 (-5.3)
+      final - cand1            diff  +4.52 (+0.5)
+      v5 - live                diff -14.38 (-5.5)
+      final - live             diff  +2.33 (+0.4)
+      final - v5               diff +16.71 (+5.9)
+
+method B, blocks of 2 s (31 blocks): 2000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   3.52]
+  baseline_cal             CD-AP   1.27   95% [  0.14,   3.09]
+  cand1                    CD-AP  29.82   95% [ 23.26,  37.55]
+  live                     CD-AP  37.58   95% [ 32.64,  42.96]
+  v5                       CD-AP  21.70   95% [ 15.25,  29.05]
+  final                    CD-AP  31.55   95% [ 24.15,  40.44]
+  baseline_cal - baseline  diff   +0.03   95% [ -1.01,  +0.99]   draws <= 0: 41.1%
+  cand1 - baseline         diff  +28.58   95% [+22.60, +35.63]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+32.09, +41.33]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+14.98, +26.67]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+23.60, +38.15]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+22.34, +35.82]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+31.76, +41.37]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+14.67, +26.97]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+23.21, +38.56]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +4.32, +11.11]   draws <= 0: 0.0%
+  v5 - cand1               diff   -8.12   95% [-10.66,  -5.47]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.15,  +3.93]   draws <= 0: 4.0%
+  v5 - live                diff  -15.88   95% [-19.79, -12.09]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [ -9.99,  -1.62]   draws <= 0: 99.6%
+  final - v5               diff   +9.84   95% [ +7.56, +12.10]   draws <= 0: 0.0%
+
+method B, blocks of 5 s (13 blocks): 2000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   3.50]
+  baseline_cal             CD-AP   1.27   95% [  0.00,   2.92]
+  cand1                    CD-AP  29.82   95% [ 22.53,  39.48]
+  live                     CD-AP  37.58   95% [ 31.85,  43.36]
+  v5                       CD-AP  21.70   95% [ 14.20,  30.50]
+  final                    CD-AP  31.55   95% [ 23.11,  42.11]
+  baseline_cal - baseline  diff   +0.03   95% [ -1.05,  +0.93]   draws <= 0: 45.8%
+  cand1 - baseline         diff  +28.58   95% [+22.48, +36.76]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+31.64, +40.77]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+14.17, +27.46]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+23.01, +39.16]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+22.39, +36.93]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+31.36, +40.96]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+14.00, +28.05]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+22.92, +39.52]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +2.43, +11.36]   draws <= 0: 0.8%
+  v5 - cand1               diff   -8.12   95% [-10.67,  -5.40]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.27,  +4.01]   draws <= 0: 5.0%
+  v5 - live                diff  -15.88   95% [-20.40, -10.46]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [-10.51,  +0.30]   draws <= 0: 97.1%
+  final - v5               diff   +9.84   95% [ +7.51, +12.51]   draws <= 0: 0.0%
+
+method B, blocks of 10 s (7 blocks): 2000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   4.14]
+  baseline_cal             CD-AP   1.27   95% [  0.32,   2.77]
+  cand1                    CD-AP  29.82   95% [ 24.80,  38.53]
+  live                     CD-AP  37.58   95% [ 33.94,  43.55]
+  v5                       CD-AP  21.70   95% [ 16.20,  30.06]
+  final                    CD-AP  31.55   95% [ 25.61,  41.72]
+  baseline_cal - baseline  diff   +0.03   95% [ -1.63,  +1.33]   draws <= 0: 39.2%
+  cand1 - baseline         diff  +28.58   95% [+24.57, +36.19]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+33.80, +41.00]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+16.20, +26.35]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+25.61, +38.81]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+24.34, +35.85]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+33.11, +40.84]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+15.74, +27.60]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+25.08, +39.24]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +2.22, +10.95]   draws <= 0: 0.0%
+  v5 - cand1               diff   -8.12   95% [-11.43,  -4.78]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.56,  +4.58]   draws <= 0: 6.1%
+  v5 - live                diff  -15.88   95% [-20.44,  -9.86]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [ -9.34,  -0.21]   draws <= 0: 98.0%
+  final - v5               diff   +9.84   95% [ +8.00, +13.01]   draws <= 0: 0.0%
+
+method C, blocks of 2 s, CD-AP: 30000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   3.48]
+  baseline_cal             CD-AP   1.27   95% [  0.14,   3.15]
+  cand1                    CD-AP  29.82   95% [ 23.10,  37.67]
+  live                     CD-AP  37.58   95% [ 32.71,  42.88]
+  v5                       CD-AP  21.70   95% [ 15.12,  29.24]
+  final                    CD-AP  31.55   95% [ 23.82,  40.54]
+  baseline_cal - baseline  diff   +0.03   95% [ -0.99,  +0.95]   draws <= 0: 41.4%
+  cand1 - baseline         diff  +28.58   95% [+22.63, +35.47]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+32.16, +40.76]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+14.94, +26.62]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+23.50, +38.11]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+22.36, +35.70]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+31.86, +40.95]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+14.63, +27.00]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+23.22, +38.42]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +3.89, +11.25]   draws <= 0: 0.0%
+  v5 - cand1               diff   -8.12   95% [-10.80,  -5.49]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.42,  +4.08]   draws <= 0: 6.2%
+  v5 - live                diff  -15.88   95% [-19.77, -11.89]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [-10.31,  -1.40]   draws <= 0: 99.5%
+  final - v5               diff   +9.84   95% [ +7.50, +12.22]   draws <= 0: 0.0%
+
+method C, blocks of 2 s, 3D AP@0.5: 30000 draws
+  baseline                 3D AP@0.5   0.00   95% [  0.00,   0.33]
+  baseline_cal             3D AP@0.5   0.00   95% [  0.00,   0.00]
+  cand1                    3D AP@0.5  24.17   95% [ 17.06,  33.91]
+  live                     3D AP@0.5  30.65   95% [ 23.15,  40.83]
+  v5                       3D AP@0.5   4.26   95% [  2.56,   7.23]
+  final                    3D AP@0.5  26.35   95% [ 18.02,  36.85]
+  baseline_cal - baseline  diff   +0.00   95% [ -0.33,  +0.00]   draws <= 0: 100.0%
+  cand1 - baseline         diff  +24.17   95% [+17.03, +33.84]   draws <= 0: 0.0%
+  live - baseline          diff  +30.65   95% [+23.11, +40.74]   draws <= 0: 0.0%
+  v5 - baseline            diff   +4.26   95% [ +2.54,  +7.09]   draws <= 0: 0.0%
+  final - baseline         diff  +26.35   95% [+17.96, +36.82]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +24.17   95% [+17.06, +33.91]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +30.65   95% [+23.15, +40.83]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff   +4.26   95% [ +2.56,  +7.23]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +26.35   95% [+18.02, +36.85]   draws <= 0: 0.0%
+  live - cand1             diff   +6.48   95% [ +2.12, +12.03]   draws <= 0: 0.2%
+  v5 - cand1               diff  -19.91   95% [-29.00, -12.89]   draws <= 0: 100.0%
+  final - cand1            diff   +2.18   95% [ -3.09,  +7.33]   draws <= 0: 26.1%
+  v5 - live                diff  -26.39   95% [-35.91, -19.12]   draws <= 0: 100.0%
+  final - live             diff   -4.30   95% [-12.36,  +2.54]   draws <= 0: 91.0%
+  final - v5               diff  +22.09   95% [+13.82, +31.88]   draws <= 0: 0.0%
+
+method C, blocks of 2 s, BEV AP@0.5: 30000 draws
+  baseline                 BEV AP@0.5   0.16   95% [  0.00,   0.41]
+  baseline_cal             BEV AP@0.5   0.07   95% [  0.00,   0.16]
+  cand1                    BEV AP@0.5  29.57   95% [ 19.82,  40.93]
+  live                     BEV AP@0.5  37.20   95% [ 26.90,  49.26]
+  v5                       BEV AP@0.5  16.69   95% [ 12.12,  22.64]
+  final                    BEV AP@0.5  31.05   95% [ 21.61,  45.72]
+  baseline_cal - baseline  diff   -0.08   95% [ -0.38,  +0.09]   draws <= 0: 87.3%
+  cand1 - baseline         diff  +29.42   95% [+19.70, +40.70]   draws <= 0: 0.0%
+  live - baseline          diff  +37.05   95% [+26.78, +48.99]   draws <= 0: 0.0%
+  v5 - baseline            diff  +16.54   95% [+11.99, +22.38]   draws <= 0: 0.0%
+  final - baseline         diff  +30.89   95% [+21.45, +45.52]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +29.50   95% [+19.73, +40.87]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +37.13   95% [+26.82, +49.17]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +16.62   95% [+12.04, +22.58]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.97   95% [+21.54, +45.64]   draws <= 0: 0.0%
+  live - cand1             diff   +7.63   95% [ +2.59, +13.70]   draws <= 0: 0.1%
+  v5 - cand1               diff  -12.88   95% [-20.77,  -5.84]   draws <= 0: 100.0%
+  final - cand1            diff   +1.47   95% [ -1.64,  +8.59]   draws <= 0: 10.3%
+  v5 - live                diff  -20.51   95% [-29.83, -12.46]   draws <= 0: 100.0%
+  final - live             diff   -6.16   95% [-11.62,  +2.30]   draws <= 0: 90.5%
+  final - v5               diff  +14.35   95% [ +7.47, +25.73]   draws <= 0: 0.0%
+
+method C, blocks of 5 s, CD-AP: 30000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   3.91]
+  baseline_cal             CD-AP   1.27   95% [  0.00,   3.28]
+  cand1                    CD-AP  29.82   95% [ 21.59,  39.92]
+  live                     CD-AP  37.58   95% [ 31.87,  43.90]
+  v5                       CD-AP  21.70   95% [ 13.40,  31.59]
+  final                    CD-AP  31.55   95% [ 21.91,  43.44]
+  baseline_cal - baseline  diff   +0.03   95% [ -1.21,  +1.08]   draws <= 0: 45.4%
+  cand1 - baseline         diff  +28.58   95% [+21.50, +36.85]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+31.73, +40.85]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+13.38, +28.34]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+21.89, +40.16]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+21.43, +37.23]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+31.51, +41.20]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+13.25, +28.82]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+21.74, +40.73]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +2.80, +11.70]   draws <= 0: 0.0%
+  v5 - cand1               diff   -8.12   95% [-10.54,  -5.54]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.50,  +4.33]   draws <= 0: 6.8%
+  v5 - live                diff  -15.88   95% [-20.56, -10.82]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [-11.07,  +0.36]   draws <= 0: 96.8%
+  final - v5               diff   +9.84   95% [ +7.34, +12.58]   draws <= 0: 0.0%
+
+method C, blocks of 5 s, 3D AP@0.5: 30000 draws
+  baseline                 3D AP@0.5   0.00   95% [  0.00,   0.36]
+  baseline_cal             3D AP@0.5   0.00   95% [  0.00,   0.00]
+  cand1                    3D AP@0.5  24.17   95% [ 15.30,  36.68]
+  live                     3D AP@0.5  30.65   95% [ 21.54,  42.68]
+  v5                       3D AP@0.5   4.26   95% [  2.39,   7.97]
+  final                    3D AP@0.5  26.35   95% [ 16.32,  40.28]
+  baseline_cal - baseline  diff   +0.00   95% [ -0.36,  +0.00]   draws <= 0: 100.0%
+  cand1 - baseline         diff  +24.17   95% [+15.29, +36.59]   draws <= 0: 0.0%
+  live - baseline          diff  +30.65   95% [+21.51, +42.57]   draws <= 0: 0.0%
+  v5 - baseline            diff   +4.26   95% [ +2.37,  +7.82]   draws <= 0: 0.0%
+  final - baseline         diff  +26.35   95% [+16.30, +40.20]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +24.17   95% [+15.30, +36.68]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +30.65   95% [+21.54, +42.68]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff   +4.26   95% [ +2.39,  +7.97]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +26.35   95% [+16.32, +40.28]   draws <= 0: 0.0%
+  live - cand1             diff   +6.48   95% [ +1.84, +12.99]   draws <= 0: 0.2%
+  v5 - cand1               diff  -19.91   95% [-31.62, -11.07]   draws <= 0: 100.0%
+  final - cand1            diff   +2.18   95% [ -3.60,  +8.94]   draws <= 0: 29.4%
+  v5 - live                diff  -26.39   95% [-37.99, -17.52]   draws <= 0: 100.0%
+  final - live             diff   -4.30   95% [-14.22,  +4.64]   draws <= 0: 85.5%
+  final - v5               diff  +22.09   95% [+12.12, +34.83]   draws <= 0: 0.0%
+
+method C, blocks of 5 s, BEV AP@0.5: 30000 draws
+  baseline                 BEV AP@0.5   0.16   95% [  0.00,   0.70]
+  baseline_cal             BEV AP@0.5   0.07   95% [  0.00,   0.17]
+  cand1                    BEV AP@0.5  29.57   95% [ 17.48,  44.85]
+  live                     BEV AP@0.5  37.20   95% [ 24.59,  52.61]
+  v5                       BEV AP@0.5  16.69   95% [ 11.75,  23.92]
+  final                    BEV AP@0.5  31.05   95% [ 19.11,  50.39]
+  baseline_cal - baseline  diff   -0.08   95% [ -0.64,  +0.11]   draws <= 0: 83.0%
+  cand1 - baseline         diff  +29.42   95% [+17.36, +44.63]   draws <= 0: 0.0%
+  live - baseline          diff  +37.05   95% [+24.47, +52.37]   draws <= 0: 0.0%
+  v5 - baseline            diff  +16.54   95% [+11.66, +23.63]   draws <= 0: 0.0%
+  final - baseline         diff  +30.89   95% [+19.00, +50.18]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +29.50   95% [+17.40, +44.77]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +37.13   95% [+24.51, +52.53]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +16.62   95% [+11.66, +23.85]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.97   95% [+19.05, +50.29]   draws <= 0: 0.0%
+  live - cand1             diff   +7.63   95% [ +2.48, +14.07]   draws <= 0: 0.2%
+  v5 - cand1               diff  -12.88   95% [-23.38,  -4.38]   draws <= 0: 100.0%
+  final - cand1            diff   +1.47   95% [ -2.07,  +9.64]   draws <= 0: 12.3%
+  v5 - live                diff  -20.51   95% [-31.76, -11.10]   draws <= 0: 100.0%
+  final - live             diff   -6.16   95% [-13.12,  +3.44]   draws <= 0: 85.7%
+  final - v5               diff  +14.35   95% [ +5.76, +28.84]   draws <= 0: 0.0%
+
+method C, blocks of 10 s, CD-AP: 30000 draws
+  baseline                 CD-AP   1.24   95% [  0.00,   3.58]
+  baseline_cal             CD-AP   1.27   95% [  0.14,   3.27]
+  cand1                    CD-AP  29.82   95% [ 22.10,  39.79]
+  live                     CD-AP  37.58   95% [ 32.81,  43.46]
+  v5                       CD-AP  21.70   95% [ 14.00,  31.32]
+  final                    CD-AP  31.55   95% [ 22.58,  43.23]
+  baseline_cal - baseline  diff   +0.03   95% [ -1.17,  +1.24]   draws <= 0: 43.6%
+  cand1 - baseline         diff  +28.58   95% [+21.98, +37.16]   draws <= 0: 0.0%
+  live - baseline          diff  +36.33   95% [+32.57, +40.56]   draws <= 0: 0.0%
+  v5 - baseline            diff  +20.46   95% [+13.96, +28.36]   draws <= 0: 0.0%
+  final - baseline         diff  +30.30   95% [+22.48, +40.35]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +28.55   95% [+21.81, +37.45]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +36.31   95% [+32.37, +40.93]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +20.43   95% [+13.76, +28.95]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.28   95% [+22.25, +40.90]   draws <= 0: 0.0%
+  live - cand1             diff   +7.75   95% [ +2.32, +11.64]   draws <= 0: 0.0%
+  v5 - cand1               diff   -8.12   95% [-10.41,  -5.51]   draws <= 0: 100.0%
+  final - cand1            diff   +1.72   95% [ -0.46,  +4.47]   draws <= 0: 6.2%
+  v5 - live                diff  -15.88   95% [-20.24, -10.63]   draws <= 0: 100.0%
+  final - live             diff   -6.03   95% [-10.85,  +0.59]   draws <= 0: 95.9%
+  final - v5               diff   +9.84   95% [ +7.38, +12.56]   draws <= 0: 0.0%
+
+method C, blocks of 10 s, 3D AP@0.5: 30000 draws
+  baseline                 3D AP@0.5   0.00   95% [  0.00,   0.33]
+  baseline_cal             3D AP@0.5   0.00   95% [  0.00,   0.00]
+  cand1                    3D AP@0.5  24.17   95% [ 14.96,  38.15]
+  live                     3D AP@0.5  30.65   95% [ 21.73,  43.49]
+  v5                       3D AP@0.5   4.26   95% [  2.79,   7.92]
+  final                    3D AP@0.5  26.35   95% [ 15.95,  40.13]
+  baseline_cal - baseline  diff   +0.00   95% [ -0.33,  +0.00]   draws <= 0: 100.0%
+  cand1 - baseline         diff  +24.17   95% [+14.96, +38.03]   draws <= 0: 0.0%
+  live - baseline          diff  +30.65   95% [+21.72, +43.37]   draws <= 0: 0.0%
+  v5 - baseline            diff   +4.26   95% [ +2.78,  +7.75]   draws <= 0: 0.0%
+  final - baseline         diff  +26.35   95% [+15.95, +39.98]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +24.17   95% [+14.96, +38.15]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +30.65   95% [+21.73, +43.49]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff   +4.26   95% [ +2.79,  +7.92]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +26.35   95% [+15.95, +40.13]   draws <= 0: 0.0%
+  live - cand1             diff   +6.48   95% [ +2.62, +10.99]   draws <= 0: 0.0%
+  v5 - cand1               diff  -19.91   95% [-32.81, -10.97]   draws <= 0: 100.0%
+  final - cand1            diff   +2.18   95% [ -3.62,  +8.44]   draws <= 0: 29.6%
+  v5 - live                diff  -26.39   95% [-38.69, -17.65]   draws <= 0: 100.0%
+  final - live             diff   -4.30   95% [-13.38,  +4.69]   draws <= 0: 84.6%
+  final - v5               diff  +22.09   95% [+12.14, +34.16]   draws <= 0: 0.0%
+
+method C, blocks of 10 s, BEV AP@0.5: 30000 draws
+  baseline                 BEV AP@0.5   0.16   95% [  0.00,   0.43]
+  baseline_cal             BEV AP@0.5   0.07   95% [  0.00,   0.15]
+  cand1                    BEV AP@0.5  29.57   95% [ 17.01,  46.47]
+  live                     BEV AP@0.5  37.20   95% [ 24.48,  53.81]
+  v5                       BEV AP@0.5  16.69   95% [ 11.76,  24.61]
+  final                    BEV AP@0.5  31.05   95% [ 18.86,  51.16]
+  baseline_cal - baseline  diff   -0.08   95% [ -0.39,  +0.10]   draws <= 0: 85.0%
+  cand1 - baseline         diff  +29.42   95% [+16.91, +46.24]   draws <= 0: 0.0%
+  live - baseline          diff  +37.05   95% [+24.38, +53.64]   draws <= 0: 0.0%
+  v5 - baseline            diff  +16.54   95% [+11.67, +24.26]   draws <= 0: 0.0%
+  final - baseline         diff  +30.89   95% [+18.76, +50.92]   draws <= 0: 0.0%
+  cand1 - baseline_cal     diff  +29.50   95% [+16.94, +46.36]   draws <= 0: 0.0%
+  live - baseline_cal      diff  +37.13   95% [+24.41, +53.69]   draws <= 0: 0.0%
+  v5 - baseline_cal        diff  +16.62   95% [+11.67, +24.52]   draws <= 0: 0.0%
+  final - baseline_cal     diff  +30.97   95% [+18.79, +51.06]   draws <= 0: 0.0%
+  live - cand1             diff   +7.63   95% [ +3.98, +11.40]   draws <= 0: 0.0%
+  v5 - cand1               diff  -12.88   95% [-24.10,  -4.54]   draws <= 0: 100.0%
+  final - cand1            diff   +1.47   95% [ -1.53,  +8.61]   draws <= 0: 9.8%
+  v5 - live                diff  -20.51   95% [-32.02, -11.67]   draws <= 0: 100.0%
+  final - live             diff   -6.16   95% [-11.22,  +2.70]   draws <= 0: 87.6%
+  final - v5               diff  +14.35   95% [ +6.12, +28.64]   draws <= 0: 0.0%
