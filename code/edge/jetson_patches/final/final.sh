@@ -1,18 +1,35 @@
 #!/bin/bash
-# Final candidate 1 (run f02bz_v3_track) for any consecutive frame range. Runs inside the container.
-# Set: CFG (dataset config), PRED (stored detector outputs), OUT (predictions to write).
-# START and YOLO are accepted but not needed: frames come from CFG, and the 2D boxes are made here,
-# because a cache without frame tokens cannot be verified. YOLO_CACHE may name one that has them.
-# OFFLINE: tracks and headings use later frames; the road map is pooled over development recording s03.
-# Frames 0-539 are refused unless FINAL_HELDOUT=approved. Every recording in CFG needs a checked
-# calibration in inputs/calib_A.json; s01 has none yet, so a range with s01 stops with an error.
+# The final versions, for any consecutive frame range. Runs inside the container.
+#   [MODE=offline|live] CFG=... PRED=... OUT=... bash final.sh      (offline when MODE is not set)
+# offline is run k01_no_seeds, live is run k05_live_no_seeds.
+# CFG dataset config; PRED stored detector outputs; OUT predictions to write. START and YOLO are
+# accepted but not needed: frames come from CFG, and the 2D boxes are made here, because a cache
+# without frame tokens cannot be verified (YOLO_CACHE may name one that has them).
+# offline: tracks, headings, pooled sweeps' alignment and background use the whole recording.
+# live:    past sweeps only; road and background maps come from March development sweeps (s02).
+# Both use one road map from development sweeps and the calibration in inputs/calib_A.json.
+# Frames 0-539 are refused unless FINAL_HELDOUT=approved. A recording without a checked
+# calibration (s01) stops the run.
 set -eu
-F=$(cd "$(dirname "$0")" && pwd); W=$OUT.work; mkdir -p "$W"
+F=$(cd "$(dirname "$0")" && pwd); W=$OUT.work; mkdir -p "$W"; I=$F/inputs
 export PYTHONPATH=$F:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1
 Y=${YOLO_CACHE:-$W/yolo.json}; WEIGHTS=${WEIGHTS:-/home/sjsujetson/godeye/weights/yolo11m.pt}
 [ -e "$Y" ] || python3 "$F/yolo_cache.py" "$CFG" --weights "$WEIGHTS" --imgsz 640 --out "$Y"
-P(){ python3 "$F/propose.py" "$CFG" --yolo "$Y" --size "$F/inputs/size_virtuallidar.json" --roadmap "$F/inputs/road_s03b.pkl" --calib "$F/inputs/calib_A.json" "$@"; }
-P --out "$W/base.props"
-python3 "$F/headings.py" "$W/base.props" --out "$W/heads.pkl"
-P --fuse --heads "$W/heads.pkl" --out "$W/v3.props"
-python3 "$F/assemble.py" "$W/v3.props" --base "$PRED" --track --out "$OUT"
+P(){ python3 "$F/propose.py" "$CFG" --yolo "$Y" --size "$I/size_virtuallidar.json" --calib "$I/calib_A.json" "$@"; }
+RANK=${RANK:-$(cat "$F/RANK")}                  # --georank, or --rank with the source-fitted file
+RANK=${RANK//@/$I}
+case ${MODE:-offline} in
+offline)
+  P --roadmap "$I/road_s03b.pkl" --out "$W/base.props"
+  python3 "$F/headings.py" "$W/base.props" --out "$W/heads.pkl"
+  python3 "$F/links.py" "$W/base.props" --clip "$I/clip_virtuallidar.json" --out "$W/links.pkl"
+  python3 "$F/background.py" "$CFG" --out "$W/bg.pkl"
+  P --roadmap "$I/road_s03b.pkl" --fuse --heads "$W/heads.pkl" --links "$W/links.pkl" --bg "$W/bg.pkl" --out "$W/boxes.props"
+  python3 "$F/assemble.py" "$W/boxes.props" --base "$PRED" --track $RANK --out "$OUT" ;;
+live)
+  P --roadmap "$I/road_s02.pkl" --fuse --out "$W/base.props"
+  python3 "$F/links.py" "$W/base.props" --causal --clip "$I/clip_virtuallidar.json" --out "$W/links.pkl"
+  P --roadmap "$I/road_s02.pkl" --fuse --links "$W/links.pkl" --bg "$I/bg_s02_any.pkl" --out "$W/boxes.props"
+  python3 "$F/assemble.py" "$W/boxes.props" --base "$PRED" --track --lag 0 --sure $RANK --out "$OUT" ;;
+*) echo "MODE must be offline or live"; exit 1 ;;
+esac

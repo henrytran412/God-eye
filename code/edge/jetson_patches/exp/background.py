@@ -1,6 +1,7 @@
 """Static background of each development recording, from unlabeled point clouds.
 
-OFFLINE: the map of a recording uses the frame being processed and frames after it.
+OFFLINE: the map of a recording uses the frame being processed and frames after it. With
+--share s02 it is known beforehand for s03 and s04, which were recorded later.
 
 The mast does not move, so a 0.25 m voxel that is occupied in most sampled frames is road,
 pole or wall. A car that waits through less than half of the recording stays foreground.
@@ -27,6 +28,7 @@ def keys(i):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("config"); ap.add_argument("--out", required=True)
+    ap.add_argument("--share", default="", help="use this recording's map for all, e.g. s02, the earliest")
     ap.add_argument("--every", type=int, default=4); ap.add_argument("--persist", type=float, default=0.5)
     ap.add_argument("--voxel", type=float, default=0.25)
     R.a = ap.parse_args()
@@ -38,6 +40,8 @@ def main() -> int:
             k, n = np.unique(np.concatenate(pool.map(keys, fr, chunksize=8)), return_counts=True)
             out[s] = dict(size=R.a.voxel, keys=k[n >= R.a.persist * len(fr)])
             print(s, len(fr), "frames,", len(k), "voxels seen,", len(out[s]["keys"]), "static")
+    if R.a.share:
+        out = {s: out[R.a.share] for s in out}
     pickle.dump(out, open(R.a.out, "wb"))
     return 0
 

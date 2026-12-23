@@ -162,7 +162,8 @@ def one_box(P, sel, box, still, extra, b2, ref, conf, label, gmap, gfb, K, l2c, 
     res = None
     if bg:                                       # moving points first; a stopped car falls through
         mv = sel & ~still
-        res = T.fit_box(P[mv], gmap, gfb, 0.0, return_cluster=True) if mv.sum() >= 5 else None
+        if mv.sum() + len(extra) >= 5:           # pooled sweeps hold only the tracked car, so they join either way
+            res = T.fit_box(np.r_[P[mv], extra], gmap, gfb, 0.0, return_cluster=True)
     if res is None and sel.sum() + len(extra) >= 5:
         res = T.fit_box(np.r_[P[sel], extra], gmap, gfb, 0.0, return_cluster=True)
     for gate in a.retry:                         # rejected fits only, one relaxed gate at a time
@@ -184,6 +185,8 @@ def one_box(P, sel, box, still, extra, b2, ref, conf, label, gmap, gfb, K, l2c, 
         else:
             b = refine_faces(b, ref, C, K, l2c) if a.faces else T.refine_with_2d(b, ref, C, K, l2c, W, H)
         kind, n, top = 0, len(C), np.percentile(C[:, 2], 97) - b[2]
+        if len(extra):                           # support counts this sweep's own returns
+            n = len(set(map(tuple, C)) & set(map(tuple, P[sel])))
     return np.r_[b[:9], conf, kind, n, proj_iou(b, ref, K, l2c), b2, label, top]
 
 
@@ -347,13 +350,15 @@ def main() -> int:
     if a.road:
         T.CELL = 2.0
     if a.roadmap:
-        d = pickle.load(open(a.roadmap, "rb")); one = {k: Near(m) for k, m in d["maps"].items()}
-        T.CELL, roads = d["cell"], {k: one.get(k, one["s03"]) for k in SEQS}      # one road, mapped in s03
-        assert all(m == d["maps"]["s03"] for m in d["maps"].values()), "candidate 1 uses one shared map"
+        d = pickle.load(open(a.roadmap, "rb")); one = next(iter(d["maps"].values())); T.CELL = d["cell"]
+        assert all(m == one for m in d["maps"].values()), "the final version uses one shared road map"
+        one = Near(one); roads = {k: one for k in SEQS}
     edges = json.load(open(a.edges)) if a.edges else None
     if edges is not None:
         edges = edges["bins"] if a.edge_bins else [[-90, 90, edges["edges"]]]
     bg = pickle.load(open(a.bg, "rb")) if a.bg else None
+    if bg and set(bg) == {"any"}:                # one background for every recording
+        bg = {k: bg["any"] for k in SEQS}
     assert bg or not a.seeds, "--seeds needs --bg"
     if a.links:
         d = pickle.load(open(a.links, "rb")); links = d["links"]

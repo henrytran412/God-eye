@@ -152,6 +152,13 @@ def lagged_states(tr, t, lag):
     return np.array(S), H
 
 
+def sure_speed(v, P, sigmas=3.0):
+    """Is this speed real? A new track's velocity is unknown to 10 m/s, so noise alone gives it
+    a speed and a direction; compare it with the filter's own uncertainty along that direction."""
+    s = np.hypot(*v)
+    return s > sigmas * np.sqrt(max(v @ P[2:, 2:] @ v, 0)) / max(s, 1e-9)
+
+
 def is_still(tr, reach=1.5):
     """Never drove: nine tenths of the track lies within `reach` metres of one spot. Peak speed
     will not do, because half a metre of position noise looks like several metres a second."""

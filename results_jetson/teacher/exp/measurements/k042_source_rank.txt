@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/k042_source_rank.pkl: 1620 frames, 8251 vehicles, 279 of them filled gaps

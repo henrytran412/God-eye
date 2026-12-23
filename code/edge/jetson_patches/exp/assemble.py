@@ -55,6 +55,12 @@ def fuse(p, r, add):
     return np.r_[p, np.array(new, np.float32)] if new else p
 
 
+def source_features(c, q, n):
+    """Must equal source_rank.features: confidence, projected IoU and points of a fitted box."""
+    c = np.clip(c, 0.01, 0.99)
+    return np.c_[np.ones(len(c)), np.log(c / (1 - c)), np.log(np.clip(q, 0.05, 1)), np.log1p(np.minimum(n, 50))]
+
+
 def to_dets(P, mono_weight):
     """Proposal rows as geom.track wants them: x, y, two sigmas, confidence with v5's weights."""
     return [np.c_[p[:, :2], np.array([SIGMA[int(q)] for q in p[:, 10]]).reshape(-1, 2),
@@ -131,6 +137,8 @@ def main() -> int:
     ap.add_argument("props"); ap.add_argument("--base", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--mono-weight", type=float, default=0.6, help="v5's value")
     ap.add_argument("--only", choices=["lidar", "mono"], help="diagnostic: one kind of box")
+    ap.add_argument("--rank", default="", help="rank_source.json instead of --georank's hand-made formula")
+    ap.add_argument("--no-seeds", action="store_true", help="leave out boxes that only LiDAR supports")
     ap.add_argument("--georank", action="store_true", help="conf x sqrt(projected IoU) x point support, "
                     "for LiDAR fits; ground-plane boxes keep v5's score")
     ap.add_argument("--fuse", choices=["match", "add"], help="merge V2XFusion cars")
@@ -155,8 +163,16 @@ def main() -> int:
     if a.parked:
         p = pickle.load(open(a.parked, "rb")); a.still = p["yaw"]
         assert a.track and p["tokens"] == d["tokens"], "parked headings belong to other proposals"
+    if a.no_seeds:
+        props = [p[p[:, 10] != 3] for p in props]
     if a.only:
         props = [p[p[:, 10] == (a.only == "mono")] for p in props]
+    if a.rank:                                    # fitted on source labels by source_rank.py
+        r = json.load(open(a.rank))
+        for p in props:
+            k = p[:, 10] == 0
+            s = source_features(p[k, 9], p[k, 12], p[k, 11]) @ r["weights"]
+            p[k, 9] = np.interp(s, r["score_q"], r["conf_q"])       # back on the confidence scale
     if a.georank:
         for p in props:
             k = p[:, 10] == 0

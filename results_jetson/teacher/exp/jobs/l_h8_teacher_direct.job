@@ -1,0 +1,4 @@
+#EXPECT the frozen teacher itself on the same frames
+W=/home/sjsujetson/godeye/out/exp/headtrain; D=/home/sjsujetson/godeye/dock.sh
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$W/code:\$PYTHONPATH; $*"; }
+run python3 /home/sjsujetson/godeye/out/exp/headtrain/code/score_subset.py configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml /home/sjsujetson/godeye/out/exp/headtrain/teacher_direct.pkl --name teacher_direct --work /home/sjsujetson/godeye/out/exp/headtrain/work --ledger /home/sjsujetson/godeye/out/exp/headtrain/scores.jsonl

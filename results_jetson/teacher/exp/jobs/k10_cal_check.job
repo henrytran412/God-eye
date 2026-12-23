@@ -1,0 +1,8 @@
+#EXPECT no score. The held-out package's fourth row: without a calibration file it returns the stored detector boxes, with arm A it returns c05's boxes (80 frames each)
+R=/home/sjsujetson; X=$SNAP; O=$R/godeye/out/exp; D=$R/godeye/dock.sh; T=$R/godeye/out/teacher
+CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml
+BASE=$R/godeye/out/tumtraf/tumtraf_int8_outputs.pkl; Y=$T/yolo_eval1620.json
+run(){ echo "CMD $*"; $D "export PYTHONPATH=$R/godeye:\$PYTHONPATH; $*"; }
+score(){ n=$1; p=$2; shift 2; run python3 $X/score.py $CFG $p --name $n --work $O/work --ledger $O/scores.jsonl "$@"; }
+$D "export PYTHONPATH=$R/godeye/exp/final1; python3 $R/godeye/exp/cal/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --tiles none --limit 80 --out $O/cal_none.pkl" && run python3 $X/same.py $O/cal_none.pkl $BASE --sb 540 --n 80
+$D "export PYTHONPATH=$R/godeye/exp/final1; python3 $R/godeye/exp/cal/zoom_infer.py $CFG $R/godeye/ptq_dair_calibrated.pth --tiles none --calib $R/godeye/exp/final1/inputs/calib_A.json --limit 80 --out $O/cal_A.pkl" && run python3 $X/same.py $O/cal_A.pkl $O/base_calA.pkl --n 80

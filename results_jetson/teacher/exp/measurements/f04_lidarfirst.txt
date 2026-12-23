@@ -1,0 +1,2 @@
+wrote /home/sjsujetson/godeye/out/exp/f04_lidarfirstp.props: 1620 frames, 9621 boxes, 4340 LiDAR-fitted, 3632 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 213s
+wrote /home/sjsujetson/godeye/out/exp/f04_lidarfirst_T.pkl: 1620 frames, 10125 vehicles, 504 of them filled gaps

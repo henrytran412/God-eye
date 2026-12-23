@@ -1,0 +1,5 @@
+wrote /home/sjsujetson/godeye/out/exp/f13_x1280q.props: 1620 frames, 8242 boxes, 3837 LiDAR-fitted, 4405 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 73s
+wrote /home/sjsujetson/godeye/out/exp/f13_x1280.heads: 152 tracks; boxes with own heading 3426, only the place's 391, none 20
+wrote /home/sjsujetson/godeye/out/exp/f13_x1280p.props: 1620 frames, 8242 boxes, 3837 LiDAR-fitted, 4405 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 89s
+wrote /home/sjsujetson/godeye/out/exp/f13_x1280.pkl: 1620 frames, 8242 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f13_x1280_T.pkl: 1620 frames, 8716 vehicles, 474 of them filled gaps

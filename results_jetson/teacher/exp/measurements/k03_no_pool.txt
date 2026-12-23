@@ -1,0 +1,1 @@
+wrote /home/sjsujetson/godeye/out/exp/k03_no_pool.pkl: 1620 frames, 8321 vehicles, 349 of them filled gaps

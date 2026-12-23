@@ -1,0 +1,5 @@
+wrote /home/sjsujetson/godeye/out/exp/k01.props: 1620 frames, 9615 boxes, 5016 LiDAR-fitted, 2956 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 222s
+wrote /home/sjsujetson/godeye/out/exp/k01_combo.pkl: 1620 frames, 10062 vehicles, 447 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/k01_no_seeds.pkl: 1620 frames, 8251 vehicles, 279 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/k01_no_rank.pkl: 1620 frames, 10062 vehicles, 447 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/k01_no_track.pkl: 1620 frames, 9615 vehicles, 0 of them filled gaps

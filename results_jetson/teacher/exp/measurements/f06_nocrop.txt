@@ -1,0 +1,3 @@
+wrote /home/sjsujetson/godeye/out/exp/f06_nocropp.props: 1620 frames, 7972 boxes, 4585 LiDAR-fitted, 3387 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 87s
+wrote /home/sjsujetson/godeye/out/exp/f06_nocrop.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps
+wrote /home/sjsujetson/godeye/out/exp/f06_nocrop_T.pkl: 1620 frames, 8299 vehicles, 327 of them filled gaps

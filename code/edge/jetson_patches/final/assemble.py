@@ -45,6 +45,12 @@ def fuse(p, r, add):
     return np.r_[p, np.array(new, np.float32)] if new else p
 
 
+def source_features(c, q, n):
+    """Must equal source_rank.features: confidence, projected IoU and points of a fitted box."""
+    c = np.clip(c, 0.01, 0.99)
+    return np.c_[np.ones(len(c)), np.log(c / (1 - c)), np.log(np.clip(q, 0.05, 1)), np.log1p(np.minimum(n, 50))]
+
+
 def to_dets(P, mono_weight):
     """Proposal rows as geom.track wants them: x, y, two sigmas, confidence with v5's weights."""
     return [np.c_[p[:, :2], np.array([SIGMA[int(q)] for q in p[:, 10]]).reshape(-1, 2),
@@ -64,7 +70,7 @@ def delayed(tr, P, lo, times, a, out):
     for k, h in enumerate(H):
         v = X[k, 2:]
         drove = not a.parked or h < 10 or not geom.is_still(dict(state=np.r_[X[:k + 1], X[k:k + 1]]))
-        if np.hypot(*v) > 2.0:
+        if np.hypot(*v) > 2.0 and (not a.sure or geom.sure_speed(v, tr["post"][k][1])):
             fast += 1
             if fast >= 3 and drove:
                 last = np.arctan2(v[1], v[0])
@@ -76,7 +82,7 @@ def delayed(tr, P, lo, times, a, out):
         if (R[s, 10] == 3).mean() > 0.5:
             conf = a.lidar_conf if fast >= 3 and len(s) >= 10 else 0.05
         kind = np.bincount(R[s, 17].astype(int), weights=w[s] + 1e-6).argmax()
-        out[lo + tr["frames"][k]].append(np.r_[X[k, :2], R[k, 2], np.median(R[s, 3:6], 0), yaw, 0, 0, conf, kind])
+        out[lo + tr["frames"][k]].append(np.r_[R[k, :2] if a.own_xy else X[k, :2], R[k, 2], np.median(R[s, 3:6], 0), yaw, 0, 0, conf, kind])
 
 
 def tracked(props, times, a):
@@ -121,11 +127,15 @@ def main() -> int:
     ap.add_argument("props"); ap.add_argument("--base", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--mono-weight", type=float, default=0.6, help="v5's value")
     ap.add_argument("--only", choices=["lidar", "mono"], help="diagnostic: one kind of box")
+    ap.add_argument("--rank", default="", help="rank_source.json instead of --georank's hand-made formula")
+    ap.add_argument("--no-seeds", action="store_true", help="leave out boxes that only LiDAR supports")
     ap.add_argument("--georank", action="store_true", help="conf x sqrt(projected IoU) x point support, "
                     "for LiDAR fits; ground-plane boxes keep v5's score")
     ap.add_argument("--fuse", choices=["match", "add"], help="merge V2XFusion cars")
     ap.add_argument("--track", action="store_true")
     ap.add_argument("--lag", type=float, default=-1, help="seconds of future a frame may use: 0 causal, -1 all")
+    ap.add_argument("--sure", action="store_true", help="with --lag: motion heading only when the speed beats 3 sigma")
+    ap.add_argument("--own-xy", action="store_true", help="with --lag: keep each frame's fitted position")
     ap.add_argument("--parked", default="", help="headings of still cars from parked.py; needs --track")
     ap.add_argument("--index", default="/home/sjsujetson/data/tumtraf-dair/frame_index.json")
     ap.add_argument("--min-hits", type=int, default=5, help="half a second of evidence for full confidence")
@@ -143,8 +153,16 @@ def main() -> int:
     if a.parked:
         p = pickle.load(open(a.parked, "rb")); a.still = p["yaw"]
         assert a.track and p["tokens"] == d["tokens"], "parked headings belong to other proposals"
+    if a.no_seeds:
+        props = [p[p[:, 10] != 3] for p in props]
     if a.only:
         props = [p[p[:, 10] == (a.only == "mono")] for p in props]
+    if a.rank:                                    # fitted on source labels by source_rank.py
+        r = json.load(open(a.rank))
+        for p in props:
+            k = p[:, 10] == 0
+            s = source_features(p[k, 9], p[k, 12], p[k, 11]) @ r["weights"]
+            p[k, 9] = np.interp(s, r["score_q"], r["conf_q"])       # back on the confidence scale
     if a.georank:
         for p in props:
             k = p[:, 10] == 0

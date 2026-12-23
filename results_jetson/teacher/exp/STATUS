@@ -74,3 +74,73 @@
 2026-12-22 15:44:46|f03b_causal|START|mem 6244M temp 45C|code bf43b4ffd7cf|#EXPECT vs c03aah and f02a. Tracking for a live system: past only, then half a second of delay. Causal keeps about half of the tracking gain; 0.5 s most of it
 2026-12-22 15:46:38|f03b_causal|END rc=0|112s
 2026-12-22 15:46:38|f03ab_live|START|mem 6236M temp 45C|code 73d81e84d793|#EXPECT vs f02c and f03a. Live row: road map from the 24 March development sweeps (s02), recorded before s03 and s04; V3 without headings; past-only tracker. Within 1 point of the same rows on the s03 map. Calibration is still estimated from the scored recordings, and s02's own 24 frames see their own map
+2026-12-22 15:50:00|f03ab_live|END rc=0|202s
+2026-12-22 15:50:00|f03a_causal_sure|START|mem 6242M temp 46C|code 73d81e84d793|#EXPECT vs f02d_v3_causal and f02c. Past only. A new track's velocity is mostly noise, so motion headings wait until the speed beats 3 sigma: 3D and BEV recover to at least f02c. Second row also keeps each frame's own position: shows whether smoothing or heading did the harm
+2026-12-22 15:51:51|f03a_causal_sure|END rc=0|111s
+2026-12-22 15:51:52|f03c_budget_T|START|mem 6221M temp 45C|code 73d81e84d793|#EXPECT ORACLE, diagnosis only, on tracked boxes: heading term much smaller, position along the ray now largest
+2026-12-22 15:52:33|f03c_budget_T|END rc=0|41s
+2026-12-22 15:52:34|f03d_fc1_rebuild|START|mem 6260M temp 45C|code 73d81e84d793|#EXPECT no score. Final candidate 1, rebuilt from the cached 2D boxes with only its frozen files, gives f02bz's boxes exactly
+2026-12-22 15:56:40|f03d_fc1_rebuild|END rc=0|246s
+2026-12-22 15:56:40|f03e_final1_dev|START|mem 6166M temp 46C|code 73d81e84d793|#EXPECT no score. The parameterised candidate 1 on development frames gives f02bz's boxes: exactly with v5's cached 2D boxes, and again with 2D boxes made afresh; and it refuses held-out frames
+2026-12-22 16:06:56|f03e_final1_dev|END rc=0|616s
+2026-12-22 16:06:56|f04_lidarfirst|START|mem 5819M temp 47C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02bz. Moving LiDAR clusters without a camera box: recall +3 to +8 at 1 FP, more distinct night cars
+2026-12-22 16:11:30|f04_lidarfirst|END rc=0|274s
+2026-12-22 16:11:30|f06_nocrop|START|mem 5818M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Without the 8% crop, which deletes the car's near side: distance error falls, 3D +1
+2026-12-22 16:14:34|f06_nocrop|END rc=0|184s
+2026-12-22 16:14:34|f07_retry|START|mem 5834M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Combination 1, part A1: rejected fits retried with relaxed gates; CD +1
+2026-12-22 16:17:39|f07_retry|END rc=0|185s
+2026-12-22 16:17:39|f08_rank|START|mem 5844M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f07. Combination 1: geometry ranking alone, then with the retries. Ranking only; recall unchanged
+2026-12-22 16:19:25|f08_rank|END rc=0|106s
+2026-12-22 16:19:25|f09_heights|START|mem 5829M temp 45C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Per-vehicle height from its own track: 3D +1 to +2; few tracks have enough returns
+2026-12-22 16:22:48|f09_heights|END rc=0|203s
+2026-12-22 16:22:48|f10b_heavy|START|mem 5822M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Trucks and buses with source sizes, now placed by the better fit: merged 3D and BEV +2
+2026-12-22 16:26:18|f10b_heavy|END rc=0|210s
+2026-12-22 16:26:18|f10c_oldmap|START|mem 5831M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. The road map before growing: some grown cells put boxes too high. If this scores higher, the grown cells are at fault
+2026-12-22 16:29:22|f10c_oldmap|END rc=0|184s
+2026-12-22 16:29:22|f10_pool|START|mem 5831M temp 46C|code 73d81e84d793|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Combination 3: three aligned sweeps per car, alone and with tracking
+2026-12-22 16:32:33|f10_pool|END rc=0|191s
+2026-12-22 16:32:33|f11_yolo_caches|START|mem 5839M temp 46C|code 73d81e84d793|#EXPECT no score. More 2D boxes at 1280 than 640, most at night
+2026-12-22 16:51:34|f11_yolo_caches|END rc=0|1141s
+2026-12-22 16:51:34|f110_smoke|START|mem 5395M temp 53C|code ebf22a3d5f6b|#EXPECT no score. The combined options run on 60 frames, offline and live; pooled points now join the moving points
+2026-12-22 16:54:45|f110_smoke|END rc=0|191s
+2026-12-22 16:54:45|f11a_det_calA|START|mem 5365M temp 47C|code ebf22a3d5f6b|#EXPECT Unchanged V2XFusion on all recordings with the arm A calibration: the fair baseline for every teacher gain. Car above 1.83 / 3.69 / 6.45 if calibration was part of its failure
+2026-12-22 17:13:00|f11a_det_calA|END rc=0|1095s
+2026-12-22 17:13:00|l_h0_gate|START|mem 5382M temp 48C|code ebf22a3d5f6b|#EXPECT no score: 20 training frames cached and 10 throwaway steps; cache gives the model's boxes, peak <= 6.1 GiB, <= 45 min projected
+2026-12-22 17:13:21|l_h0_gate|END rc=1|21s
+2026-12-22 17:13:21|l_h1_cache_train|START|mem 5331M temp 48C|code ebf22a3d5f6b|#EXPECT no score: 620 training frames cached
+2026-12-22 17:13:21|l_h1_cache_train|END rc=1|0s
+2026-12-22 17:13:21|l_h2_cache_score|START|mem 5326M temp 48C|code ebf22a3d5f6b|#EXPECT no score: 821 scored frames cached
+2026-12-22 17:13:21|l_h2_cache_score|END rc=1|0s
+2026-12-22 17:13:21|l_h3_train_self|START|mem 5322M temp 48C|code ebf22a3d5f6b|#EXPECT no score: 620 steps on the head's own confident cars
+2026-12-22 17:13:26|l_h3_train_self|END rc=1|5s
+2026-12-22 17:13:26|l_h4_train_teacher|START|mem 5351M temp 47C|code ebf22a3d5f6b|#EXPECT no score: 620 steps on the teacher's cars
+2026-12-22 17:13:31|l_h4_train_teacher|END rc=1|5s
+2026-12-22 17:13:31|l_h5_unchanged|START|mem 5327M temp 47C|code ebf22a3d5f6b|#EXPECT reference: unchanged head on the scored frames
+2026-12-22 17:13:43|l_h5_unchanged|END rc=1|12s
+2026-12-22 17:13:43|l_h6_self|START|mem 5348M temp 47C|code ebf22a3d5f6b|#EXPECT vs unchanged: ordinary pseudo-labels, little change in Car AP
+2026-12-22 17:13:55|l_h6_self|END rc=1|12s
+2026-12-22 17:13:55|l_h7_teacher|START|mem 5365M temp 47C|code ebf22a3d5f6b|#EXPECT vs self: Car AP up if the teacher adds something the head can learn
+2026-12-22 17:14:07|l_h7_teacher|END rc=1|12s
+2026-12-22 17:14:07|l_h8_teacher_direct|START|mem 5382M temp 47C|code ebf22a3d5f6b|#EXPECT the frozen teacher itself on the same frames
+2026-12-22 17:14:28|l_h8_teacher_direct|END rc=0|21s
+2026-12-22 17:14:28|m12_m1280|START|mem 5349M temp 47C|code ebf22a3d5f6b|#EXPECT All on the V3 fit. OFFLINE. vs f02b and f02bz. Same YOLO at twice the input size: recall up, CD +2 to +5
+2026-12-22 17:19:42|m12_m1280|END rc=0|314s
+2026-12-22 17:19:42|m13_x1280|START|mem 5358M temp 47C|code ebf22a3d5f6b|#EXPECT All on the V3 fit. OFFLINE. vs f12. Larger YOLO11x at 1280: a little more recall
+2026-12-22 17:24:26|m13_x1280|END rc=0|284s
+2026-12-22 17:24:26|k009_plumbing|START|mem 5371M temp 47C|code ec0432447f06|#EXPECT no score. The shipped calibration passed through the override gives the stored detector boxes exactly, so the override itself changes nothing
+2026-12-22 17:25:44|k009_plumbing|END rc=0|78s
+2026-12-22 17:25:44|k01_combo|START|mem 5336M temp 47C|code ec0432447f06|#EXPECT OFFLINE. V3, background mask, LiDAR-only boxes, three-sweep pooling, geometry ranking and tracking, no setting changed; plus rows with one piece removed. Above the best part (f04: 21.62 / 38.07 / 40.98): 3D 24 to 27, BEV 40 or more, CD about 43. Without LiDAR-only boxes: about the same
+2026-12-22 17:32:49|k01_combo|END rc=0|425s
+2026-12-22 17:32:49|k011_ref_rows|START|mem 5367M temp 46C|code 5ef7cd20759a|#EXPECT The rule's one-out rows for ranking and tracking, all without LiDAR-only boxes
+2026-12-22 17:34:13|k011_ref_rows|END rc=0|84s
+2026-12-22 17:34:13|k02_no_mask|START|mem 5375M temp 46C|code 5ef7cd20759a|#EXPECT One-out: no background mask, so no LiDAR-only boxes either. Compare with k01_no_seeds. Lower if the mask earns its place
+2026-12-22 17:34:57|k02_no_mask|END rc=0|44s
+2026-12-22 17:34:57|k03_no_pool|START|mem 5370M temp 46C|code 5ef7cd20759a|#EXPECT One-out: no three-sweep pooling, no LiDAR-only boxes. Lower than k01_no_seeds if pooling earns its place
+2026-12-22 17:35:42|k03_no_pool|END rc=0|45s
+2026-12-22 17:35:42|k041_source_rank|START|mem 5374M temp 46C|code 5ef7cd20759a|#EXPECT no target score. On source data the hand formula ranks better than confidence alone, and a fit does a little better than the formula
+2026-12-22 17:37:54|k041_source_rank|END rc=0|132s
+2026-12-22 17:37:54|k042_source_rank|START|mem 5637M temp 48C|code 5ef7cd20759a|#EXPECT Rule point 6. k01_no_seeds with the ranking fitted on source labels. About level with the hand formula
+2026-12-22 17:38:39|k042_source_rank|END rc=0|45s
+2026-12-22 17:38:39|k04_no_v3|START|mem 5632M temp 47C|code 5ef7cd20759a|#EXPECT One-out: the old box fit, no LiDAR-only boxes. Clearly lower
+2026-12-22 17:43:30|k04_no_v3|END rc=0|291s
+2026-12-22 17:43:30|k05_live|START|mem 5990M temp 47C|code 5ef7cd20759a|#EXPECT LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
