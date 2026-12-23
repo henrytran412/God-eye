@@ -5,9 +5,10 @@ no retraining and no target labels -- but with a switch for each intervention so
 they can be swept from the queue runner without editing code.
 
 The interventions target what the attribution experiment actually found. Recall
-collapse is 84% of the Car drop (only 22.9% of target GT gets any prediction
-within 2.5 m, against 76.5% in-domain), so the levers here mostly aim at getting
-boxes emitted at all, not at polishing the boxes that already exist.
+collapse is 84% of the Car drop (only 22.9 nearby predictions per 100 labelled
+target objects, against 76.5 in-domain: score >= 0.4, within 2.5 m), so the
+levers here mostly aim at getting boxes emitted at all, not at polishing the
+boxes that already exist.
 
   --score-threshold X   the head discards proposals below 0.1 by default. If the
                         target's confidences are uniformly depressed, that floor

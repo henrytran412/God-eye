@@ -26,4 +26,8 @@ Sparser and closer: 9,508 in-range points per frame, median 21 points on a car, 
 > 99.8% of TUMTraf GT sits inside `point_cloud_range`, better than DAIR's own 80.9%, and
 > GT z matches (-1.00 vs -0.90). The conversion is not the problem — see [[Corrections]].
 
+> [!warning] The shipped camera calibration is wrong
+> For the scored recordings, night images are magnified about 6% and by day LiDAR projects
+> 8-18 px too low. See [[Calibration audit]].
+
 Both feed [[Domain Shift]].

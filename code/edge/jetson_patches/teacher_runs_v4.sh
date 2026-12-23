@@ -1,6 +1,6 @@
 #!/bin/bash
-# v4: the airtight configuration (every prior from SOURCE labels, nothing chosen by
-# looking at target labels, no road snapping) and the same plus YOLO's truck class.
+# v4: size priors from SOURCE labels, no road snapping (dropped after v3 was scored),
+# and the same plus YOLO's truck class.
 set -u
 R=/home/sjsujetson; T=$R/godeye/out/teacher; D=$R/godeye/dock.sh
 TCFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/tumtraf_recal.yaml

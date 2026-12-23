@@ -15,17 +15,21 @@ previous one ruled out, so the sequence is the argument.
 | Baseline | 1.83 | reference |
 | [[INT8 recalibration]] | 0.15 | worse |
 | [[Head threshold]] | 1.83 | no effect |
-| [[Operating point]] | 2.30 | not adaptation |
+| [[Operating point]] | 2.30 | marginal |
 | [[Intensity neutralised]] | 0.23 | much worse |
 | [[Camera blanked]] | 0.00 | collapse |
 | [[Density control]] | — | exonerated |
-| [[Calibration audit]] | — | sound |
+| [[Calibration audit]] | — | withdrawn |
 | [[Ground-plane sweep]] | 2.08 | no peak |
 | [[Ground-plane, confirmed]] | 1.32 | did not replicate |
 
-> [!failure] Net domain-specific improvement: zero
-> The only positive — lowering the evaluator's operating point, +0.47 — helps the
-> **source** domain just as much, so it is threshold tuning rather than adaptation.
+> [!failure] No working repair for Car
+> The only gain on the full split — lowering the evaluator's operating point, +0.47 —
+> is small, plateaus and has no confidence interval. The **source's** Pedestrian and
+> Cyclist gain at least as much from it; its Car does not.
+
+A calibration correction tried after the nine does not recover the detector either: see
+[[Calibration audit]].
 
 ## Why none of them worked
 

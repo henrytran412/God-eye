@@ -23,15 +23,18 @@ on [[Datasets#TUMTraf Intersection|TUMTraf]] (Munich). Zero-shot, no recalibrati
 ## It is not a metric artefact
 
 Scored by nuScenes centre distance, the loosest standard metric, the target still
-reads **6.45** against **95.51** in-domain. For each target GT car, the nearest
-prediction within 2 m was:
+reads **6.45** against **95.51** in-domain. Centre distance counts cars only; the KITTI "Car"
+in the table above also includes trucks and buses (2,445 of 8,030 labels on the 1,620
+scored frames, about 30%). For each target GT car, the nearest
+prediction within 2 m (INT8 model, 1,620 scored frames, predictions of any class,
+scores down to 0.10) was:
 
 - a car — 23.0%
 - **nothing at all — 73.7%**
 - some other class — ~3%
 
-In-domain, 98.7% of cars get a car prediction. ==The detector does not see
-three-quarters of the target cars.==
+In-domain, 98.7% of cars get a car prediction. ==The detector places nothing within
+2 m of three-quarters of the target cars.==
 
 ## Input differences, measured
 
@@ -45,6 +48,7 @@ three-quarters of the target cars.==
 | median detection score | 0.987 | 0.286 |
 
 Sparser input is real but is **not** the cause — see the density control in
-[[Repair Attempts]].
+[[Repair Attempts]]. The shipped camera calibration is also wrong for these recordings, but
+correcting it does not recover the detector — see [[Calibration audit]].
 
 Next: [[Component Attribution]].

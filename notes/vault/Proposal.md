@@ -28,5 +28,6 @@ Current title: *Which Component Fails When a Roadside Detector Moves?*
 
 A stronger result than the original: a systematic demonstration, each with a control,
 that **nine label-free interventions cannot close a roadside cross-domain gap**, plus a
-label-free teacher that recovers 4.2x without training ([[Label-Free Teacher]]). That is
+label-free teacher that reaches 4.2x the unchanged detector's centre-distance AP without
+training, on the frames used to develop it ([[Label-Free Teacher]]). That is
 the evidence-backed case for the compute the next stage needs, rather than asking on spec.
