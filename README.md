@@ -24,7 +24,7 @@ Why the detector misses cars remains open. The intensity test did not explain it
 audit reported the camera calibration as sound, but it could not see a pixel-level error: the
 calibration shipped with TUMTraf is wrong for the recordings scored here. At night the images
 are magnified by about 6% against the same calibration file, and by day LiDAR projects about 8
-to 18 px too low ([method](https://github.com/henrytran412/God-eye/tree/245c440/results_jetson/teacher/exp/calibration)).
+to 18 px too low ([method](https://github.com/henrytran412/God-eye/tree/main/results_jetson/teacher/exp/calibration)).
 Correcting it does not recover the detector. On the 1,620-frame INT8 split, Car 3D AP at IoU
 0.5 goes from 1.83 to 0.19, BEV AP from 3.69 to 0.94 and centre-distance AP from 6.45 to 3.96,
 and night stays at 0.00 in 3D. Why it is worse by day is open.
