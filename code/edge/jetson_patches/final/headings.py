@@ -40,7 +40,7 @@ if __name__ == "__main__":
                 rows.append((lo + int(f), P[f][j][13:17], n, xy, head[fast[np.abs(fast - k).argmin()]] if own else None))
                 if own and np.hypot(*v[k]) > 2:
                     move.append((n, *xy, head[k]))
-    M, out, kinds = np.array(move), {}, [0, 0, 0]
+    M, out, kinds = np.array(move).reshape(-1, 4), {}, [0, 0, 0]          # empty when nothing drives
     for f, q, t, xy, own in rows:
         near = M[(np.hypot(*(M[:, 1:3] - xy).T) < 3) & (M[:, 0] != t)]
         place = [geom.axial_mean(m[:, 3], np.ones(len(m))) for m in (near[near[:, 0] == u] for u in np.unique(near[:, 0]))]

@@ -28,6 +28,8 @@ It applies to both the best offline version and the live version.
 
 **Note, 17:27, still before seeing a k score.** `k03`, `k04` and `k07` were requeued without the LiDAR-only boxes, so their like-for-like partner is the no-seeds row, not `k01_combo` or `k05_live` as the amendment assumed.
 
+**Test of s03 maps for the held-out live row, criterion fixed 18:03 before the run (lead's proposal, made precise by this worker).** Run `n01_live_s03maps` is `k05_live_no_seeds` with its road and background maps taken from s03 instead of s02. It counts as working if, on s04 alone (another day than s03), none of strict 3D, BEV and CD-AP is shown worse than `k05_live_no_seeds`, where "shown worse" means an interval below zero at 2, 5 and 10 s. Results on s03's own frames are reported and do not count. If it fails, the lead decides; no other map is tried.
+
 ## All runs
  
 
@@ -98,6 +100,16 @@ It applies to both the best offline version and the live version.
 | `k03_no_pool` | 22.82 | 37.43 | 44.30 | 52.51 | 39.13 | 23.30 | 39.32 | 27.39 | 44.63 | 65.3 |
 | `k042_source_rank` | 16.42 | 29.28 | 35.80 | 45.81 | 40.77 | 18.63 | 33.86 | 19.11 | 34.43 | 58.8 |
 | `k04_no_v3` | 16.20 | 29.24 | 44.35 | 53.72 | 42.71 | 16.57 | 29.83 | 19.16 | 34.31 | 63.8 |
+| `k05_live` | 18.31 | 39.49 | 45.93 | 54.32 | 42.03 | 18.58 | 40.93 | 21.99 | 47.23 | 61.1 |
+| `k05_live_no_seeds` | 18.28 | 39.45 | 44.09 | 52.85 | 41.87 | 18.61 | 40.09 | 21.68 | 45.45 | 61.2 |
+| `k05_live_no_rank` | 16.88 | 37.35 | 44.44 | 52.46 | 40.74 | 16.53 | 37.65 | 19.48 | 44.04 | 63.5 |
+| `k05_live_no_track` | 14.27 | 33.37 | 39.35 | 45.11 | 40.37 | 14.18 | 36.88 | 16.12 | 40.37 | 57.6 |
+| `k06_live_no_mask` | 18.49 | 39.37 | 44.19 | 52.83 | 41.81 | 18.63 | 39.93 | 21.74 | 45.20 | 61.3 |
+| `k07_live_no_pool` | 12.70 | 30.28 | 43.22 | 54.31 | 40.11 | 12.45 | 29.81 | 15.14 | 35.61 | 62.4 |
+| `k051_live_no_rank` | 17.36 | 37.90 | 44.93 | 51.55 | 40.28 | 17.10 | 37.42 | 20.19 | 43.25 | 62.8 |
+| `k051_live_no_track` | 14.27 | 33.37 | 39.35 | 45.11 | 39.81 | 13.95 | 36.41 | 16.12 | 40.37 | 57.6 |
+| `k052_live_source_rank` | 17.35 | 37.54 | 41.88 | 51.20 | 39.49 | 17.58 | 36.91 | 21.05 | 42.81 | 62.1 |
+| `n01_live_s03maps` | 20.18 | 38.88 | 46.46 | 53.09 | 41.03 | 19.81 | 39.63 | 23.69 | 46.64 | 61.1 |
 
 ### By recording: s03 (sunny day) and s04 (rainy night)
 
@@ -168,6 +180,16 @@ It applies to both the best offline version and the live version.
 | `k03_no_pool` | 17.42 | 34.46 | 40.83 | 67.6 | 46.73 | 49.82 | 23.13 | 35.0 |
 | `k042_source_rank` | 13.16 | 26.29 | 43.14 | 50.4 | 46.75 | 49.67 | 26.68 | 35.3 |
 | `k04_no_v3` | 11.51 | 25.41 | 44.69 | 68.6 | 46.32 | 49.07 | 26.57 | 35.3 |
+| `k05_live` | 15.06 | 38.77 | 45.31 | 66.7 | 44.72 | 47.47 | 24.65 | 35.0 |
+| `k05_live_no_seeds` | 14.61 | 38.63 | 44.79 | 66.2 | 44.72 | 47.46 | 24.93 | 34.9 |
+| `k05_live_no_rank` | 13.79 | 36.38 | 43.33 | 64.8 | 44.25 | 46.96 | 24.91 | 35.1 |
+| `k05_live_no_track` | 11.21 | 32.90 | 43.31 | 60.8 | 40.96 | 47.23 | 25.32 | 35.1 |
+| `k06_live_no_mask` | 14.71 | 36.77 | 44.33 | 65.4 | 44.72 | 47.46 | 24.93 | 34.9 |
+| `k07_live_no_pool` | 9.36 | 26.08 | 43.04 | 66.2 | 39.51 | 46.60 | 22.06 | 34.9 |
+| `k051_live_no_rank` | 14.57 | 35.64 | 42.67 | 65.2 | 44.62 | 47.34 | 24.85 | 34.9 |
+| `k051_live_no_track` | 11.21 | 32.90 | 42.84 | 60.8 | 40.96 | 47.23 | 24.84 | 34.9 |
+| `k052_live_source_rank` | 13.68 | 34.82 | 41.65 | 67.0 | 44.67 | 47.43 | 25.07 | 34.9 |
+| `n01_live_s03maps` | 16.14 | 38.02 | 43.55 | 65.9 | 44.41 | 47.16 | 24.54 | 35.0 |
 
 ## Run log
 
@@ -1010,6 +1032,136 @@ run python3 $X/assemble.py $O/k01.props --base $BASE --track --no-seeds --rank $
 ```
 run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --links $O/f09.links --bg $O/bg.pkl --seeds --out $O/k04.props
 run python3 $X/assemble.py $O/k04.props --base $BASE --track --georank --no-seeds --out $O/k04_no_v3.pkl && score k04_no_v3 $O/k04_no_v3.pkl
+```
+
+### `k05_live`
+
+- **Started** 2026-12-22 17:43:30 (board clock); code `5ef7cd20759a`; output `597259eb79aa`
+- **Expected, written before the score:** LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
+- **Verdict:** For the record. LIVE, with LiDAR-only boxes: 18.31 against 18.28 without them.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --bg $O/bg_s02.pkl --seeds --links $O/live.links  --out $O/k05.props
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --out $O/k05_live.pkl && score k05_live $O/k05_live.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --no-seeds --out $O/k05_live_no_seeds.pkl && score k05_live_no_seeds $O/k05_live_no_seeds.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure  --out $O/k05_live_no_rank.pkl && score k05_live_no_rank $O/k05_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --out $O/k05_live_no_track.pkl && score k05_live_no_track $O/k05_live_no_track.pkl
+```
+
+### `k05_live_no_seeds`
+
+- **Started** 2026-12-22 17:43:30 (board clock); code `5ef7cd20759a`; output `4c910f635a7b`
+- **Expected, written before the score:** LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
+- **Verdict:** **Final live version by the rule, pending the checker's one-vehicle test.** Uses past sweeps only: V3 fit without offline headings, a road map and background mask from the March development sweeps (s02), three past sweeps pooled per car, geometry ranking, causal tracker. Against `f03ab_live_frame`: strict 3D +7.06 [+3.41, +11.07], BEV +10.79 [+5.47, +14.99], CD-AP +6.85 [+3.71, +10.10], all above zero at 2, 5 and 10 s. Against v5: +16.33 [+10.00, +23.67], +21.58 [+14.07, +28.87], +14.66 [+10.21, +19.32]. No difference from the offline `k01_no_seeds` is shown at all three block lengths, though its strict 3D is 4.99 lower and shown lower at 2 and 5 s. Limits: "live" means no future frame of the recording is used; run time was not measured, so real-time operation is not shown. The camera calibration is estimated from the scored recordings, and s02's own 24 frames see maps that include themselves. It finds 42 of 62 day cars and 4 of 10 night cars, so again the gain is placement and ranking.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --bg $O/bg_s02.pkl --seeds --links $O/live.links  --out $O/k05.props
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --out $O/k05_live.pkl && score k05_live $O/k05_live.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --no-seeds --out $O/k05_live_no_seeds.pkl && score k05_live_no_seeds $O/k05_live_no_seeds.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure  --out $O/k05_live_no_rank.pkl && score k05_live_no_rank $O/k05_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --out $O/k05_live_no_track.pkl && score k05_live_no_track $O/k05_live_no_track.pkl
+```
+
+### `k05_live_no_rank`
+
+- **Started** 2026-12-22 17:43:30 (board clock); code `5ef7cd20759a`; output `720fdeadde5f`
+- **Expected, written before the score:** LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
+- **Verdict:** For the record. LIVE, with LiDAR-only boxes, no ranking.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --bg $O/bg_s02.pkl --seeds --links $O/live.links  --out $O/k05.props
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --out $O/k05_live.pkl && score k05_live $O/k05_live.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --no-seeds --out $O/k05_live_no_seeds.pkl && score k05_live_no_seeds $O/k05_live_no_seeds.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure  --out $O/k05_live_no_rank.pkl && score k05_live_no_rank $O/k05_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --out $O/k05_live_no_track.pkl && score k05_live_no_track $O/k05_live_no_track.pkl
+```
+
+### `k05_live_no_track`
+
+- **Started** 2026-12-22 17:43:30 (board clock); code `5ef7cd20759a`; output `40777c9cb12e`
+- **Expected, written before the score:** LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
+- **Verdict:** For the record. LIVE, with LiDAR-only boxes, no tracking.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --bg $O/bg_s02.pkl --seeds --links $O/live.links  --out $O/k05.props
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --out $O/k05_live.pkl && score k05_live $O/k05_live.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --georank --no-seeds --out $O/k05_live_no_seeds.pkl && score k05_live_no_seeds $O/k05_live_no_seeds.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure  --out $O/k05_live_no_rank.pkl && score k05_live_no_rank $O/k05_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --out $O/k05_live_no_track.pkl && score k05_live_no_track $O/k05_live_no_track.pkl
+```
+
+### `k06_live_no_mask`
+
+- **Started** 2026-12-22 17:50:20 (board clock); code `5ef7cd20759a`; output `ccd8b5ccf053`
+- **Expected, written before the score:** LIVE one-out: no background mask and no LiDAR-only boxes. Compare with k05_live_no_seeds
+- **Verdict:** LIVE one-out: no background mask. Nothing shown (3D +0.22, BEV -0.08, CD-AP -0.06), so the mask does nothing measurable here; the rule removes a piece only when it is shown harmful.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --links $O/live.links  --out $O/k06.props
+run python3 $X/assemble.py $O/k06.props --base $BASE --track --lag 0 --sure --georank --out $O/k06_live_no_mask.pkl && score k06_live_no_mask $O/k06_live_no_mask.pkl
+```
+
+### `k07_live_no_pool`
+
+- **Started** 2026-12-22 17:52:47 (board clock); code `5ef7cd20759a`; output `b2b8dc20a397`
+- **Expected, written before the score:** LIVE one-out: no pooling of past sweeps, no LiDAR-only boxes
+- **Verdict:** LIVE one-out: no sweep pooling. Strict 3D -5.58 [-9.37, -2.40] and BEV -9.16 [-15.74, -4.17] are shown worse. Pooling is the largest single gain in the live version.
+- **Commands:**
+
+```
+run python3 $X/propose.py $CFG --yolo $Y --size $O/size_virtuallidar.json --roadmap $O/road_s03b.pkl --calib $R/godeye/exp/calib_A.json --fuse --roadmap $O/road_s02.pkl --bg $O/bg_s02.pkl --seeds  --out $O/k07.props
+run python3 $X/assemble.py $O/k07.props --base $BASE --track --lag 0 --sure --georank --no-seeds --out $O/k07_live_no_pool.pkl && score k07_live_no_pool $O/k07_live_no_pool.pkl
+```
+
+### `k051_live_no_rank`
+
+- **Started** 2026-12-22 17:57:14 (board clock); code `5ef7cd20759a`; output `cedf26236750`
+- **Expected, written before the score:** The live one-out rows without LiDAR-only boxes
+- **Verdict:** LIVE one-out: no ranking. Nothing shown (3D -0.91, BEV -1.55, CD-AP -1.60).
+- **Commands:**
+
+```
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --no-seeds --out $O/k051_live_no_rank.pkl && score k051_live_no_rank $O/k051_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --no-seeds --out $O/k051_live_no_track.pkl && score k051_live_no_track $O/k051_live_no_track.pkl
+```
+
+### `k051_live_no_track`
+
+- **Started** 2026-12-22 17:57:14 (board clock); code `5ef7cd20759a`; output `131f0ce9d96e`
+- **Expected, written before the score:** The live one-out rows without LiDAR-only boxes
+- **Verdict:** LIVE one-out: no tracking. Strict 3D -4.00 [-7.84, -1.46], BEV -6.08 [-8.68, -1.89] and CD-AP -2.06 [-3.87, -0.38] are shown worse.
+- **Commands:**
+
+```
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --no-seeds --out $O/k051_live_no_rank.pkl && score k051_live_no_rank $O/k051_live_no_rank.pkl
+run python3 $X/assemble.py $O/k05.props --base $BASE --georank --no-seeds --out $O/k051_live_no_track.pkl && score k051_live_no_track $O/k051_live_no_track.pkl
+```
+
+### `k052_live_source_rank`
+
+- **Started** 2026-12-22 17:58:38 (board clock); code `5ef7cd20759a`; output `2b771f74b846`
+- **Expected, written before the score:** Rule point 6 for the live version
+- **Verdict:** **Not preferred under point 6:** the source-fitted ranking is shown worse in CD-AP (-2.38 [-3.67, -1.01]); 3D and BEV are not shown at 10 s.
+- **Commands:**
+
+```
+run python3 $X/assemble.py $O/k05.props --base $BASE --track --lag 0 --sure --no-seeds --rank $O/rank_source.json --out $O/k052_live_source_rank.pkl && score k052_live_source_rank $O/k052_live_source_rank.pkl
+```
+
+### `n01_live_s03maps`
+
+- **Started** 2026-12-22 18:20:12 (board clock); code `7e0b7b55ace2`; output `39fb24f49f30`
+- **Expected, written before the score:** Criterion in the log: on s04, none of 3D, BEV and CD shown worse than k05_live_no_seeds. Expected about level, since the two maps agree to about 1 cm
+- **Verdict:** **The s03 maps work for the held-out live row, by the criterion fixed before the run.** `k05_live_no_seeds` with road and background maps from s03 instead of s02. On s04 alone nothing is shown worse at 2, 5 and 10 s: strict 3D 44.72 to 44.41 (5 s [-3.17, +1.90]), BEV 47.46 to 47.16 ([-3.15, +0.00]), CD-AP 24.93 to 24.54 ([-1.18, +0.29]). The BEV upper bounds sit exactly at zero, and s04 rests on four cars, so this shows no clear harm, not equality. **Its 20.18 strict 3D over all frames must not be quoted as reaching 20:** on s03 it uses a map of the same recording, so it is not live there, and the difference from 18.28 is not shown.
+- **Commands:**
+
+```
+
 ```
 
 ## Where the constants come from

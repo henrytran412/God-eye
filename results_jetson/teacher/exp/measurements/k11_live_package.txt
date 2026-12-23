@@ -1,0 +1,7 @@
+wrote /home/sjsujetson/godeye/out/exp/pkg_live.pkl.work/yolo.json: 1620 frames, 12974 vehicle boxes (8.0/frame), 148s
+wrote /home/sjsujetson/godeye/out/exp/pkg_live.pkl.work/base.props: 1620 frames, 7972 boxes, 4364 LiDAR-fitted, 3608 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 79s
+wrote /home/sjsujetson/godeye/out/exp/pkg_live.pkl.work/links.pkl: 13666 past views for 7972 boxes
+heights for 0 tracks, 0 boxes: p10/50/90 [nan nan nan]
+wrote /home/sjsujetson/godeye/out/exp/pkg_live.pkl.work/boxes.props: 1620 frames, 7972 boxes, 5175 LiDAR-fitted, 2797 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 89s
+wrote /home/sjsujetson/godeye/out/exp/pkg_live.pkl: 1620 frames, 7972 vehicles, 0 of them filled gaps
+SAME 1620 frames, 14639 boxes: count diff 0, max box diff 0.00e+00, max score diff 0.00e+00

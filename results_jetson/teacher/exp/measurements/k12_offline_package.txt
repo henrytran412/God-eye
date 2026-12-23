@@ -1,0 +1,10 @@
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl.work/yolo.json: 1620 frames, 12974 vehicle boxes (8.0/frame), 140s
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl.work/base.props: 1620 frames, 7972 boxes, 4337 LiDAR-fitted, 3635 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 73s
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl.work/heads.pkl: 141 tracks; boxes with own heading 3271, only the place's 1061, none 5
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl.work/links.pkl: 14261 past views for 7972 boxes
+heights for 21 tracks, 1404 boxes: p10/50/90 [1.34 1.53 1.93]
+s02 24 frames, 116359 voxels seen, 44885 static
+s03 259 frames, 234514 voxels seen, 19573 static
+s04 141 frames, 130931 voxels seen, 10364 static
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl.work/boxes.props: 1620 frames, 7972 boxes, 5016 LiDAR-fitted, 2956 ground-plane, size 4.259/1.873/1.545 clip (3.6, 5.6)(1.6, 2.2)(1.35, 2.4), 98s
+wrote /home/sjsujetson/godeye/out/exp/pkg_offline.pkl: 1620 frames, 8251 vehicles, 279 of them filled gaps

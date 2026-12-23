@@ -144,3 +144,29 @@
 2026-12-22 17:38:39|k04_no_v3|START|mem 5632M temp 47C|code 5ef7cd20759a|#EXPECT One-out: the old box fit, no LiDAR-only boxes. Clearly lower
 2026-12-22 17:43:30|k04_no_v3|END rc=0|291s
 2026-12-22 17:43:30|k05_live|START|mem 5990M temp 47C|code 5ef7cd20759a|#EXPECT LIVE except the calibration: past sweeps only, road and background maps from March. All pieces, then one removed. Above f03ab_live_causal (11.39 / 26.76 / 39.64): 3D +4 to +7, BEV +5
+2026-12-22 17:50:20|k05_live|END rc=0|410s
+2026-12-22 17:50:20|k06_live_no_mask|START|mem 5986M temp 46C|code 5ef7cd20759a|#EXPECT LIVE one-out: no background mask and no LiDAR-only boxes. Compare with k05_live_no_seeds
+2026-12-22 17:52:47|k06_live_no_mask|END rc=0|147s
+2026-12-22 17:52:47|k07_live_no_pool|START|mem 6016M temp 47C|code 5ef7cd20759a|#EXPECT LIVE one-out: no pooling of past sweeps, no LiDAR-only boxes
+2026-12-22 17:57:14|k07_live_no_pool|END rc=0|267s
+2026-12-22 17:57:14|k08_live_ref|START|mem 6024M temp 47C|code 5ef7cd20759a|#EXPECT The live one-out rows without LiDAR-only boxes
+2026-12-22 17:58:38|k08_live_ref|END rc=0|84s
+2026-12-22 17:58:38|k09_live_source_rank|START|mem 6007M temp 46C|code 5ef7cd20759a|#EXPECT Rule point 6 for the live version
+2026-12-22 17:59:25|k09_live_source_rank|END rc=0|47s
+2026-12-22 17:59:25|k10_cal_check|START|mem 6012M temp 46C|code 5ef7cd20759a|#EXPECT no score. The held-out package's fourth row: without a calibration file it returns the stored detector boxes, with arm A it returns c05's boxes (80 frames each)
+2026-12-22 17:59:28|k10_cal_check|END rc=1|3s
+2026-12-22 17:59:28|k11_live_package|START|mem 5986M temp 46C|code 5ef7cd20759a|#EXPECT no score. final_live in live mode gives k05_live_no_seeds' boxes exactly, from freshly made 2D boxes
+2026-12-22 18:06:12|k11_live_package|END rc=0|404s
+2026-12-22 18:06:12|k12_offline_package|START|mem 5854M temp 47C|code 7e0b7b55ace2|#EXPECT no score. The final package in its default offline mode gives k01_no_seeds' boxes exactly, from freshly made 2D boxes and its own background, headings and links
+2026-12-22 18:13:11|k12_offline_package|END rc=0|419s
+2026-12-22 18:13:11|k13_cal_check|START|mem 5784M temp 47C|code 7e0b7b55ace2|#EXPECT no score. The rehearsal's fourth row, with final/ on the module path as heldout_eval.sh does it: without a calibration file it returns the stored detector boxes, with arm A it returns c05's boxes (80 frames each)
+2026-12-22 18:16:09|k13_cal_check|END rc=0|178s
+2026-12-22 18:16:09|k14_live_folder|START|mem 5343M temp 48C|code 7e0b7b55ace2|#EXPECT no score. The live folder with the s02 maps gives k05_live_no_seeds' boxes exactly
+2026-12-22 18:20:12|k14_live_folder|END rc=0|243s
+2026-12-22 18:20:12|k15_live_s03maps|START|mem 5346M temp 47C|code 7e0b7b55ace2|#EXPECT Criterion in the log: on s04, none of 3D, BEV and CD shown worse than k05_live_no_seeds. Expected about level, since the two maps agree to about 1 cm
+2026-12-22 18:24:22|k15_live_s03maps|END rc=0|250s
+2026-12-22 18:24:22|k16_strict_recheck|START|mem 5350M temp 47C|code 7e0b7b55ace2|#EXPECT no score. The strict comparison (tokens, labels, counts, boxes, scores) repeats every earlier proof on the stored boxes
+2026-12-22 18:26:59|k16_strict_recheck|END rc=0|157s
+2026-12-22 18:26:59|l_h0_gate|START|mem 5355M temp 45C|code 7e0b7b55ace2|#EXPECT no score: 20 training frames cached and 10 throwaway steps; cache gives the model's boxes, peak <= 6.1 GiB, <= 45 min projected
+2026-12-22 18:27:53|l_h0_gate|END rc=0|54s
+2026-12-22 18:27:53|l_h1_cache_train|START|mem 5359M temp 46C|code 7e0b7b55ace2|#EXPECT no score: 620 training frames cached

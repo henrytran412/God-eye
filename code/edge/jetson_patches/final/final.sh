@@ -1,16 +1,18 @@
 #!/bin/bash
 # The final versions, for any consecutive frame range. Runs inside the container.
-#   [MODE=offline|live] CFG=... PRED=... OUT=... bash final.sh      (offline when MODE is not set)
+#   CFG=... PRED=... OUT=... bash final.sh      (offline; MODE=live is ignored unless FINAL_DEV=1)
 # offline is run k01_no_seeds, live is run k05_live_no_seeds.
 # CFG dataset config; PRED stored detector outputs; OUT predictions to write. START and YOLO are
 # accepted but not needed: frames come from CFG, and the 2D boxes are made here, because a cache
-# without frame tokens cannot be verified (YOLO_CACHE may name one that has them).
+# without frame tokens cannot be verified (with FINAL_DEV=1, YOLO_CACHE may name one that has them).
 # offline: tracks, headings, pooled sweeps' alignment and background use the whole recording.
 # live:    past sweeps only; road and background maps come from March development sweeps (s02).
 # Both use one road map from development sweeps and the calibration in inputs/calib_A.json.
 # Frames 0-539 are refused unless FINAL_HELDOUT=approved. A recording without a checked
 # calibration (s01) stops the run.
 set -eu
+# fixed in the held-out test and its rehearsal: settings from outside count only with FINAL_DEV=1
+[ "${FINAL_DEV:-}" = 1 ] || unset MODE RANK WEIGHTS YOLO_CACHE
 F=$(cd "$(dirname "$0")" && pwd); W=$OUT.work; mkdir -p "$W"; I=$F/inputs
 export PYTHONPATH=$F:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1
 Y=${YOLO_CACHE:-$W/yolo.json}; WEIGHTS=${WEIGHTS:-/home/sjsujetson/godeye/weights/yolo11m.pt}
