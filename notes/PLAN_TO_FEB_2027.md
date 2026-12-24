@@ -6,70 +6,19 @@
 
 **First thing to try.** We use only half of the sensors on the mast. The second LiDAR and the second camera are already in our copy of the dataset, and they see many of the cars we miss.
 
+**The weekly tasks and targets are in the [checklist](../CHECKLIST.md).** This page gives the reasons, the tests and the sources.
+
 Three scores are used below, all from 0 to 100, higher is better:
 
 - **Strict 3D:** the predicted box must overlap the real one by at least half (3D AP at IoU 0.5).
 - **Centre distance:** only the position of the car counts.
 - **Night cars found:** the share of labelled cars found within 2 m in the rainy-night recording, with one false alarm allowed per frame.
 
-## Quick checklist
+## Why these targets
 
-Items marked **You** need you. The rest is for Claude and the worker agents. T1 to T8 are explained [below](#techniques-to-test-in-order).
+They are goals, not forecasts. "Offline" may use later frames, "live-style" may not.
 
-**23–27 December: get ready**
-
-- [ ] **You:** merge this plan, and merge pull request #5 once Prof. Liu has seen it.
-- [ ] **You:** fill in the [RESOLVE request form](https://github.com/ASU-Suo-Lab/RESOLVE), and e-mail the [V2X-Real team at UCLA](https://mobility-lab.seas.ucla.edu/v2x-real) with two questions: may we use the data for a paper, and where is the calibration of the roadside cameras?
-- [ ] **You:** ask Prof. Liu three things. Is ITSC 2027 the right target? May the supervised ceiling, planned for January and February in the proposal, move to March? Can we get GPU time from March?
-- [ ] Fix the [scoring](#fix-the-scoring-first), then rescore the old versions with it.
-- [ ] Repeat the error budget for both final versions: which single error costs the most now?
-- [ ] Copy the second LiDAR and camera of the development recordings to the Jetson.
-
-**28 December – 3 January: second LiDAR**
-
-- [ ] Align the two LiDARs, using only the still background.
-- [ ] Test T1: both LiDARs together, and the north one alone.
-- [ ] Give the unchanged detector the north LiDAR too. If it recovers, part of its failure was our choice of sensor, and the paper must say so.
-
-**4–10 January: night**
-
-- [ ] Check the second camera's calibration, as we did for the first on 22 December.
-- [ ] Test T2 (second camera) and T3 (cars proposed by the LiDAR).
-- [ ] Open one scene of the new dataset and run the [entry check](#new-dataset).
-
-**11–17 January: better boxes, then freeze**
-
-- [ ] Test T4 to T7.
-- [ ] By Sunday 17 January: choose the final version by a rule written down before the last scores, and freeze it.
-
-**18–24 January: second intersection and speed**
-
-- [ ] Run the frozen version at the new intersection. Nothing changes after its labels are opened.
-- [ ] Run the comparison methods at both intersections.
-- [ ] Test T8 (speed).
-
-**25–31 January: the one-time test** (classes start on Wednesday 27 January)
-
-- [ ] Extend the [test protocol](../results_jetson/teacher/HELDOUT_PROTOCOL.md) if the final version uses the second LiDAR or camera. Today it covers one of each.
-- [ ] **You:** approve the test and fill in its open choices.
-- [ ] Rehearse, then run the test on frames 0–539 once.
-- [ ] A second agent recomputes every number, and one command rebuilds all tables and figures.
-- [ ] **You, Monday 1 February:** decide with Prof. Liu whether the paper goes to ITSC.
-
-## Weekly targets
-
-| By the end of | Strict 3D, offline | Strict 3D, live-style | Night cars found | Also reached |
-|---|---:|---:|---:|---|
-| Today | 23.3 | 18.3 | 35 | About 250 ms per frame, as a batch job |
-| 3 January | 26 | 21 | 35 | The two LiDARs agree within 10 cm |
-| 10 January | 28 | 23 | 45 | New dataset passed its entry check |
-| **17 January, freeze** | **30** | **25** | **50** | Views found per vehicle: 48 → 55 |
-| 24 January | frozen | frozen | frozen | Second intersection: better than the unchanged detector in strict 3D and centre distance. Live-style at 100 ms per frame |
-| 31 January | frozen | frozen | frozen | One-time test done and reported, whatever it shows |
-
-These are goals, not forecasts. "Offline" may use later frames, "live-style" may not.
-
-- **Why 30 is within reach:** with a looser overlap (0.25) today's offline boxes already score 45. Better fitting alone has room up to about there, and 30 needs a third of it.
+- **Why 30 for strict 3D offline is within reach:** with a looser overlap (0.25) today's offline boxes already score 45. Better fitting alone has room up to about there, and 30 needs a third of it.
 - **Why night needs new sensors:** it has only moved from 31 to 35 since October, because our camera proposes just 330 of the 1,009 night cars.
 - **How sure we are today:** the 23.3 comes from 86 vehicles at one intersection, and its likely range is 13 to 34. A gain counts only if it passes the [rules](#rules-that-keep-the-results-honest).
 
@@ -97,7 +46,7 @@ This comes before any new test, because it changes what counts as an error.
 - **Real cars may count as false alarms.** Our ground truth comes from the south LiDAR's label files. Another 853 car sightings inside our camera's picture (722 by day, 131 at night) are labelled only for the north LiDAR. From now on they count neither for nor against. First look at a sample: some may be hidden from the camera, or be label pairs more than 2 m apart.
 - **Cars only as the headline.** Today's strict 3D also counts trucks and buses as cars (2,445 of 8,030 labels). For cars only it reads 26.5 offline and 21.7 live-style.
 - **No hidden cut.** The evaluator drops every box that scores 0.45 or less. Show the result without that cut as well.
-- **Same rule for everyone.** All old versions are rescored, and the targets above move by the same amount.
+- **Same rule for everyone.** All old versions are rescored, and the targets move by the same amount.
 
 ## New dataset
 
@@ -133,19 +82,9 @@ You asked for UCLA's V2X-Real. Keep it, but ask for RESOLVE at the same time. On
 - **A fairer score for fixed sensors.** A few waiting cars can decide the usual score. In our rehearsal, one car gave 252 of 990 strict matches. We show a score per vehicle next to it. A quick search found no paper on this, but a careful search is still needed.
 - **A label-free calibration check** that found errors in a public dataset.
 
-**Ready to submit when all of these are true**
+**What it must contain** is listed in the [checklist](../CHECKLIST.md#the-paper-is-ready-when). One item there, a detector trained with labels as the ceiling, needs no training by us: TUM publishes a model trained on this dataset [9].
 
-- [ ] Two real intersections, with the method frozen before the second one was scored.
-- [ ] One test on frames never used before (0–539).
-- [ ] At both intersections the gain over the unchanged detector is shown in strict 3D and in centre distance.
-- [ ] Fair comparisons: the unchanged detector with either LiDAR, a ready-trained LiDAR detector, a published label-free method, and a detector trained with labels as the ceiling. For the ceiling, TUM publishes a model trained on this dataset [9], so it needs no training by us.
-- [ ] One table that shows what each part adds, at both intersections.
-- [ ] Scores per frame and per vehicle, side by side.
-- [ ] Time, memory and power on the Jetson.
-- [ ] A list of every version tried (86 so far), and of every place where target labels guided a choice.
-- [ ] Someone else can rebuild all tables from the public code.
-
-If the third point fails, we do not send it to ITSC. The backup is a four-page workshop abstract about what we learned, or a paper about the scoring problem.
+If the gain is not shown at both intersections, we do not send the paper to ITSC. The backup is a four-page workshop abstract about what we learned, or a paper about the scoring problem.
 
 **Where to send it**
 
@@ -156,13 +95,6 @@ If the third point fails, we do not send it to ITSC. The backup is a four-page w
 | [DriveX at CVPR 2027](https://drivex-workshop.github.io/cvpr2027/), Seattle: backup | 16 April | Up to 4 pages | Not in the proceedings, also takes recently published work |
 
 **You must write the text yourself.** ITSC says: "Manuscripts generated by LLMs (e.g., ChatGPT) are prohibited. Light editing for grammar or spelling using LLMs is allowed." Claude can prepare numbers, tables and figures, and check facts. IEEE's journal rules also ask authors to disclose AI-made text, figures and code [10], so agree the wording with Prof. Liu.
-
-**February**
-
-- [ ] 1–7 February: outline, tables and figures.
-- [ ] 8–14 February: full first draft.
-- [ ] 15–21 February: Prof. Liu's comments. Also tell the TUMTraf authors about the calibration errors.
-- [ ] 22–28 February: final checks. Submit before the last day.
 
 ## After February: bigger GPU
 
