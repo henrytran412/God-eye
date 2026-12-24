@@ -1,0 +1,108 @@
+# Checklist and targets
+
+**23 December 2026 to 1 February 2027.** Jetson only, no training. The reasons, tests and sources are in the [detailed plan](notes/PLAN_TO_FEB_2027.md).
+
+**Goal by 1 February:** one frozen method that clearly beats the unchanged detector at two different intersections, with every number ready for a six-page paper. The paper is due on **1 March 2027**.
+
+## Targets
+
+| By the end of | Strict 3D, offline | Strict 3D, live-style | Night cars found | Also reached |
+|---|---:|---:|---:|---|
+| Today | 23.3 | 18.3 | 35 | About 250 ms per frame, as a batch job |
+| 3 January | 26 | 21 | 35 | The two LiDARs agree within 10 cm |
+| 10 January | 28 | 23 | 45 | New dataset passed its entry check |
+| **17 January, freeze** | **30** | **25** | **50** | Views found per vehicle: 48 → 55 |
+| 24 January | frozen | frozen | frozen | Second intersection: better than the unchanged detector in strict 3D and centre distance. Live-style at 100 ms per frame |
+| 31 January | frozen | frozen | frozen | One-time test done and reported, whatever it shows |
+
+These are goals, not promises. All scores are out of 100, higher is better.
+
+- **Strict 3D:** the predicted box must overlap the real one by at least half.
+- **Night cars found:** the share of cars found within 2 m in the rainy-night recording, with one false alarm allowed per frame.
+- **Offline** may use later frames, **live-style** may not.
+
+## Weekly tasks
+
+**You** marks what only you can do. The rest is for Claude and the worker agents. T1 to T8 are the [eight techniques in the plan](notes/PLAN_TO_FEB_2027.md#techniques-to-test-in-order), each with its pass mark.
+
+### 23–27 December: get ready
+
+- [ ] **You:** merge this checklist, and merge pull request #5 once Prof. Liu has seen it.
+- [ ] **You:** fill in the [RESOLVE request form](https://github.com/ASU-Suo-Lab/RESOLVE).
+- [ ] **You:** e-mail the [V2X-Real team at UCLA](https://mobility-lab.seas.ucla.edu/v2x-real). May we use the data for a paper, and where is the calibration of the roadside cameras?
+- [ ] **You:** ask Prof. Liu three things. Is ITSC 2027 the right target? May the supervised ceiling, planned for January and February in the proposal, move to March? Can we get GPU time from March?
+- [ ] Fix the [scoring](notes/PLAN_TO_FEB_2027.md#fix-the-scoring-first), then rescore the old versions with it.
+- [ ] Find out which single error costs the most in both final versions.
+- [ ] Copy the second LiDAR and camera of the development recordings to the Jetson.
+
+### 28 December – 3 January: second LiDAR
+
+It is already in our dataset. With both LiDARs, points on a typical car go from 17 to 40 by day and from 13 to 18 at night.
+
+- [ ] Align the two LiDARs, using only the still background.
+- [ ] Test both LiDARs together, and the north one alone (T1).
+- [ ] Give the unchanged detector the north LiDAR too. If it recovers, part of its failure was our choice of sensor.
+
+### 4–10 January: night
+
+Of the night cars our camera never proposes, 84% are inside the second camera's picture.
+
+- [ ] Check the second camera's calibration.
+- [ ] Test the second camera (T2).
+- [ ] Test cars proposed by the LiDAR (T3).
+- [ ] Open one scene of the new dataset and run the [entry check](notes/PLAN_TO_FEB_2027.md#new-dataset).
+
+### 11–17 January: better boxes, then freeze
+
+- [ ] Add a ready-trained LiDAR detector (T4).
+- [ ] Try a newer image detector (T5).
+- [ ] Handle cars cut off by the image edge (T6).
+- [ ] Rescue good boxes with a low score (T7).
+- [ ] By Sunday 17 January: choose the final version by a rule written down before the last scores, and freeze it.
+
+### 18–24 January: second intersection and speed
+
+- [ ] Run the frozen version at the new intersection. Nothing changes after its labels are opened.
+- [ ] Run the comparison methods at both intersections.
+- [ ] Reach 100 ms per frame on the Jetson (T8).
+
+### 25–31 January: the one-time test
+
+Classes start on Wednesday 27 January.
+
+- [ ] Extend the [test protocol](results_jetson/teacher/HELDOUT_PROTOCOL.md) if the final version uses the second LiDAR or camera. Today it covers one of each.
+- [ ] **You:** approve the test and fill in its open choices.
+- [ ] Rehearse, then run the test on frames 0–539 once.
+- [ ] A second agent recomputes every number, and one command rebuilds all tables and figures.
+- [ ] **You, Monday 1 February:** decide with Prof. Liu whether the paper goes to ITSC.
+
+## The paper is ready when
+
+- [ ] It covers two real intersections, and the method was frozen before the second one was scored.
+- [ ] It includes one test on frames never used before (0–539).
+- [ ] At both intersections the gain over the unchanged detector is [shown](notes/PLAN_TO_FEB_2027.md#rules-that-keep-the-results-honest) in strict 3D and in centre distance.
+- [ ] The comparisons are fair: the unchanged detector with either LiDAR, a ready-trained LiDAR detector, a published label-free method, and a detector trained with labels as the ceiling.
+- [ ] One table shows what each part adds, at both intersections.
+- [ ] Scores per frame and per vehicle stand side by side.
+- [ ] Time, memory and power on the Jetson are reported.
+- [ ] Every version tried is listed (86 so far), and every place where target labels guided a choice.
+- [ ] Someone else can rebuild all tables from the public code.
+
+## February: write the paper
+
+**You** write the text. ITSC prohibits papers generated by AI and allows only light help with grammar and spelling. Claude can prepare numbers, tables and figures, and check facts.
+
+- [ ] 1–7 February: outline, tables and figures.
+- [ ] 8–14 February: full first draft.
+- [ ] 15–21 February: Prof. Liu's comments. Also tell the TUMTraf authors about the calibration errors.
+- [ ] 22–28 February: final checks. Submit before the last day, which is **1 March, 23:59 Pacific**.
+
+## From March: bigger GPU
+
+Before 1 February we only ask for access.
+
+- [ ] Train the last layers with target labels, to see what the detector could reach at best.
+- [ ] Run ST3D self-training, the standard label-free comparison.
+- [ ] Train one fast network on our boxes, to replace the whole pipeline.
+- [ ] Train on simulated scans. The DriveX challenge opens its test phase on 15 April and closes on 15 May.
+- [ ] Final report by 30 May 2027.
