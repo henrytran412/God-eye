@@ -2,7 +2,7 @@
 
 31 December 2026. Frames 540-2159, one scored run.
 
-**Pass.** Added to the final version with both LiDARs (`t1_both`), the new boxes raise night cars found from 35 to 69 and centre distance from 49.8 to 55.8. Strict 3D stays the same (35.55 to 35.70). Both gains hold at 2, 5 and 10 s blocks, without any single vehicle, and in both scorings.
+**Pass.** Added to the final version with both LiDARs (`t1_both`), the new boxes raise night cars found from 35 to 69, centre distance from 49.8 to 55.8 and BEV from 60.6 to 62.9. Strict 3D stays the same (35.55 to 35.70). All three gains hold at 2, 5 and 10 s blocks, without any single vehicle, and in both scorings.
 
 **These are development results.** The idea came from the scores of T4 on the same frames, earlier the same day. There, a published PointPillars trained on DAIR found many missed cars, but averaging its positions into ours cut strict 3D from 27.45 to 18.87. A test on frames never used before is still needed.
 
@@ -22,7 +22,7 @@ T4b minus `t1_both`, with 95% intervals:
 | | Change | 2 s blocks | 5 s blocks | 10 s blocks | Without any one vehicle |
 |---|---:|---|---|---|---|
 | Strict 3D | +0.15 | -0.86 to +2.01 | -0.86 to +2.24 | -0.93 to +2.47 | -1.12 to +0.98 |
-| BEV | +2.28 | +1.20 to +4.77 | +0.32 to +5.41 | +0.09 to +5.55 | not tested |
+| BEV | +2.28 | +1.20 to +4.77 | +0.32 to +5.41 | +0.09 to +5.55 | +1.23 to +3.98 |
 | Centre distance | +5.99 | +4.42 to +7.78 | +3.95 to +8.16 | +3.27 to +8.72 | +4.45 to +6.62 |
 | Night cars found | +33.7 | +25.6 to +42.4 | +22.1 to +45.5 | +19.9 to +46.6 | +24.6 to +45.4 |
 
@@ -34,6 +34,17 @@ T4b minus `t1_both`, with 95% intervals:
 | BEV | 54.11 | 56.34 | +2.24 | +0.13 to +5.51 |
 | Centre distance | 43.04 | 48.65 | +5.60 | +3.02 to +8.23 |
 | Night cars found | 35.3 | 69.0 | +33.7 | +19.5 to +46.5 |
+
+**With one confidence limit for day and night.** "Night cars found" above lets the night choose its own limit (0.32 for T4b). A real system has one limit. Here it is set at one false alarm per frame over all frames, without excused cars:
+
+| | Limit | Night cars found | Every night car counted equally |
+|---|---:|---:|---:|
+| `t1_both` | 0.41 | 35% | 26% |
+| **T4b** | 0.43 | **64%** | **49%** |
+| Second camera (T2) | 0.45 | 38% | 31% |
+| Found by T4b or by the second camera | | 68% | 58% |
+
+So the gain of T4b does not depend on a special limit for the night.
 
 **Against `k01_no_seeds`:** strict 3D +8.25, shown at 2 s blocks only. BEV +13.49 and centre distance +7.09, both shown at all three. Most of the strict 3D and BEV gain comes from the second LiDAR, not from T4b.
 
@@ -76,14 +87,16 @@ The rule, the pass marks and the code hashes were written down first. No setting
 
 ## What the new boxes look like (diagnosis with labels, after the score)
 
-| New boxes above 0.45 | Number | On a labelled car | Right from above* | Right in 3D* | Bottom too low by |
+| New boxes above 0.45 | Number | On a labelled car | Right from above* | Right in 3D* | Bottom below the label's by |
 |---|---:|---:|---:|---:|---:|
 | Day | 131 | 74% | 99% | 31% | 0.30 m |
 | Night | 312 | 94% | 90% | 56% | 0.22 m |
 
 \* Overlap of at least half with the label, among the boxes on a car. Measured level with the road, so not exactly as in the score.
 
-- **The height of the bottom is what keeps strict 3D from rising.** The position is good enough: the median error is 0.2 to 0.3 m in each direction.
+- **Height is what keeps strict 3D from rising.** The position is good enough: the median error is 0.2 to 0.3 m in each direction.
+- **By day the difference is in the labels, not in our boxes.** The labels of these cars float 0.29 m above the road (median), measured from raw returns. Our boxes stand on it to within 2 cm. *(The first version of this note said that our boxes are too low. That was wrong for the day.)*
+- **At night the cause is open.** Two thirds of the night boxes stand at one spot at the left edge, about 48 m ahead, where the road sends almost nothing back. The road in the dry recording says our boxes are 0.27 m too high there, the labels say 0.22 m too low. The roofs of the few cars there with enough points speak against lowering them. Nothing was changed.
 - **Below 0.45 most new boxes are not on a labelled car** (7% of the night boxes between 0.30 and 0.45 are). Many stand still for a long time on a traffic lane. I did not find out what they are.
 
 ## Cost
