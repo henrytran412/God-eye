@@ -41,6 +41,12 @@ def load(i):
     info = ds.infos[i]
     lid = info["lidar_infos"]["LIDAR_TOP"]["filename"]
     P = ds.load_pcd(os.path.join(ds.data_root, lid))[0][:, :3].astype(np.float64)
+    lidars = os.environ.get("LIDARS", "south")          # experiment T1: south, north or both
+    if lidars != "south":
+        assert lidars in ("north", "both"), lidars
+        frame = int(info["sample_token"].rsplit("/", 1)[-1].split(".")[0])
+        N = np.load(os.path.join(os.environ["NORTH"], f"{frame:06d}.npy")).astype(np.float64)
+        P = N if lidars == "north" else np.concatenate([P, N])
     K = np.asarray(info["cam_infos"][ds.choose_cams()[0]]["calibrated_sensor"]["camera_intrinsic"], float)
     l2c = np.asarray(ds.load_lidar2camera_mat(lid, ds.data_root), float).reshape(-1, 4, 4)[0]
     return P, K, l2c
