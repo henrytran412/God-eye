@@ -156,6 +156,12 @@ A Codex agent that had not written the code reviewed it and called the 27.45 to 
 - The BEV gain says that the second LiDAR gives better footprints. It is shown with the north-only rule and at 2 and 5 s without it.
 - The switch `LIDARS=both` stays off by default.
 
+## Cars with two label IDs
+
+Seven cars change their label ID while they are in view, six by day and one at night (found later on 31 December). `same_car.py` joins two IDs if the second starts within 1 s, has the same size to the millimetre and stands where the first car would be. `compare_fixed.py` now leaves out the whole car, so there are 68 scored vehicles instead of 71. The ranges above do not change: +2.39 to +9.28 with the north-only rule.
+
+At night there are **nine cars, not ten**. One waiting car is 311 of the 1,009 night sightings, so "found at night" depends strongly on it.
+
 ## Not done or not checked
 
 - No correction for the time between the two sweeps.
