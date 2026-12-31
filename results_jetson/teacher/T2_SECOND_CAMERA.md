@@ -2,15 +2,42 @@
 
 **Pass by the main scoring.** With the second camera on the mast (south2), the share of night cars found rises from 35.3 to 69.1. Strict 3D and BEV stay about the same.
 
+**In a real system most of that gain is not there yet.** The 69.1 needs a confidence limit of 0.00 at night: every box counts. With one limit for day and night, night cars found only rise from 35.0 to 39.6. See [the next section](#with-one-limit-for-day-and-night).
+
 **Not a pass by the second scoring.** There BEV falls by 1.36, and the mark allows 0.5. The night gain is the same in both scorings.
 
 Three things to know before quoting this:
 
-- The night has only **ten cars**. Two waiting cars bring 285 of the 341 new sightings. Without those two the gain is +8.0 points.
+- The night has only **nine cars**. The labels show ten, but one car changes its label ID while it waits. That one car brings 285 of the 341 new sightings. Without it the gain is +8.0 points.
 - The night calibration **missed one mark that was written beforehand**. The lead allowed its use before any score existed. The reason is [below](#calibration).
 - The gain is in finding cars, **not in better boxes**: strict 3D did not improve.
 
 Development recordings only (frames 540–2159). No training. No label was used to choose a setting. The idea itself came from labels: they had shown which cars we miss and where.
+
+## With one limit for day and night
+
+"Night cars found" allows one false alarm per frame. The usual score lets the night choose its own confidence limit for that. A real system has one limit for all hours. This was added after the score, at the lead's request. The verdict of the written rule does not change.
+
+| Night cars found | Limit before / with south2 | t1_both | with south2 | Every car equal |
+|---|---:|---:|---:|---:|
+| The night's own limit | 0.08 / 0.00 | 35.3 | 69.1 | 29.2 → 52.5 |
+| **One limit**, main scoring | 0.36 / 0.36 | 35.0 | **39.6** | 28.9 → 39.0 |
+| **One limit**, second scoring | 0.41 / 0.45 | 35.0 | **38.0** | 28.9 → 34.4 |
+
+By the lead's count, in the second scoring, the LiDAR detector of T4b reaches 64 with one limit, and both together 68.
+
+**The reason:** only 45 of the 589 added night boxes score above 0.45. What this camera adds at one limit is mainly car 32d8: 33 of its 38 sweeps in the main scoring, 31 in the second. Neither t1_both nor T4b finds it at one limit. The next combined version takes this camera's boxes only if they hold at least five points.
+
+**Why are the scores low? Mostly because of YOLO.** The score is YOLO's confidence, times a factor for the overlap with the 2D box, times a factor for the number of points, averaged over the track. Medians:
+
+| Added night boxes | Boxes | YOLO | Overlap factor | Points factor | Score | Above 0.45 |
+|---|---:|---:|---:|---:|---:|---:|
+| Waiting car 7c97 | 303 | **0.47** | 0.82 | 0.88 | 0.34 | 14 |
+| 32d8 | 33 | 0.70 | 0.86 | 0.99 | 0.59 | 31 |
+| 2c9e | 18 | **0.36** | 0.76 | 1.00 | 0.27 | 0 |
+| On no labelled car | 230 | 0.42 | 0.62 | 0.92 | 0.23 | 0 |
+
+YOLO is only just sure of the waiting car. Any further factor then pushes it below 0.45. Setting the overlap factor or the points factor to 1 alone would lift only two more boxes over the cut. With YOLO's confidence alone, 322 of the 359 boxes on labelled cars would pass, but so would 96 of the 230 on no labelled car.
 
 ## Scores
 
@@ -19,25 +46,27 @@ Reference: `t1_both`, the final offline version with both LiDARs. Cars only. The
 | | t1_both | with south2 | Change | Pass mark | |
 |---|---:|---:|---:|---|---|
 | Night cars found* | 35.28 | **69.08** | **+33.80** | +5 | met |
-| Vehicles never found before** | | **8** (3 at night) | | 2 | met |
+| Vehicles never found before** | | **7** (2 at night) | | 2 | met |
 | Strict 3D | 35.55 | 35.35 | -0.20 | not below -0.5 | met |
 | BEV | 60.57 | 60.29 | -0.29 | not below -0.5 | met |
 | Centre distance | 49.78 | 58.75 | +8.97 | | |
 | Day cars found* | 74.63 | 77.85 | +3.21 | | |
 
 \* Share of labelled cars found within 2 m, one to one, with one false alarm per frame.
-\** Never found by t1_both at that working point, now found in at least 10 sweeps.
+\** Never found by t1_both at that working point, now found in at least 10 sweeps. Counted by label ID, as the rule was written, it is 8.
 
 **Second scoring.** Some cars in our picture are labelled only in the north LiDAR's files. The main scoring ignores them. The second one counts a box on them as a false alarm.
 
 | | t1_both | with south2 | Change | |
 |---|---:|---:|---:|---|
 | Night cars found | 35.28 | 69.08 | +33.80 | met |
-| Vehicles never found before | | 6 (3 at night) | | met |
+| Vehicles never found before | | 5 (2 at night) | | met |
 | Strict 3D | 33.47 | 32.98 | -0.48 | met, barely |
 | BEV | 54.11 | 52.74 | **-1.36** | **missed** |
 | Centre distance | 43.04 | 49.49 | +6.44 | |
 | Day cars found | 73.24 | 61.15 | -12.09 | worse, not shown |
+
+The drop by day comes from the day choosing its own limit. With one limit for day and night it is a rise, from 74.7 to 77.5.
 
 **Which changes are shown?** "Shown" means the 95% interval stays above zero with blocks of 2, 5 and 10 s.
 
@@ -53,10 +82,11 @@ Reference: `t1_both`, the final offline version with both LiDARs. Cars only. The
 
 ## Which cars
 
+Each recording's own limit. Labels that change their ID on the same car are joined: same size to 1 cm, same place, less than 0.35 s apart. This happens once at night and three times by day.
+
 | Night car | Sweeps found before | Now | Labelled sweeps |
 |---|---:|---:|---:|
-| eefc | 0 | 144 | 166 |
-| 7c97 | 2 | 143 | 145 |
+| 7c97, from frame 1787 on labelled eefc | 2 | 287 | 311 |
 | 32d8 | 0 | 33 | 38 |
 | 2c9e | 0 | 18 | 84 |
 | fb99 | 0 | 3 | 41 |
@@ -66,8 +96,8 @@ Reference: `t1_both`, the final offline version with both LiDARs. Cars only. The
 - **Lost at night:** none.
 - **New by day:** d861, 041f, 63d3, 2066 and fa14. In the second scoring only 041f, 2066 and fa14.
 - **Lost by day:** none in the main scoring. In the second one, bcd3, ac0b, 1871, 8cb4, 9534 and f301 drop to zero, and cec2 falls from 440 to 25 sweeps. c68d loses 6 and e4d8 loses 2. Their boxes did not change. The extra false alarms use up the allowed one per frame before these low-scored cars are reached.
-- **Every car counted equally, share of views found:** night 26.4 → 56.6; day 57.1 → 67.5, or 55.2 → 51.3 in the second scoring.
-- **Without the biggest night cars:** +23.4 without eefc, +23.1 without 7c97, +8.0 without both, +3.5 without 32d8 as well.
+- **Every car counted equally, share of views found:** night 29.2 → 52.5; day 57.4 → 68.2, or 55.4 → 51.3 in the second scoring.
+- **Without the biggest night cars:** +8.0 without 7c97, +3.5 without 32d8 as well.
 
 ## Calibration
 
@@ -152,7 +182,7 @@ At night there are only two pairs, 1.5 m apart. Both cameras use the same LiDAR 
 - A live-style version. This one is offline and uses later frames.
 - Speed. As a batch, the image detector took 147 s for 1,620 pictures and the boxes 981 s. That is not a latency measurement.
 - Whether these cars are also found by T3 (LiDAR only) or T4b (LiDAR detector). Nothing was combined with them.
-- Which labels the added boxes hit was counted with a one-off script that is not in this repository.
+- Which labels the added boxes hit, and the factors behind their scores, were counted with one-off scripts that are not in this repository.
 
 ## Run it again
 
