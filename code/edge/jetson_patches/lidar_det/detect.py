@@ -1,6 +1,8 @@
 """Run the published PointPillars on frames in DAIR layout. Reads points and calibration, never a label.
 
-Points outside the camera image are removed, as for the published model ("velodyne_reduced").
+Points outside the camera image are removed, as for the published model ("velodyne_reduced"). With --uncut the network sees
+every point in its range, and a box is dropped only if it does not touch the picture: a car that waits half outside the
+picture keeps all its points.
 Output pickle: {frame: (boxes (m, 7) x, y, bottom z, w, l, h, yaw; scores; class ids)} and the time per frame.
 
   python3 detect.py weights.pth --root ~/data/dair-v2x/single-infrastructure-side --split val --out dair.pkl
@@ -56,13 +58,25 @@ def in_image(P, K, R, t):
     return (q[:, 2] > 1e-3) & (q[:, 2] < 100) & (u >= 0) & (u < W) & (v >= 0) & (v < H)
 
 
+def touches(b, K, R, t, size):
+    """Boxes whose projected outline overlaps the picture: the converter's own rule for which labels count."""
+    u = np.array([(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (0, 1)])
+    c, s, p = np.cos(b[:, 6])[:, None], np.sin(b[:, 6])[:, None], u[None] * b[:, None, [4, 3, 5]]
+    q = (np.stack([c * p[..., 0] - s * p[..., 1], s * p[..., 0] + c * p[..., 1], p[..., 2]], -1) + b[:, None, :3]) @ R.T + t
+    ok = (q[..., 2] > .5).all(1)
+    q = q @ K.T; q = q[..., :2] / np.maximum(q[..., 2:], 1e-3)
+    return ok & (np.minimum(q.max(1), size) > np.maximum(q.min(1), 0)).all(1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("weights"); ap.add_argument("--root", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--split"); ap.add_argument("--frames", type=int, nargs=2)
     ap.add_argument("--lidars", choices=["south", "north", "both"], default="south"); ap.add_argument("--north")
     ap.add_argument("--road", help="road map; heights are shifted so that its plane lies where DAIR's road does")
+    ap.add_argument("--uncut", action="store_true", help="keep the points outside the picture, drop boxes that do not touch it")
     a = ap.parse_args()
+    size = np.array([W, 1200 if "tumtraf" in a.root else H])
     if a.split:
         assert "tumtraf" not in a.root, "splits are for DAIR"
         frames = json.load(open(f"{a.root}/split_data.json"))[a.split]
@@ -77,10 +91,14 @@ def main():
     for f in frames:
         P = cloud(a.root, f, a.lidars, a.north)
         t0 = time.perf_counter()
-        P = P[in_image(P, *calib(a.root, f))]
+        view = calib(a.root, f)
+        if not a.uncut:
+            P = P[in_image(P, *view)]
         P[:, 2] += lift(P)
         b, s, c = net(P)                                    # returns NumPy, so the GPU has finished
         b[:, 2] -= lift(b)
+        if a.uncut:
+            k = touches(b, *view, size); b, s, c = b[k], s[k], c[k]
         ms.append(1e3 * (time.perf_counter() - t0)); points.append(len(P)); out[f] = (b, s, c)
     pickle.dump(dict(args=vars(a), boxes=out, ms=ms), open(a.out, "wb"))
     print(f"{a.out}: {len(out)} frames, {np.mean([len(b[0]) for b in out.values()]):.1f} boxes and {np.mean(points):.0f} points a frame; "
