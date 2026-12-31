@@ -18,7 +18,7 @@ import numpy as np
 
 import groups as G
 import scenes as C
-from beams import SEQ, UNIT
+from beams import SEQ
 
 MODE, OUT, CHECK = sys.argv[1:4]
 SEQS = ("s03", "s04")

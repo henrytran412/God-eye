@@ -2,7 +2,7 @@
 
   python3 dair_cars.py <single-infrastructure-side> --out dair_cars.npz
 """
-import argparse, json, os, struct
+import argparse, json, struct
 from multiprocessing import Pool
 
 import lzf
