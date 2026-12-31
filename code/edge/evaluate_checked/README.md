@@ -41,6 +41,7 @@ python make_north_only.py raw/dataset/TUMTraf north_to_south.json $CHECKED_DATA/
 - `score_fixed.py`: the two fixes. It stops if its label boxes differ from the evaluator's.
 - `boot3.py`: random time blocks of 2, 5 or 10 s, drawn within each recording.
 - `compare_fixed.py`: the change, its 95% interval at three block lengths, and the strict 3D change without any one vehicle.
+- `cars_found.py`: which cars one version finds and the other does not, with the interval for the share found.
 
 ## Limits
 
