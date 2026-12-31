@@ -1,10 +1,14 @@
 # Which roadside detection experiment should come next?
 
-**Run the second camera independently, then measure what it adds.** A camera that misses a car gives the current fitter nothing to work with. The next useful result is a count of previously unseen night vehicles recovered at the same false-alarm budget. A second view can also help decide whether the LiDAR-only proposals already under study are real.
+**My first choice is the second camera (T2, 10/10).** Run the same image detector on each view. Keep the cars already found and add distinct candidates from the other view. The important result is how many previously missed vehicles we find at night while allowing one false alarm per frame.
 
-**For the next learning experiment, test reliable background supervision.** The earlier head produced about 83 Car boxes per frame versus 0.5 from the unchanged head. A longer run could reinforce that error. Grokking is worth testing as a learning-curve hypothesis once the student is selective enough to evaluate. [Pilot results](METHOD_AND_IMPROVEMENT.md#7-head-training-pilot) · [Training loss](../code/edge/jetson_patches/headtrain/train_head.py#L150)
+The original camera missed 679 sightings of just ten cars. Six cars account for all 571 misses whose centres project into the other image. The remaining four never project there in this audit. A stronger detector on the first image still cannot see beyond its edge. Use LiDAR to look for vehicles outside both views, and check whether it recovers different cars. A projection tells us where to look. It says nothing about occlusion or whether a detector succeeds.
 
-This is a 31 December 2026 research review and proposed experiment design. The evidence register below covers 60 papers, including 21 dated 2026 and 13 on grokking. The ratings express my judgment about this project. They give priority to experiments that can answer a specific question under the present hardware and data limits.
+**Judge recovery and box placement separately.** Most remaining night misses in the two-LiDAR audit fall outside the strict 3D evaluation. Expect the value of a wider view to show up first in night recall and centre-distance scores. Keep strict 3D and bird’s-eye view (BEV) as safeguards. When a LiDAR detector finds a car but places its box poorly, try using its location to start the existing point fit.
+
+**Grokking is background reading until February 2027.** The [pilot](METHOD_AND_IMPROVEMENT.md#7-head-training-pilot) produced about 83 Car boxes per frame versus 0.5 from the unchanged head. First teach the student to reject reliable background. If longer training later appears to help, [two synthetic checks](#two-thresholds-that-can-imitate-a-jump) show why to inspect scores and positions before claiming a learning breakthrough.
+
+This 31 December 2026 review covers **80 papers**, including **29 dated 2026** and **20 on grokking and its explanations**. The ratings express my judgment about what to borrow for this project.
 
 [Experiments](#experiments-in-priority-order) · [Grokking test](#when-would-longer-training-be-worth-it) · [Paper ratings](#how-to-read-the-ratings) · [Roadside studies](#roadside-sensors-night-coverage-and-transferable-data) · [Discovery and transfer](#discovery-box-fitting-and-transfer) · [Scoring and training](#confidence-learning-from-imperfect-labels-and-evaluation) · [Grokking papers](#grokking-and-competing-explanations-for-delayed-improvement)
 
@@ -16,40 +20,62 @@ This expands the [earlier ten-paper review](https://github.com/henrytran412/God-
 | --- | --- | ---: | --- |
 | 1 | Second camera alone, then new proposals only (T2) | 10/10 | Does it recover distinct cars that the first view misses? |
 | 2 | Beam-wise LiDAR proposals (T3), then measure overlap with T2 | 9/10 | Can it produce credible groups at night without a camera? |
-| 3 | Reorder an identical set of passing boxes | 9/10 | Does independent evidence rank accurate boxes earlier? |
-| 4 | Replace only the predicted bottom elevation | 9/10 | Do local surface estimates help several vehicles? |
-| 5 | Frozen roadside LiDAR detector (T4) | 8/10 | How much does an independent source detector add under identical scoring? |
+| 3 | Use a frozen LiDAR detector to propose locations and refit new boxes (T4b) | 9/10 | Can the fitter preserve the new cars and improve placement? |
+| 4 | Reorder an identical set of passing boxes | 9/10 | Does independent evidence rank accurate boxes earlier? |
+| 5 | Replace only the predicted bottom elevation | 9/10 | Do local surface estimates help several vehicles? |
 | 6 | Reliable background for the frozen-feature head | 8/10 | Can it retain recall without flooding the scene with cars? |
 | 7 | Matched self-training with two label providers | 7/10 | Does the external teacher help beyond the same detector teaching itself? |
 | 8 | Diagnose delayed generalization from the training logs | 6/10 | Does an early fit precede a reproducible late improvement? |
 | 9 | Change the optimizer to accelerate grokking | 3/10 | Is there a reproducible delay to accelerate? |
 
-The order assumes the goal is to recover missed vehicles while keeping strict 3D accuracy. T3 and T4 already have independent experiments in progress at review time. T2 is the next distinct implementation. With only stored predictions available, do the ordering test first. With a daytime localization objective, move bottom elevation ahead of ranking. The experimental ratings include effort and dependencies beyond the individual paper scores.
+The order prioritizes missed vehicles under a strict 3D constraint. The first three tests are already assigned. Keep the original detector union (T4) as a recorded comparison. Its development result motivated T4b, so disclose that influence when reporting it. If limited to stored boxes, start with ordering. For daytime localization, start with elevation. The experimental ratings also account for dependencies and compute.
 
 ### Why the two proposal channels need a joint audit
 
-The archived camera audit has **679 missed observations**, repeated sightings of cars in the night recording. Of these, **571** project into the second image and **549** contain at least five raw LiDAR returns inside the labeled cuboid. If the two audit lists have identical observation keys, inclusion–exclusion gives the following bounds. [Sensor plan](PLAN_TO_FEB_2027.md) · [Camera audit](NEXT_TECHNIQUES.md) · [Join logic](../code/edge/second_sensors.py#L126)
+The project lead checked the same 679 night rows of `car_diagnostics.csv` with `seq=s04` and `car30_match3=false`. All joined. The table counts missed **sightings** in that original single-camera audit. The second-view test projects the labeled box centre. The point test counts raw returns inside the labeled box. Both are retrospective development diagnostics. [Sensor plan](PLAN_TO_FEB_2027.md) · [Camera audit](NEXT_TECHNIQUES.md) · [Join logic](../code/edge/second_sensors.py#L126)
 
-| Eligibility within those 679 | Minimum | Maximum |
-| --- | ---: | ---: |
-| Both cues | 571 + 549 − 679 = 441 | min(571, 549) = 549 |
-| Second image only | 22 | 130 |
-| Five returns only | 0 | 108 |
-| Neither | 0 | 108 |
+| Centre in second image | At least five returns | Fewer than five | Total |
+| --- | ---: | ---: | ---: |
+| Yes | 495 | 76 | 571 |
+| No | 54 | 54 | 108 |
+| Total | 549 | 130 | 679 |
 
-The bounds are linked. Once the overlap is known, all four counts follow. Verify frame and object identity, unmatched joins, camera names and visibility rules before computing an exact intersection. A projected centre can be occluded. Five returns can be too sparse to isolate from clutter. These are **eligibility bounds**, and an actual detector can fail either test. A box-based point count uses labels and belongs only in diagnosis.
+Six vehicles contribute 166, 145, 97, 84, 41 and 38 misses in the second view. The four outside it contribute 61, 29, 10 and 8. Look first at the 76 sightings with image coverage but little point support and the 54 with the reverse pattern. The 495 with both cues are where duplicate suppression can hide a useful gain. For the 54 with neither cue, report what happened even if neither method helps. Never use these label-derived groups to gate predictions.
 
-A decisive comparison has four rows. Use the same baseline sensor pair or same aligned pair in all four. Save a separate row if the LiDAR input changes. Let A be the existing system, B add camera candidates, C add LiDAR candidates, and D add both. Report B−A, C−A, D−C and D−B. For the interaction report D−B−C+A on matched recall, with paired intervals. For AP this contrast also includes changes in ranking and duplicate suppression.
+**A separate audit after adding both LiDARs** found 671 remaining misses. In 456 of them less than 70% of the projected box lies inside the first camera’s picture. Three cars waiting at one spot account for much of that pattern. A clipped car can still be detected. A car entirely out of frame cannot. Only 232 of the 671 misses count under strict 3D eligibility. This explains why a large coverage gain could barely move that score. The two audits use different conditions. Subtracting their totals cannot identify recovered vehicles.
+
+### How to spend the scoring budget
+
+The [plan](PLAN_TO_FEB_2027.md) allows at most 12 newly scored versions before the 17 January 2027 freeze. T1 used two. Count each other scored version, including T4 and any scored T4b, in the shared ledger before reserving a slot. The following design costs up to three new versions **in total**, including the planned T2 and T3 runs. Do not repeat an already scored version.
+
+| Row | Inputs added to the same reference | Target-label use |
+| --- | --- | --- |
+| A | None | Reuse the existing reference and protocol. |
+| B | Second camera proposals | Score the frozen T2 version once after projection checks. |
+| C | Beam-wise proposals | Score the frozen T3 version once if its insertion test passes. |
+| D | Both proposal channels | Check duplicates, support and timing without labels. Score once only if a combination slot is reserved before viewing its results. |
+
+Use the same LiDAR streams, frames, scorer and baseline in all four rows. If B and C use different inputs, retain their declared comparisons separately. No interaction estimate is justified. Keep camera-alone runs, alternative gates, matched-box refits and ranking variants unscored unless separately allocated. A cheap check may use synthetic truth or source labels.
+
+With B and C only, report B−A and C−A and list the identities each recovered. If D is also scored, report D−C, D−B and the interaction D−B−C+A on recall at the same false-alarm budget with paired intervals. AP also reflects ranking and suppression. A union of recovered IDs cannot predict D’s measured performance.
 
 ### 1. Second camera and beam-wise proposals
 
-1. **Establish the sensor contract.** Verify camera stream names and timestamps against the original calibration and cache manifests. Use the existing calibration for each view independently. Check reprojection on road paint and static edges away from the calibration sample. Include moving objects as a separate time-offset check. A 28 ms offset at 15 m/s corresponds to 0.028 × 15 = 0.42 m of travel. Treat this as a sensitivity example.
+1. **Check timing per recording.** Verify `s110_camera_basler_south1_8mm` and `s110_camera_basler_south2_8mm` against calibration and cache manifests. Check static edges outside the calibration sample. The project’s pooled LiDAR gap of 28 ms at the 95th percentile hides 12 ms by day and 75 ms at night. For the second camera against the south LiDAR the corresponding gap is 33 ms in each recording. At 15 m/s, 75 ms means 1.125 m of travel and 33 ms means 0.495 m. Those are sensitivity examples. The lead’s separate per-sighting speed estimate gives a night median shift of 0.01 m and 95th percentile of 0.26 m between LiDARs. Log actual gaps, reused sweeps and displacement by speed.
 2. **Save independent evidence.** Run the same frozen image model, resolution and acceptance rule per view. Save frame token, timestamp, camera ID, detection ID, rectangle, score, calibration version and contributing point IDs. Fit in a common LiDAR frame using each view’s own projection. Compare the second camera alone before combining views.
-3. **Separate recovery from refinement.** Associate projected candidates one-to-one in common coordinates. Freeze the gate on source sequences or synthetic perturbations. Resolve ties deterministically and preserve original boxes and scores on matches. Append only unmatched candidates under a fixed score policy. Keep entrants visible to just one camera. In a separate row allow matched boxes to be refit. This isolates recovery from geometry.
+3. **Separate recovery from refinement.** Associate projected candidates one-to-one in common coordinates. Freeze the gate on source sequences or synthetic perturbations. Resolve ties deterministically and preserve original boxes and scores on matches. Append only unmatched candidates under a fixed score policy. Keep entrants visible to just one camera. Check refitting matched boxes offline without target labels. This isolates recovery from geometry.
 4. **Test T3 at the point level first.** Model each sensor’s beam ranges before merging clouds. Preserve invalid returns as unknown. Keep a slow or frozen reference for queues and require spatial support for transient points. Record counts at return, group, track, fitted box and passing score. If returns survive but groups disappear, test a short motion-aligned window with all other settings fixed. Include stopped inserts, occlusions and rain-like clutter. The project’s preliminary test requires at least 80% of eligible inserts found and at most 0.1 false groups per frame. [T3 specification](NEXT_TECHNIQUES.md)
 5. **Measure separately.** At the existing budget of one false positive per frame, report recall within 2 m, distinct newly found and lost IDs, and recall averaged equally over vehicles. Keep the planned T2/T3 pass marks of at least five percentage points of night recall, at least two new vehicles and at most 0.5 AP point loss in either strict 3D or BEV. If the denominator is exactly 1,009, five points requires at least 51 net additional matches because 0.05 × 1,009 = 50.45. Recompute after any eligibility change. [Decision rules](PLAN_TO_FEB_2027.md)
 
-Keep a separate camera-independent detector comparison with the checkpoint’s training domains, classes, range and input count recorded. Check for target training overlap before calling it a transfer baseline. Compare each detector alone before any union.
+#### T4b can separate detection from placement
+
+A frozen source detector can supply a search location even when its box is inaccurate. The working hypothesis is a systematic range error. Check coordinate conventions, time, yaw, bottom elevation and dimensions first. Keep the detector’s training domains, class mapping, usable range and sensor count in the record.
+
+1. Freeze the proposal IDs and the one-to-one association to the reference. Preserve matched reference boxes and scores. Only unmatched proposals can add cars.
+2. On source and synthetic examples compare the raw box and a local fit with the same score, input points and candidate ID. Perturb range and bottom height separately. Measure signed near-face residual to visible returns, ground clearance and the fraction of fits that fail. A face that agrees with a few returns can still put the centre in the wrong place. Include parked pairs and partially visible vehicles.
+3. Fix the fallback for inadequate support before scoring. Report retained, refitted and dropped counts. If the raw union used a different association policy or sensor set, its AP difference from T4b mixes several changes. Attribute only what was held fixed in the paired source check. Count the final hybrid as its own version.
+
+[LiDAR R-CNN](https://arxiv.org/abs/2103.15297) motivates retaining the proposal boundaries. [LCF3D](https://arxiv.org/abs/2601.09812) illustrates why the treatment of unmatched candidates matters.
 
 ### 2. Rank boxes without changing the detections
 
@@ -106,6 +132,58 @@ Then rerun the normal decoder from each complete checkpoint with peak selection 
 
 This replay needs two saved checkpoints and zero extra optimizer steps. The current runner saves the head after the final update. For an immediate before-and-after diagnosis, use the unchanged head and the saved trained head. To measure a delay, save intermediate checkpoints in the next planned run. The live Car weights are separate parameters during training, so explicitly include that row and bias in each intermediate snapshot and verify its forward output on reload. [Training loop](../code/edge/jetson_patches/headtrain/train_head.py#L185) · [Final save](../code/edge/jetson_patches/headtrain/train_head.py#L336)
 
+### Two thresholds that can imitate a jump
+
+I ran the repository’s [NumPy evaluator](../code/edge/jetson_patches/bootstrap_iou.py#L173) on 100 synthetic frames. Each contains one valid Car and one candidate. There was no training. The examples deliberately synchronize all the crossings to expose the effect. Real boxes will usually cross at different times.
+
+| Only change | BEV AP with cut | Strict 3D AP with cut | Strict 3D AP without cut |
+| --- | ---: | ---: | ---: |
+| Perfect boxes, score 0.44 → 0.46 | 0 → 100 | 0 → 100 | 100 → 100 |
+| Score 0.80, vertical error 0.51 → 0.49 m | 100 → 100 | 0 → 100 | 0 → 100 |
+
+The first jump disappears when all candidates enter. In the second, equal 1.5 m tall boxes with identical footprints have 3D IoU (1.5 − d)/(1.5 + d) at vertical separation d. That is 0.4925 then 0.5075. A two-centimetre improvement passes the strict overlap test. Removing the confidence cut alone cannot rule this out. These are synthetic checks of the scoring logic, with no estimate of roadside effect size.
+
+<details>
+<summary>Reproduce the four rows with NumPy from code/edge/jetson_patches</summary>
+
+Apply the confidence cut explicitly before matching. The camera box uses bottom y as its vertical coordinate. Output order is BEV and 3D with the cut, followed by BEV and 3D without it.
+
+```python
+import numpy as np
+import bootstrap_iou as ev
+
+gt = np.array([[0., 1.5, 20., 4., 1.5, 2., 0.]])
+flags = np.array([False])
+n = np.ones(100, dtype=int)
+for score, shift in [(0.44, 0.), (0.46, 0.), (0.8, 0.51), (0.8, 0.49)]:
+    box = gt.copy()
+    box[0, 1] += shift
+    results = []
+    for cut in [0.45, 0.0]:
+        k = int(score > cut)
+        det = (box[:k], np.array([score])[:k], flags[:k])
+        rows = ev.prepare([(gt, flags)] * len(n), [det] * len(n))
+        results.extend(ev.ap(rows[m], n, n) for m in ["BEV", "3D"])
+    print(score, shift, results)
+```
+
+</details>
+
+### What can change in a frozen classifier?
+
+For a fixed feature patch x, the Car logit is w·x + b. Log the bias, weight norm and angle to the early weight vector. Mark undefined angles when either norm is zero. Run these controls on the same unsuppressed cells with the early boxes fixed.
+
+| Control | Replay | Interpretation |
+| --- | --- | --- |
+| Bias only | Early weights with late bias | A common shift can alter admission. |
+| Scale and bias | Multiply early weights by the late-to-early norm ratio and use late bias | With positive norms this preserves exact logit order. Check rounding, clipping and ties. |
+| Direction only | Rescale late weights to the early norm and keep the early bias | A changed order can come from reweighting existing features. |
+| Full readout | Late weights and bias | Compare against all three controls and the ordinary decoded output. |
+
+For the learning study, add one cheap comparator. On the same cached positive and reliable negative patches, fit a logistic readout with fixed nonnegative sample weights and an L2 penalty. Exclude unknowns. Choose the penalty on source data. This convex objective tests whether a simple separator can achieve similar discrimination. It changes the loss and drops the soft teacher term, so it cannot isolate the effect of the optimizer. Compare on the identical support, grouped by vehicle and recording. Log the ordinary pilot’s positive and soft-loss gradients with respect to the bias separately. At initialization the soft target equals the frozen prediction, so its derivative is zero wherever the logits agree. Unclamped positive focal terms can immediately push the bias up. Check whether that imbalance persists before assigning the pilot failure to it.
+
+[Linear delayed generalization](https://arxiv.org/pdf/2602.08302) makes a late gain plausible even if every feature is fixed. [Lazy-to-rich dynamics](https://arxiv.org/abs/2310.06110) would require a trainable feature path. For the current heatmap stem, a changing feature statistic on identical inputs is grounds to inspect cache identity, preprocessing and evaluation mode.
+
 ### A falsifiable pilot
 
 | Step | Proposed rule | Evidence against a delayed-learning interpretation |
@@ -131,6 +209,7 @@ If a delayed transition survives, test **one** intervention. A phased decay sche
 ## What would make the evidence convincing?
 
 - Use the same eligible labels, north-only ignore policy, class definitions, score precision and range for every development row. State whether the row covers cars only or merged vehicles. Repeat the original evaluator separately where historical comparability requires it. Keep the existing one-time protocol and original frames 0–539 isolated from all development decisions. [Scoring plan](PLAN_TO_FEB_2027.md) · [One-time protocol](../results_jetson/teacher/HELDOUT_PROTOCOL.md)
+- Audit ignored north-only observations with synthetic cases containing a valid car beside an ignored one, a shared candidate and duplicate detections. Reverse label order, check assignment and log which false positives are excused. Keep the declared evaluator primary. For already scored outputs report the no-excusal sensitivity separately and flag any change in ordering.
 - Record the shipped and calibration-corrected unchanged detector, the frozen teacher, and the intervention on identical inputs. List target-label substitutions separately as diagnostic ceilings conditional on matching, range, class, order and inserted scores. A matched oracle can overlook exactly the cars a proposal method might recover.
 - For each eligible ground-truth vehicle, divide its matched observations by its eligible observations, then average those fractions equally. Also report the number never found, first-hit delay, longest miss streak and the distribution of track lengths. Count never-found vehicles explicitly when summarizing delay. Report physical time separately from algorithmic lookahead. A track-level AP method matches entire trajectories, and HOTA also evaluates association. Neither quantity equals this coverage statistic. Treat it as a complementary diagnostic. [HOTA](https://arxiv.org/abs/2009.07736) · [Delay](https://arxiv.org/abs/1908.06368)
 - Keep the predeclared one-false-positive-per-frame reporting convention. Sweep complete tied groups. A threshold chosen from scored labels for that curve is descriptive. A deployed threshold must be fixed upstream. Use one-to-one matching and record which identities are gained and lost.
@@ -342,6 +421,54 @@ A later comparison when multiple labeled sources are available. A single DAIR ch
 
 Track Car and source retention independently. A mean improvement can mask regression in the only class central to this study.
 
+### Frustum PointNets · 2017 preprint
+
+**8/10** (4/2/1/1). Image detections define 3D search regions. A point segmentation network isolates the object before an additional network estimates the box. The paper tests both indoor scenes and KITTI. [Paper](https://arxiv.org/abs/1711.08488)
+
+For each view count accepted rectangles, supported frusta, usable foreground clusters and valid fits. This locates losses after image detection. An object outside every image still needs independent discovery.
+
+### Multi-Sensor 3D Object Box Refinement · 2019
+
+**8/10** (3/2/2/1). Li, Liu and Shen predict an initial monocular box and represent measurements relative to the object. Stereo or LiDAR alignment can then refine position. KITTI supplies their evaluation. [Paper](https://arxiv.org/abs/1909.04942)
+
+Retain original box IDs while measuring signed point-to-face residuals before and after fitting. Their learned local coordinates contain information that a nearest-face heuristic lacks.
+
+### CLOCs · 2020
+
+**9/10** (4/2/2/1). The fusion network learns how the geometry and semantics of 2D and 3D candidates agree before non-maximum suppression. Its KITTI comparison uses both BEV and 3D outcomes. Author abstract. [Paper](https://arxiv.org/abs/2009.00784)
+
+Cache pre-suppression candidates to count matches that later disappear. Project a 3D box only into eligible views. This diagnostic requires no learned fusion weights. A post-suppression cache cannot reconstruct discarded candidates.
+
+### LiDAR R-CNN · 2021
+
+**9/10** (4/2/2/1). A second stage processes points around an existing proposal. The authors show that cropped points alone can hide proposal size and test boundary encodings on Waymo and KITTI. [Paper](https://arxiv.org/abs/2103.15297)
+
+Perturb the box length while holding the crop fixed. Check whether face residuals change sensibly even with one observed side. This tests a failure mode of T4b without retraining its detector.
+
+### ByteTrack · 2021 preprint
+
+**8/10** (3/2/2/1). After matching strong detections, ByteTrack uses weaker ones to continue remaining tracks. The video tracking experiments measure identity preservation under missed detections. [Paper](https://arxiv.org/abs/2110.06864)
+
+Allow a weak candidate to maintain a track in a source replay. Count new false continuations and time to first hit separately. A continuation rule alone cannot discover a car that never starts a track.
+
+### LCF3D · 2026
+
+**9/10** (4/2/2/1). This cascade filters unmatched LiDAR detections using image support and starts new frusta from unmatched image detections. Reported benefits vary across KITTI and nuScenes classes. Author abstract. [Paper](https://arxiv.org/abs/2601.09812)
+
+Separate unobservable regions from true cross-sensor disagreement. Count the LiDAR-only boxes a hard image veto would erase. Roadside cameras leave precisely such gaps, and a gain for cyclists may not transfer to cars.
+
+### Co-Fusion4D · 2026
+
+**7/10** (3/2/1/1). The current frame anchors the BEV representation. Filtered, aligned historical information supplements it to limit drift in the nuScenes experiments. [Paper](https://arxiv.org/abs/2605.20301)
+
+On synthetic moving vehicles keep current returns fixed, then add prior sweeps with and without motion compensation. Compare ghost clusters and failed fits. Mast sensors remove ego motion but retain object motion and timing offsets.
+
+### Ensemble Detectors with Domain-Adaptive Post-Processing · 2026
+
+**7/10** (3/2/1/1). The UrbanTwin LUMPI entry combines PointPillars and SECOND predictions. It uses real training-set statistics for object dimensions and fits calibration and filtering on that split. [Paper](https://arxiv.org/abs/2612.10497)
+
+Record where every size prior and threshold came from. Test a source-only calibration on unmatched proposals. Importing target annotation statistics would change the supervision claim.
+
 ## Confidence, learning from imperfect labels and evaluation
 
 ### Looking Again at Monocular 3D Detection · 2026
@@ -446,6 +573,36 @@ Measure fragmentation and reacquisition separately. Counting predicted IDs as re
 
 Report centre-distance AP alongside overlap AP. Keep the class map, range, matching rule and recall interpolation explicit when comparing a paper using this metric.
 
+### Towards Stable 3D Object Detection · 2024
+
+**9/10** (4/2/2/1). The Stability Index compares the consistency of confidence, localization, extent and heading over time. The authors benchmark detectors on Waymo and study a training objective for consistency. [Paper](https://arxiv.org/abs/2407.04305)
+
+Report within-vehicle fluctuations in addition to each vehicle’s fraction of sightings found. A consistently misplaced box can be stable. Show signed error and missed intervals alongside variability.
+
+### Score Refinement for Confidence-Based 3D Multi-Object Tracking · 2021
+
+**8/10** (3/2/2/1). Benbarka et al. adjust track scores as matches arrive or disappear and use the score in track termination. Their tracking comparisons include AMOTA and MOTA. [Paper](https://arxiv.org/abs/2107.04327)
+
+First replay the score update with track membership and lifetime locked. Only then allow termination to change. Persistent false tracks can also accumulate support.
+
+### Focal Loss for Dense Object Detection · 2017
+
+**9/10** (4/3/1/1). Lin et al. reduce the contribution of easy examples to dense detection training. RetinaNet tests the idea where many labeled background anchors would otherwise dominate the loss. [Paper](https://arxiv.org/abs/1708.02002)
+
+The pilot applies hard focal supervision only at positive centres. Measure background gradients separately. Adding negatives requires trustworthy labels for free space, since a missing teacher box can hide a real vehicle.
+
+### Calibrating Deep Neural Networks Using Focal Loss · 2020
+
+**7/10** (2/2/2/1). Mukhoti et al. investigate classification calibration with focal loss and temperature scaling on vision and language tasks. They also discuss limits under distribution shift. [Paper](https://arxiv.org/abs/2002.09437)
+
+On source validation define success as a unique matched Car at the declared overlap. Plot empirical precision and counts by confidence band. Classification confidence alone does not establish box quality on the new intersection.
+
+### The Implicit Bias of Gradient Descent on Separable Data · 2017 preprint
+
+**7/10** (2/2/2/1). For an unregularized linear logistic model on separable examples the direction approaches a maximum-margin solution slowly. The decision boundary can keep changing after training errors disappear. [Paper](https://arxiv.org/abs/1710.10345)
+
+Log weight direction and the distribution of signed margins on fixed source patches. AdamW, soft supervision, focal loss and ambiguous negatives violate the simple setting. Use this as a competing explanation for continued movement.
+
 ## Grokking and competing explanations for delayed improvement
 
 ### Grokking · 2022
@@ -459,6 +616,48 @@ Plot both curves against updates and unique vehicles. That training horizon is s
 **6/10** (2/1/2/1). Liu et al. elicit delayed generalization on MNIST, IMDb and QM9. Initial scale, sample count and regularization alter whether and when it appears. Figure 3 and Section 4. [Paper](https://arxiv.org/abs/2210.01117)
 
 Record initial and per-layer norms. Artificially enlarging a pretrained detector can manufacture a delay while harming the practical starting point.
+
+### Progress Measures for Grokking via Mechanistic Interpretability · 2023
+
+**7/10** (2/2/2/1). Nanda et al. isolate components of a transformer solving modular addition. Removing or retaining selected frequencies reveals changes in the learned computation ahead of the visible accuracy jump. [Paper](https://arxiv.org/abs/2301.05217)
+
+Borrow the intervention logic. Hold candidate cells fixed, swap readout and regression outputs and measure continuous error. There is no reason to assume a Fourier algorithm for vehicle detection.
+
+### Grokking as the Transition from Lazy to Rich Training Dynamics · 2023
+
+**6/10** (2/1/2/1). Kumar et al. study a two-layer network on polynomial regression. Its early fit largely uses initial features. Later feature learning can improve generalization even without explicit regularization. [Paper](https://arxiv.org/abs/2310.06110)
+
+Check feature changes only in branches allowed to learn. A regression branch might change its internal representation. The frozen heatmap stem cannot explain an emerging Car score by that mechanism.
+
+### On the Dynamics of Delayed Generalization in Linear Models · 2026
+
+**8/10** (3/2/2/1). Vedantam et al. study separable data with exponential-tail losses. They connect a period dominated by support vectors to slow boundary movement and test bias predictions on MNIST. [Paper](https://arxiv.org/pdf/2602.08302)
+
+This is the closest theoretical control for the single Car row. Compare intercept, scale and direction replays. Noisy teacher targets and the actual optimizer prevent a direct prediction of the delay.
+
+### To Grok Grokking · 2026
+
+**6/10** (2/2/1/1). Xu, Vardi and Safran bound delayed generalization in overparameterized ridge regression. Hyperparameters can extend or remove a period of poor generalization after an early fit. [Paper](https://arxiv.org/abs/2601.19791)
+
+A frozen feature map leaves room for time-dependent generalization. A ridge probe on source patches can test that possibility cheaply. Squared error and the detector’s training objective have different dynamics.
+
+### Statistical Vignettes on the Grokking Phenomenon · 2026
+
+**6/10** (2/1/2/1). Gning and Dohmatob distinguish fitting nuisance features, learning useful features and attaining test accuracy in a tractable model. Similar plateaus can arise under different signal strengths and sample counts. [Paper](https://arxiv.org/abs/2610.18811)
+
+Hold the number of updates fixed and vary repeated versus distinct source trajectories. Keep trajectory length and class balance visible. More repeated frames can make a curve look well supported.
+
+### ILDR · 2026
+
+**5/10** (1/1/2/1). Golwala uses separation between class centres relative to within-class scatter in penultimate features as an early indicator in structured tasks. The paper compares signals across seeds. [Paper](https://arxiv.org/abs/2604.20923)
+
+On a fixed panel this statistic should stay constant in the frozen stem. A changing value there would expose a changing probe set or feature pipeline. Do not import its trigger threshold into a sparse heatmap.
+
+### The Norm-Separation Delay Law of Grokking · 2026
+
+**5/10** (1/1/2/1). The authors relate delay to a ratio of parameter norms and an effective contraction rate under structural assumptions. Their analysis depends on the regime and the separation of solutions. [Paper](https://arxiv.org/abs/2603.13331)
+
+Record norms by parameter group before scaling compute. A ratio that requires the eventual solution cannot prospectively tell us when to stop. Compare any forecast to a fixed-budget rule on independent runs.
 
 ### Grokfast · 2024
 
