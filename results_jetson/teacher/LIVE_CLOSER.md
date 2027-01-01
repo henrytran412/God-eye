@@ -45,7 +45,7 @@ Version 12 minus version 10, with 95% intervals:
 | Strict 3D | 22.04 | 27.41 | **+5.37** | +2.23 to +8.78 | +1.22 to +10.60 | +3.17 to +6.59 |
 | BEV | 49.70 | 52.03 | +2.33 | +0.90 to +5.95 | +0.74 to +6.57 | +1.48 to +4.20 |
 | Centre distance | 46.85 | 48.02 | +1.17 | +0.21 to +1.99 | -0.09 to +2.17 | +0.84 to +1.99 |
-| Night cars found, one limit | 55.4 | 59.3 | +3.9 | +0.8 to +12.5 | -0.1 to +19.2 | +1.4 to +5.3 |
+| Night cars found, one limit | 55.4 | 59.3 | +3.9 | +0.8 to +12.4 | -0.1 to +19.2 | +1.4 to +5.3 |
 
 **Against the other two versions** (north-only cars excused, 10 s blocks):
 
@@ -72,7 +72,7 @@ With this evaluator the gain in strict 3D is smaller and less certain: +2.52, ab
 
 ## The measure without labels
 
-T4b's cars with a confidence above 0.45 take the place of labels (5,459 boxes of 73 cars). The checked scoring then works unchanged (`own_labels.py`). T4b itself gets 100. No label file is opened. What both versions get wrong stays invisible.
+T4b's cars with a confidence above 0.45 take the place of labels (5,459 boxes of 73 cars). The checked scoring then works unchanged (`own_labels.py`). T4b itself gets 100 in strict 3D and BEV, but 99.4 in centre distance: that scorer also counts boxes at 0.45 or below, and here T4b's own are false alarms. No label file is opened. What both versions get wrong stays invisible.
 
 | Against T4b's boxes | Version 10 | Repaired |
 |---|---:|---:|
