@@ -58,11 +58,23 @@ The last digits differ because the LiDAR detector adds on the GPU in no fixed or
 
 - **The rule was corrected after the dry run, on 1 January 2027.** At first I divided DAIR's median inside the picture by RESOLVE's median of the whole cloud. That gave 0.053 and mixed two things. It came to light when the same rule was to be used at TUMTraf. The dry run was made with 0.053. The correction is 14%, against a shift of about 17 times.
 - **Our frozen method does not change at TUMTraf.** T4b used the brightness as shipped there, also for its LiDAR detector, and keeps it.
-- **Matching the brightness does not help the unchanged weights at TUMTraf.** With 2.5 they have 0.57 sure cars a frame (above 0.45), against 0.61 as shipped: 0.85 against 0.91 by day, 0.04 against 0.05 at night. Counted without labels on frames 540-2159, south LiDAR. Written down before: I expected 0.4 to 0.9, and a clear rise would have been 1.2. So nothing was scored.
-- **So brightness explains most of the missing sure cars on RESOLVE's one open recording, and none at TUMTraf.** At RESOLVE they rise from 1.83 to 5.53 a frame (section 4).
 - An earlier test at TUMTraf found no fault with the brightness ([ATTRIBUTION.md](../repair/ATTRIBUTION.md)). It had medians of 13 and 11, and the whole clouds do agree.
 - **Not one factor per recording.** Inside the picture, brightness falls from about 330 to between 29 and 45 in the recordings of 22 November. It is low in 8 of the 9 recordings for which the weather archive gives rain. A wet road swallows the light. A factor per recording would hide that.
 - So 13 recordings probably show a wet road: two on 21 November, six on the 22nd, one on the 23rd, one on 7 January and three on 8 January.
+
+### Does matching the brightness help the unchanged weights?
+
+Sure cars per frame (confidence above 0.45), counted without labels:
+
+| | LiDARs | As shipped | Matched |
+|---|---|---:|---:|
+| **TUMTraf**, 1,620 development frames | south, the camera's own | 0.61 | **0.57** |
+| **RESOLVE**, open recording, up to 50 m | `ouster128b`, the camera's own | 1.83 | **5.53** |
+| RESOLVE, the same | both | 0.19 | 5.08 |
+
+- **At TUMTraf brightness is not the cause of the detector's trouble. At RESOLVE it is a large part of it.** The RESOLVE numbers come from one recording of 12 s, made with the first factor of 0.053.
+- TUMTraf by day: 0.91 as shipped, 0.85 matched. At night: 0.05 and 0.04.
+- Written down before the TUMTraf run: I expected 0.4 to 0.9, and a clear rise would have been 1.2. So nothing was scored there, and the baseline stays as it is.
 
 ## 3. Car size: the measuring rule fails, the fixed size stays
 
