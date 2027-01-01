@@ -22,6 +22,15 @@ def sun(when):
     return float(np.degrees(np.arcsin(np.sin(np.radians(LAT)) * np.sin(dec) + np.cos(np.radians(LAT)) * np.cos(dec) * np.cos(h))))
 
 
+OPEN = "rosbag2_2025_10_17-09_29_02"               # its labels were opened for the entry check
+NEXT = "rosbag2_2025_10_17-09_29_32"               # 18 s later, the same red light and the same cars
+
+
+def chosen(C, which):
+    """Recordings of PROTOCOL.md: day, night (with dusk), test (both) or open."""
+    day = [c["name"] for c in C if c["light"] == "day" and c["seconds"] >= 10 and c["name"] not in (OPEN, NEXT)]; night = [c["name"] for c in C if c["light"] != "day"]; return dict(day=day, night=night, test=day + night, open=[OPEN])[which]
+
+
 def light(c):
     h = sun(datetime.datetime.fromisoformat(f"{c['day']}T{c['start']}").replace(tzinfo=AZ)); return ("day" if h > 0 else "dusk" if h > -6 else "night"), round(h, 1)
 
