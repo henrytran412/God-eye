@@ -3,7 +3,7 @@
 As of 1 January 2027. All scores are from development frames 540-2159 of TUMTraf, one intersection. Nothing here is a new score.
 
 - **86 versions until 23 December, and versions 1 to 10 since then.** One of the ten passed all its marks: version 5, called T4b.
-- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 40 such places.
+- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 41 such places.
 - **So every number on these frames is a development result.** Written marks and single runs limit the damage, they do not remove it. Only data that guided nothing can test the method: frames 0-539 (with the limits in section 4) and the second intersection.
 - **Versions 11 and 12 are open.** At most 12 may be scored before the freeze on 17 January.
 
@@ -77,7 +77,7 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | Version 8 against T4b | +1.0 / +0.6 | **+4.2** / **+3.1** | **+4.4** / +2.4 | +2.1 / +0.6 | Still missed, at night |
 | Version 9 against T4b | -1.3 / **-2.1** | +1.1 / +0.2 | +0.8 / -0.3 | +0.5 / +1.7 | Still failed |
 
-Choosing another scorer now, because of this table, would be one more choice guided by labels.
+**We did not switch.** Versions 6 and 7 would pass more marks in the common evaluator, but the checked scorer was named as the one that decides on 31 December at 18:10, before these numbers were seen. T4b stays the offline candidate. Choosing another scorer now would be one more choice guided by labels.
 
 **Ideas that ended before any score:** cars proposed by the LiDAR (T3, failed its check on inserted cars, #16), keeping a found car until the beams say it left (failed at night, #22), cars at the picture's edge (T6, not built, #26), a second new order of the boxes (failed on DAIR, #26), the detector's headings for the live version (too few cars for the check, #31), D-FINE as image detector (failed on DAIR, #29).
 
@@ -144,8 +144,9 @@ Choosing another scorer now, because of this table, would be one more choice gui
 | 36 | Trucks and buses counted as cars; more cars have a label only for the north LiDAR (853 sightings by the first count, 1,357 by the present one) | Cars only, and those cars excused. Decided on 23 December, before any version used the north LiDAR. December's offline version rose from 23.3 to 27.5 without any change, so the goals were raised by 4. **The excuse helps versions with the north LiDAR more** (2.1 against 1.0 in strict 3D), so both ways are always shown | Scoring |
 | 37 | After the scores of T1, T2 and T4b: seven cars change their label ID, and the night's own limit counts every weak box | One car is one car (night: nine, not ten), and one limit for day and night. This cut T2's night gain from 34 to 5 points and T4b's from 34 to 31. Later marks use it | Scoring |
 | 38 | T4b's BEV gain is clearer in the common evaluator than in the checked scorer | The checked scorer decides until the freeze, the common evaluator serves the tables over two intersections. Both are always shown | Scoring |
-| 39 | The second camera and the uncut points (versions 6 and 7) fail in the checked scorer and look good in the common evaluator | Their verdicts stay. **But because of these scores, T4b plus the second camera is proposed as the second question of the one-time test** | Idea |
-| 40 | 687 of 690 of our day boxes without any label near stand on real cars | A tool to list such cars by hand (#23). No score uses the list, because it comes from our own boxes | Scoring |
+| 39 | The second camera and the uncut points (versions 6 and 7) fail in the checked scorer and look good in the common evaluator | The verdicts stay, and the scorer that decides was not switched | Scoring |
+| 40 | The same scores | **Two extra questions for unseen data come from them:** T4b plus the second camera in the one-time test on frames 0-539, and T4b with uncut points at the second intersection, if that is possible there. Both ideas come from scores on development labels. Only the answers will be new, and both questions are written down before those labels are opened | Idea |
+| 41 | 687 of 690 of our day boxes without any label near stand on real cars | A tool to list such cars by hand (#23). No score uses the list, because it comes from our own boxes | Scoring |
 
 **Numbers whose origin nobody wrote down:** YOLO's limit of 0.30, the weight of 0.6 for road-plane boxes, and the limits for car size (length 3.6-5.6 m, width 1.6-2.2 m, height 1.35-2.4 m). The size limits stand next to the leak of row 7 in the code, so they may come from target labels. In v5 they touched at most 2.1% of the boxes. They are still in the code of our present versions.
 
