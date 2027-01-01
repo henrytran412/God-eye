@@ -12,6 +12,8 @@ Three things differ from TUMTraf and are settled here:
 The folder is complete for run_site.py: velodyne/ holds the camera's own LiDAR, north/ the other one (x y z brightness, as
 north_points.py writes it for TUMTraf), road.pkl and bg.pkl the maps of prepare.py, site.json what differs from TUMTraf.
 Brightness is multiplied by one factor for the place (bright.py), so that its median inside the picture is DAIR's.
+Nine recordings have 20 scans a second. Every second one is used, chosen by the clock, because our constants count scans and every recording
+shall count by its seconds. In all others the smallest gap is 0.0997 s, so they lose none.
 
 Frames are numbered from FIRST on: TUMTraf uses 0-2159, and its first 540 are guarded. frame_index.json is padded so that
 frame n is its n-th entry, and "source" carries a three-letter recording code and the scan time, as frames.py expects. The pieces for the
@@ -19,6 +21,7 @@ driving directions start at LEARN instead, so no frame of a test run has the num
 
   python convert.py <RESOLVE folder> <out folder> <camera 1-4> day|night|test|open|directions:<piece>|recording ...        (choose.py)
 """
+import hashlib
 import json
 import pathlib
 import pickle
@@ -30,7 +33,7 @@ from choose import chosen
 from data import at, stamp
 from lidars import REF
 
-FIRST, LEARN, EACH, ROAD_Z, MAX_GAP = 3000, 100000, 2000, -2.25, 0.06         # s: a scan without a picture this near is left out
+FIRST, LEARN, EACH, ROAD_Z, MAX_GAP, MIN_STEP = 3000, 100000, 2000, -2.25, 0.06, 0.075         # s: a scan without a picture this near is left out
 OWN = {1: "ouster128", 2: "ouster128b", 3: "ouster128", 4: "ouster128b"}
 
 
@@ -44,6 +47,14 @@ def view(root, k):
     c = json.load(open(at(root).work / "calibration.json"))[REF]; return level(*(np.array(c[str(k)][x]) for x in "KRt"), c["origin"][OWN[k]], c["road"])
 
 
+def ten(names):
+    """At most ten scans a second: a scan less than MIN_STEP after the last one kept is left out."""
+    out = []
+    for s in names:
+        if not out or stamp(s) - stamp(out[-1]) >= MIN_STEP: out.append(s)
+    return out
+
+
 def write_pcd(path, p):
     n = len(p); head = ("# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z intensity\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1 1 1 1\n"
                         f"WIDTH {n}\nHEIGHT 1\nVIEWPOINT 0 0 0 1 0 0 0\nPOINTS {n}\nDATA binary\n")
@@ -52,11 +63,11 @@ def write_pcd(path, p):
 
 def main(root, out, k, recs):
     D = at(root); out = pathlib.Path(out); clock, cal, C = (json.load(open(D.work / f"{n}.json")) for n in ("clock", "calibration", "catalogue")); first = LEARN + EACH * int(recs[0].partition(":")[2]) if recs[0].startswith("directions:") else FIRST; n, index, info = first, [None] * first, []
-    recs = [r for x in recs for r in (chosen(C, x) if x in ("day", "night", "test", "open") or x.startswith("directions:") else [x])]; assert 0 < len(recs) < 1000; own = OWN[k]; other = "ouster128" if own[-1] == "b" else "ouster128b"
+    recs = [r for x in recs for r in (chosen(C, x) if x in ("day", "night", "test", "open") or x.startswith("directions:") else [x])]; assert 0 < len(recs) < 1000 and len(set(recs)) == len(recs), "no recording, or one twice"; own = OWN[k]; other = "ouster128" if own[-1] == "b" else "ouster128b"
     for d in ("image", "velodyne", "north", "calib/camera_intrinsic", "calib/virtuallidar_to_camera", "label/camera", "label/virtuallidar"): (out / d).mkdir(parents=True, exist_ok=True)
     V = view(root, k); factor = json.load(open(D.work / "brightness.json"))["factor"]
     for m, r in enumerate(recs):
-        c = cal[r]; K, R, t = (np.array(c[str(k)][x]) for x in "KRt"); M = V @ np.array(c["to_reference"]); I = np.linalg.inv(M); R2, t2 = R @ I[:3, :3], R @ I[:3, 3] + t; fix = np.array(c["ouster128"]); names = sorted(set(D.names(r, own)) & set(D.names(r, other)))
+        c = cal[r]; K, R, t = (np.array(c[str(k)][x]) for x in "KRt"); M = V @ np.array(c["to_reference"]); I = np.linalg.inv(M); R2, t2 = R @ I[:3, :3], R @ I[:3, 3] + t; fix = np.array(c["ouster128"]); every = sorted(set(D.names(r, own)) & set(D.names(r, other))); names = ten(every)
         pics = D.names(r, f"axis{k}"); tp = D.times(r, f"axis{k}") - clock[r][str(k)]["gap_both"]; used = 0
         def cloud(l, s):
             p = D.cloud(r, l, s).copy(); p = p[np.isfinite(p).all(1)]; p[:, 3] *= factor; A = M @ fix if l == "ouster128" else M; p[:, :3] = p[:, :3] @ A[:3, :3].T + A[:3, 3]; return p
@@ -70,11 +81,12 @@ def main(root, out, k, recs):
             index.append(dict(image_path=f"image/{f}.jpg", frame=f, recording=r, picture=pics[j], picture_minus_scan_ms=round(1e3 * (tp[j] - stamp(s)), 1), source=f"resolve_{m:03d}/{own}/{s[:10]}_{s[11:20]}_{own}.bin")); n += 1; used += 1
             info.append({a: f"{b}/{f}{e}" for a, b, e in (("image_path", "image", ".jpg"), ("pointcloud_path", "velodyne", ".pcd"), ("calib_camera_intrinsic_path", "calib/camera_intrinsic", ".json"),
                          ("calib_virtuallidar_to_camera_path", "calib/virtuallidar_to_camera", ".json"), ("label_camera_std_path", "label/camera", ".json"), ("label_lidar_std_path", "label/virtuallidar", ".json"))})
-        print(f"{r}: {used} of {len(names)} scans, code {m:03d}, frames {n - used}-{n - 1}, picture {clock[r][str(k)]['gap_both']:.3f} s ahead", flush=True)
+        print(f"{r}: {used} of {len(names)} scans with a picture" + (f" (every second of {len(every)})" if len(names) < len(every) else "") + f", code {m:03d}, frames {n - used}-{n - 1}, picture {clock[r][str(k)]['gap_both']:.3f} s ahead", flush=True)
     assert first == FIRST or n - first <= EACH, "a piece runs into the next one's numbers"
     (out / "frame_index.json").write_text(json.dumps(index)); (out / "data_info.json").write_text(json.dumps(info)); (out / "tumtraf-split-data.json").write_text(json.dumps(dict(train=[], val=[x["frame"] for x in index if x], test=[])))
     maps = D.work / f"pipeline_cam{k}"; (out / "road.pkl").write_bytes((maps / "road.pkl").read_bytes()); z = np.load(maps / "bg.npz"); one = dict(size=float(z["size"]), keys=z["keys"]); pickle.dump({f"{m:03d}": one for m in range(len(recs))}, open(out / "bg.pkl", "wb"))
-    (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[first, n], picture=[1920, 1080], brightness_factor=factor), indent=1))
+    (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[first, n], picture=[1920, 1080], brightness_factor=factor,
+        setup={str(p.relative_to(D.work).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest() for p in (*(D.work / f"{n}.json" for n in ("calibration", "clock", "brightness", "catalogue")), maps / "road.pkl", maps / "bg.npz")}), indent=1))          # which set-up these files were made with
 
 
 if __name__ == "__main__":

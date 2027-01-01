@@ -3,10 +3,11 @@
 #   C=converted folder PLACES=cam4.pkl OUT=folder bash ours.sh        needs PTQ, YOLO and PILLARS
 # A recording that is finished is not made again, so the job can be stopped and started. At the end OUT/ours.pkl holds all of them in order.
 set -euo pipefail
-F=$(cd "$(dirname "$0")/../jetson_patches/final" && pwd); mkdir -p "$OUT"; OUT=$(realpath "$OUT"); N=()
+H=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$H")/jetson_patches; mkdir -p "$OUT"; OUT=$(realpath "$OUT"); N=(); . "$H/same_inputs.sh"
+same_inputs "$OUT" "$C"/{site.json,frame_index.json,road.pkl,bg.pkl} "$J"/final/{*.py,*.sh,RANK,inputs/*} "$J"/lidar_det/*.{py,json} "$J/eval_repair.py" "$PTQ" "$YOLO" "$PILLARS" ${PLACES:+"$PLACES"}
 while read -r a b; do
   f=$OUT/${a}_$b.pkl; N+=("$f"); [ ! -e "$f" ] || continue; [ ! -e "$f.work" ] || rm -r "${f:?}.work"
-  SITE=$C/site.json OUT=$OUT bash "$F/alone.sh" "$a" "$b"
+  SITE=$C/site.json OUT=$OUT bash "$J/final/alone.sh" "$a" "$b"
 done < <(python3 -c "
 import itertools, json
 for _, g in itertools.groupby(filter(None, json.load(open('$C/frame_index.json'))), lambda r: r['source'].split('/')[0]): g = list(g); print(int(g[0]['frame']), int(g[-1]['frame']) + 1)")

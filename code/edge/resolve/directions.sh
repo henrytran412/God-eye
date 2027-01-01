@@ -4,11 +4,11 @@
 #   CAM=4 OUT=folder bash directions.sh map 13                                                        all 13 pieces together: OUT/cam4.pkl
 # Runs inside the container, needs PTQ, YOLO and PILLARS. final_both.sh stops after boxes.props, and final/places.py takes the driving cars from it.
 # The unchanged detector is not run: an empty file stands in its place, and nothing reads it before that point. Only boxes.props, the frame index
-# and the map are kept. OUT/CODE.sha256 is written by the first piece; every later call is refused if the code is another one.
+# and the map are kept. The first piece writes down the hashes of the code and the set-up, and every later call is refused if they differ.
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$H")/jetson_patches; export PYTHONDONTWRITEBYTECODE=1; mkdir -p "$OUT"; OUT=$(realpath "$OUT"); P=$OUT/cam${CAM}_$1
-code(){ (cd "$(dirname "$H")" && find resolve jetson_patches/final jetson_patches/lidar_det -type f \( -name '*.py' -o -name '*.sh' -o -name '*.json' -o -name RANK \) | LC_ALL=C sort | xargs sha256sum; cd "$RESOLVE_WORK" && sha256sum calibration.json clock.json catalogue.json brightness.json "pipeline_cam$CAM/road.pkl" "pipeline_cam$CAM/bg.npz"; sha256sum "$YOLO" | cut -d' ' -f1); }
-code > "$OUT/now.$CAM"; [ -e "$OUT/CODE_cam$CAM.sha256" ] || cp "$OUT/now.$CAM" "$OUT/CODE_cam$CAM.sha256"; diff "$OUT/CODE_cam$CAM.sha256" "$OUT/now.$CAM" || { echo "refused: the code or the set-up changed since the first piece"; exit 1; }
+. "$H/same_inputs.sh"
+same_inputs "$OUT/inputs_cam$CAM" "$J"/final/{*.py,*.sh,RANK,inputs/*} "$J"/lidar_det/*.{py,json} "$H"/{choose,convert,data,lidars}.py "$H"/{directions,same_inputs}.sh "$RESOLVE_WORK"/{calibration,clock,catalogue,brightness}.json "$RESOLVE_WORK/pipeline_cam$CAM"/{road.pkl,bg.npz} "$YOLO"
 if [ "$1" = map ]; then
   python3 - "$OUT/cam$CAM" "$2" <<'P'
 import pickle, sys

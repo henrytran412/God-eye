@@ -3,7 +3,8 @@
 #   C=converted folder  F=final/  L=lidar_det/ (with pointpillars.pth and source_score.json)  E=eval_repair.py  W=work folder  bash site.sh
 # All of them look at single frames, so it does not matter which recordings are in the folder.
 set -eu
-H=$(cd "$(dirname "$0")" && pwd); CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/resolve_run.yaml; PTQ=${PTQ:-/home/sjsujetson/godeye/ptq_dair_calibrated.pth}; mkdir -p "$W"
+H=$(cd "$(dirname "$0")" && pwd); CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/resolve_run.yaml; PTQ=${PTQ:-/home/sjsujetson/godeye/ptq_dair_calibrated.pth}; . "$H/same_inputs.sh"
+same_inputs "$W" "$C"/{site.json,frame_index.json,road.pkl} "$H"/{resolve.yaml,as_shipped.py,site.sh} "$E" "$F"/*.py "$L"/*.py "$PTQ" "$L/pointpillars.pth"
 [ "$(grep -c /resolve-work/converted "$H/resolve.yaml")" = 2 ] || { echo "resolve.yaml has changed"; exit 1; }
 sed "s#/home/sjsujetson/data/resolve-work/converted#$C#" "$H/resolve.yaml" > "$CFG"          # the folder of this run, never the one of another camera
 export PYTHONPATH=$F:$L:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1 LIDARS=both NORTH=$C/north OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
