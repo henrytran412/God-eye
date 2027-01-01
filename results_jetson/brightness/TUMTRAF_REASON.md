@@ -96,3 +96,11 @@ Every loss is smaller than I expected: thinning -1 (expected -5), camera scale -
 **Added on 1 January 2027, 13:35 PST, before the first of these jobs.** The rule "training sweeps only" was there so that nothing is chosen on validation data. Here nothing is chosen: the same runs, the same reading rule and the same words, only to see how much the training sweeps hide. 600 validation sweeps, evenly spaced. Both shares are reported side by side, and the one from the training sweeps stays the first. The check of the shrunk picture is made again on these sweeps.
 
 ---
+
+**Open:** the seven runs (`zzzz_val_0` to `zzzz_val_6`) are in the Jetson's queue and nobody has read a result. The check of the shrunk picture has passed on these sweeps too (159 vehicles, likeness 1.00, old matrix 0.00). To go on, copy `~/godeye/out/exp/bright_val/` (the `.npz` files and `labels.json`) to a folder and run, in `code/edge`:
+
+```bash
+python jetson_patches/lidar_det/reason_dair.py score <folder>
+```
+
+It prints the table and the share by the same rule. Then write both shares here, the one from the training sweeps (11%) first.
