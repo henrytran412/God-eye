@@ -6,6 +6,7 @@ picture, so decoding is done here in full precision.
   trtexec --onnx=yolo11m_raw.onnx --saveEngine=yolo11m_fp32.engine             in the container, about 5 minutes; with --fp16 10
   python3 yolo_trt.py ENGINE CONFIG yolo.json          are the boxes those of the stored PyTorch run? Every difference is listed
   python3 yolo_trt.py cache ENGINE CONFIG out.json     the same file as yolo_cache.py, made by the engine
+  python3 yolo_trt.py test                             the choice of the boxes against ultralytics', on made-up outputs
 """
 import sys
 
@@ -21,6 +22,25 @@ def export(weights, out):
     import onnx.utils
     from ultralytics import YOLO
     onnx.utils.extract_model(YOLO(weights).export(format="onnx", imgsz=(H, W), opset=17), out, ["images"], list(RAW))
+
+
+def choose(d, conf, classes):
+    """ultralytics' non_max_suppression of one picture's output (1, 84, places), on the CPU and only for the places above conf, which is faster for so few.
+    It reads an input of exactly 6 places as the output of another kind of network. Hence the 7 empty places, which it drops."""
+    from ultralytics.utils.nms import non_max_suppression
+    d = torch.cat([d[:, :, d[0, 4:].amax(0) > conf].cpu(), torch.zeros(1, d.shape[1], 7)], 2); return non_max_suppression(d, conf, 0.7, classes=list(classes), max_det=300)[0]
+
+
+def test():
+    """choose() against non_max_suppression on everything, for 0 to 40 places above the limit."""
+    from ultralytics.utils.nms import non_max_suppression
+    torch.manual_seed(0); boxes = 0
+    for n in range(41):
+        for conf, classes in ((.3, (2,)), (.05, (2, 3, 5, 7))):
+            for _ in range(5):
+                d = torch.rand(1, 84, 5460) * torch.tensor([640, 416, 90, 60, *[conf * .9] * 80])[None, :, None]; k = torch.randperm(5460)[:n]; d[0, 4 + torch.randint(0, 8, (n,)), k] = conf + (1 - conf) * torch.rand(n); d[0, :2, k] = d[0, :2, k] / 8 + 200
+                a, b = non_max_suppression(d.clone(), conf, 0.7, classes=list(classes), max_det=300)[0], choose(d, conf, classes); assert torch.equal(a, b), (n, conf); boxes += len(a)
+    print("yolo_trt.py ok:", boxes, "boxes the same")
 
 
 class Yolo:
@@ -44,14 +64,12 @@ class Yolo:
 
     def __call__(self, bgr, conf=0.3, classes=(2,)):
         """Rows x1 y1 x2 y2 confidence class, as in yolo_cache.py. A higher conf gives the same boxes as filtering afterwards."""
-        from ultralytics.utils.nms import non_max_suppression
         from ultralytics.utils.ops import scale_boxes
         h, w = bgr.shape[:2]; r = min(H / h, W / w); nw, nh = round(w * r), round(h * r); top, left = (H - nh) // 2, (W - nw) // 2
         im = np.full((H, W, 3), 114, np.uint8); im[top:top + nh, left:left + nw] = cv2.resize(bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
         self.x.copy_(torch.from_numpy(im).cuda().flip(2).permute(2, 0, 1)[None].float() / 255)
         assert self.run.execute_async_v3(torch.cuda.current_stream().cuda_stream), "TensorRT failed"
-        d = self.decode(); d = d[:, :, d[0, 4:].amax(0) > conf].cpu()                 # the same candidates non_max_suppression would take; for so few the CPU is faster
-        d = non_max_suppression(d, conf, 0.7, classes=list(classes), max_det=300)[0]
+        d = choose(self.decode(), conf, classes)
         return torch.cat([scale_boxes((H, W), d[:, :4], (h, w)), d[:, 4:6]], 1).numpy().astype(float).tolist()
 
 
@@ -94,4 +112,4 @@ def cache(engine, config, out):
 
 
 if __name__ == "__main__":
-    {"export": export, "cache": cache}.get(sys.argv[1], lambda *a: main(sys.argv[1], *a))(*sys.argv[2:])
+    {"export": export, "cache": cache, "test": test}.get(sys.argv[1], lambda *a: main(sys.argv[1], *a))(*sys.argv[2:])
