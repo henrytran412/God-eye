@@ -81,14 +81,14 @@ Every loss is smaller than I expected: thinning -1 (expected -5), camera scale -
 
 ## How far this goes
 
-- **The 11% is probably too low.** The detector was trained on these sweeps and knows these places. In September thinning cost 5.1 points of car AP on DAIR's validation sweeps ([ATTRIBUTION.md](../repair/ATTRIBUTION.md)), here almost nothing. The measures differ, so I cannot say how much too low.
+- **Is the 11% too low? I thought so, and the validation sweeps say no** (last section). The detector was trained on these sweeps and knows these places. In September thinning cost 5.1 points of car AP on DAIR's validation sweeps ([ATTRIBUTION.md](../repair/ATTRIBUTION.md)), here almost nothing.
 - **Another measure gives another share.** In strict 3D it would be 0.40. I computed that afterwards. The rule names centre distance, so the verdict stays.
 - **"The place itself" is what is left over,** not something we measured. It holds the steeper view, the background, the cars, the slope, night and rain, and the other LiDAR's beam pattern. This test cannot tell them apart.
 - So the paper can say: *fewer points, darker points and the camera scale do not explain the failure in our test.* It cannot say what does.
 
 ## Not checked
 
-- The same runs on DAIR's validation sweeps. They would show how much the training sweeps hide. About 31 minutes on the Jetson.
+- The same runs on DAIR's validation sweeps: done afterwards, see the last section.
 - Each pair of two properties.
 
 # The same runs on DAIR's validation sweeps
@@ -97,10 +97,25 @@ Every loss is smaller than I expected: thinning -1 (expected -5), camera scale -
 
 ---
 
-**Open:** the seven runs (`zzzz_val_0` to `zzzz_val_6`) are in the Jetson's queue and nobody has read a result. The check of the shrunk picture has passed on these sweeps too (159 vehicles, likeness 1.00, old matrix 0.00). To go on, copy `~/godeye/out/exp/bright_val/` (the `.npz` files and `labels.json`) to a folder and run, in `code/edge`:
+## Both shares (read on 1 January 2027, 14:28 PST)
 
-```bash
-python jetson_patches/lidar_det/reason_dair.py score <folder>
-```
+| 600 sweeps each | Training | Validation |
+|---|---|---|
+| **Share explained, centre distance** | **11%** (11 to 13%) | **11%** (9 to 12%) |
+| **By the fixed words** | below a quarter: the place itself | below a quarter: the place itself |
 
-It prints the table and the share by the same rule. Then write both shares here, the one from the training sweeps (11%) first.
+| Validation sweeps | Strict 3D | Change | Centre distance | Change | Sure boxes a sweep |
+|---|---:|---|---:|---|---:|
+| V2XFusion, DAIR as it is | 55.3 | | 95.1 | | 10.79 |
+| Points thinned to 25% | 57.3 | +2.0 (-0.4 to +4.5) | 93.6 | -1.5 (-2.2 to -0.7) | 9.93 |
+| Brightness times 0.4 | 55.4 | +0.1 (-0.5 to +2.2) | 95.0 | -0.1 (-0.3 to +0.7) | 10.78 |
+| **Camera scale** | 39.0 | **-16.2** (-18.8 to -14.6) | 90.5 | **-4.6** (-5.5 to -3.5) | 9.44 |
+| Control: shrunk and enlarged again | 55.9 | +0.6 (+0.2 to +2.7) | 95.1 | -0.0 (-0.6 to +0.5) | 10.81 |
+| **All three together** | 33.1 | **-22.1** (-25.0 to -18.9) | 85.6 | **-9.5** (-10.7 to -8.1) | 7.96 |
+| PointPillars, DAIR as it is | 89.9 | | 90.9 | | 5.93 |
+| PointPillars, fewer and darker points | 83.2 | -6.7 (-9.4 to -6.3) | 76.3 | -14.6 (-16.6 to -13.0) | 5.90 |
+
+- **I was wrong: the training sweeps hide nothing.** I had written that 11% is probably too low because the detector was trained on these sweeps. On sweeps it was not trained on, every loss is the same within its interval.
+- **So September's 5.1 points for thinning have another reason than the sweeps.** That was car AP in the KITTI scoring. I did not look further.
+- **What stays open:** the validation sweeps come from the same masts as the training sweeps. Neither test shows how the detector would react at a place it has never seen.
+- The check of the shrunk picture passed here too: 159 vehicles, likeness 1.00, old matrix 0.00.
