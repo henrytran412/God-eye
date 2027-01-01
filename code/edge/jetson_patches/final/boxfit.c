@@ -280,3 +280,125 @@ int inside(const double *P, int n, double x, double y, double yaw, double along,
     }
     return k;
 }
+
+/* ---- all cars of one frame in one call, spread over the cores (without -fopenmp one after the other) ---- */
+#define EACH_CAR(threads) _Pragma("omp parallel for schedule(dynamic, 1) num_threads(threads)")
+
+/* constants of fusefit: MARGIN rows (points, margin, spread), EDGE, AZ_STEP, MISS_FACE, MISS_EDGE, and SHAPE (ns, 3) */
+typedef struct { double margin[9], edge[4], az, missf, misse; } Noise;
+
+/* fusefit.fit for n cars. P[i]: its points (m[i], 3); z: road height; size: w, l, h; M (n, 12); WH (n, 2); lean: heading rows of car i from at[i] to at[i + 1].
+   out (n, 8): x, y, z, w, l, h, yaw, and the overlap of the projected box with the 2D box if flat (12, a projection without skew) is given. */
+void fits(int n, const double *const *P, const int *m, const double *box2d, const double *z, const double *size, const double *M, const double *WH,
+          const double *lean, const int *at_, int hard, const double *shape, int ns, const Noise *c, const double *flat, int threads, double *out) {
+    double S[3 * MAXC];
+    for (int k = 0; k < ns; k++) { S[3 * k] = shape[3 * k] * size[1]; S[3 * k + 1] = shape[3 * k + 1] * size[0]; S[3 * k + 2] = shape[3 * k + 2] * size[2]; }
+    EACH_CAR(threads)
+    for (int i = 0; i < n; i++) {
+        const double *p = P[i], *q = box2d + 4 * i, bw = fmax(q[2] - q[0], 1), bh = fmax(q[3] - q[1], 1), sd[4] = {c->edge[0] * bw, c->edge[1] * bh, c->edge[2] * bw, c->edge[3] * bh};
+        const int N = m[i]; double *xy = malloc(3 * N * sizeof *xy), *v = xy + 2 * N, med[2], mean[2] = {0, 0}, best[3], *o = out + 8 * i;
+        for (int a = 0; a < 2; a++) {
+            for (int k = 0; k < N; k++) { xy[2 * k + a] = v[k] = p[3 * k + a]; mean[a] += v[k] / N; }
+            med[a] = at(v, 0, N, .5);
+        }
+        double r = fmax(hypot(med[0], med[1]), 1e-6); const double *g = c->margin;
+        best[0] = med[0] + med[0] / r; best[1] = med[1] + med[1] / r; best[2] = 0;
+        while (N >= g[0]) g += 3;
+        fuse(xy, N, q, sd, z[i], size[0], size[1], S, ns, M + 12 * i, WH[2 * i], WH[2 * i + 1], g[1], hypot(g[2], c->az * hypot(mean[0], mean[1]) / sqrt(12)), c->missf, c->misse, lean + 3 * at_[i], at_[i + 1] - at_[i], hard, best);
+        o[0] = best[0]; o[1] = best[1]; o[2] = z[i]; o[3] = size[0]; o[4] = size[1]; o[5] = size[2]; o[6] = best[2]; free(xy);
+        if (flat) {                                                    /* propose.proj_iou, of the box in single precision as it is stored */
+            const float b[7] = {o[0], o[1], o[2], o[3], o[4], o[5], o[6]}; double cs = cos((double)b[6]), sn = sin((double)b[6]), e[4] = {1e300, 1e300, -1e300, -1e300};
+            for (int k = 0; k < 8; k++) {
+                double u = (k & 4 ? .5 : -.5) * b[4], w = (k & 2 ? .5 : -.5) * b[3], x = b[0] + u * cs - w * sn, y = b[1] + u * sn + w * cs, h = b[2] + (k & 1) * (double)b[5], t[3];
+                for (int a = 0; a < 3; a++) t[a] = flat[3 * a] * x + flat[3 * a + 1] * y + flat[3 * a + 2] * h + flat[9 + a];
+                t[2] = fmax(t[2], 1e-3);
+                for (int a = 0; a < 2; a++) { double s = fmin(fmax(t[a] / t[2], 0), WH[2 * i + a] - 1); e[a] = fmin(e[a], s); e[2 + a] = fmax(e[2 + a], s); }
+            }
+            double in = fmax(fmin(e[2], q[2]) - fmax(e[0], q[0]), 0) * fmax(fmin(e[3], q[3]) - fmax(e[1], q[1]), 0);
+            o[7] = in / fmax((e[2] - e[0]) * (e[3] - e[1]) + (q[2] - q[0]) * (q[3] - q[1]) - in, 1e-6);
+        }
+    }
+}
+
+/* fusefit.extents of one box x y z w l h yaw: left, top, right, bottom of its outline. Returns 0 if a corner is closer than 0.5 m. */
+int edges_of(const double *b, const double *M, double W, double H, const double *shape, int ns, double *e) {
+    double S[3 * MAXC], turn[3 * MAXC]; const Cam cam = {M, W, H};
+    for (int k = 0; k < ns; k++) { S[3 * k] = shape[3 * k] * b[4]; S[3 * k + 1] = shape[3 * k + 1] * b[3]; S[3 * k + 2] = shape[3 * k + 2] * b[5]; }
+    turned(M, S, ns, b[6], b[2], turn); return extent(&cam, b[0], b[1], turn, ns, e);
+}
+
+/* medians of x and y of n point sets */
+void middles(int n, const double *const *P, const int *m, int threads, double *out) {
+    EACH_CAR(threads)
+    for (int i = 0; i < n; i++) {
+        double *v = malloc(m[i] * sizeof *v);
+        for (int a = 0; a < 2; a++) { for (int k = 0; k < m[i]; k++) v[k] = P[i][3 * k + a]; out[2 * i + a] = at(v, 0, m[i], .5); }
+        free(v);
+    }
+}
+
+typedef struct { double x; int i; } Key;
+static int by_x(const void *a, const void *b) { double d = ((const Key *)a)->x - ((const Key *)b)->x; return (d > 0) - (d < 0); }
+
+/* For n point sets: the points between .25 and 3 m above the road g[i], of these the largest cluster, written to out[i] in their order. count[i]: its size, 0 if below 5. */
+void clusters(int n, const double *const *P, const int *m, const double *g, int threads, double *const *out, int *count) {
+    EACH_CAR(threads)
+    for (int i = 0; i < n; i++) {
+        int N = 0; double *F = out[i]; count[i] = 0;
+        for (int k = 0; k < m[i]; k++) { const double *p = P[i] + 3 * k; if (p[2] > g[i] + .25 && p[2] < g[i] + 3) { memcpy(F + 3 * N++, p, 3 * sizeof *p); } }
+        if (N < 5) continue;
+        Key *s = malloc(N * sizeof *s); int *order = malloc(N * sizeof *order); unsigned char *keep = calloc(N, 1);
+        for (int k = 0; k < N; k++) s[k] = (Key){F[3 * k], k};
+        qsort(s, N, sizeof *s, by_x);
+        for (int k = 0; k < N; k++) order[k] = s[k].i;
+        if (cluster(F, order, N, keep) >= 5) for (int k = 0; k < N; k++) if (keep[k]) memmove(F + 3 * count[i]++, F + 3 * k, 3 * sizeof *F);
+        free(s); free(order); free(keep);
+    }
+}
+
+/* row numbers of the points P (m, 3) inside each of n boxes: x y yaw, half length, half width. out[i] has room for m numbers. */
+void insides(int n, const double *const *P, const int *m, const double *box, int threads, int *const *out, int *count) {
+    EACH_CAR(threads)
+    for (int i = 0; i < n; i++) { const double *b = box + 5 * i; count[i] = inside(P[i], m[i], b[0], b[1], b[2], b[3], b[4], out[i]); }
+}
+
+/* how many different points of a are also in b, compared bit by bit (-0 counts as 0) */
+int common(const double *a, int na, const double *b, int nb) {
+    int size = 16, found = 0; while (size < 2 * nb) size *= 2;
+    int *slot = malloc(size * sizeof *slot); char *seen = calloc(nb ? nb : 1, 1);
+    for (int i = 0; i < size; i++) slot[i] = -1;
+#define PLACE(p) double k_[3] = {(p)[0] + 0., (p)[1] + 0., (p)[2] + 0.}; unsigned long long h_[3]; memcpy(h_, k_, sizeof h_); \
+                 unsigned h = (unsigned)(((h_[0] * 0x9E3779B97F4A7C15ull ^ h_[1]) * 0x9E3779B97F4A7C15ull ^ h_[2]) * 0x9E3779B97F4A7C15ull >> 33) & (size - 1)
+#define SAME(p, q) ((p)[0] == (q)[0] && (p)[1] == (q)[1] && (p)[2] == (q)[2])
+    for (int i = 0; i < nb; i++) { const double *p = b + 3 * i; PLACE(p); while (slot[h] >= 0 && !SAME(p, b + 3 * slot[h])) h = (h + 1) & (size - 1); if (slot[h] < 0) slot[h] = i; }
+    for (int i = 0; i < na; i++) { const double *p = a + 3 * i; PLACE(p); while (slot[h] >= 0 && !SAME(p, b + 3 * slot[h])) h = (h + 1) & (size - 1); if (slot[h] >= 0 && !seen[slot[h]]) { seen[slot[h]] = 1; found++; } }
+    free(slot); free(seen); return found;
+}
+
+/* One step of the constant-velocity filter of geom.track: state x (4), covariance V (4, 4), first moved by dt (0: not), then corrected with the place z and its covariance N. */
+void follow(double *x, double *V, double dt, double acc, const double *z, const double *N) {
+    if (dt > 0) {
+        const double a2 = acc * acc, g[2] = {dt * dt / 2, dt};
+        x[0] += dt * x[2]; x[1] += dt * x[3];
+        for (int c = 0; c < 4; c++) { V[c] += dt * V[8 + c]; V[4 + c] += dt * V[12 + c]; }
+        for (int r = 0; r < 4; r++) { V[4 * r] += dt * V[4 * r + 2]; V[4 * r + 1] += dt * V[4 * r + 3]; }
+        for (int a = 0; a < 2; a++) for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) V[4 * (2 * i + a) + 2 * j + a] += g[i] * g[j] * a2;
+    }
+    const double a = V[0] + N[0], b = V[1] + N[1], c = V[4] + N[2], d = V[5] + N[3], D = a * d - b * c, e[2] = {z[0] - x[0], z[1] - x[1]};
+    double K[4][2], top[8]; memcpy(top, V, sizeof top);
+    for (int r = 0; r < 4; r++) { K[r][0] = (d * top[r] - b * top[4 + r]) / D; K[r][1] = (a * top[4 + r] - c * top[r]) / D; }
+    for (int r = 0; r < 4; r++) { x[r] += K[r][0] * e[0] + K[r][1] * e[1]; for (int k = 0; k < 4; k++) V[4 * r + k] -= K[r][0] * top[k] + K[r][1] * top[4 + k]; }
+}
+
+/* Directions of earlier drivers near (x, y). cells: nc blocks of rows x, y, sin 2h, cos 2h, car. One mean direction per car other than `but` with a row within reach, in the order of their first row. */
+int drivers(int nc, const double *const *cells, const int *m, double x, double y, double reach, double but, int room, double *out) {
+    int n = 0, k = 0; double *s = malloc(4 * room * sizeof *s);
+    for (int c = 0; c < nc; c++) for (const double *r = cells[c]; r < cells[c] + 5 * m[c]; r += 5) {
+        if (r[4] == but) continue;
+        int i = 0; while (i < n && s[4 * i] != r[4]) i++;
+        if (i == n) { if (n == room) { free(s); return -1; } s[4 * n] = r[4]; s[4 * n + 1] = s[4 * n + 2] = s[4 * n + 3] = 0; n++; }
+        if (hypot(r[0] - x, r[1] - y) < reach) { s[4 * i + 1] += r[2]; s[4 * i + 2] += r[3]; s[4 * i + 3]++; }
+    }
+    for (int i = 0; i < n; i++) if (s[4 * i + 3] > 0) out[k++] = .5 * atan2(s[4 * i + 1], s[4 * i + 2]);
+    free(s); return k;
+}

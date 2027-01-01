@@ -33,13 +33,16 @@ def library():
     import hashlib
     src = os.path.join(HERE, "boxfit.c"); so = os.path.join(tempfile.gettempdir(), f"boxfit_{hashlib.sha256(open(src, 'rb').read()).hexdigest()[:16]}.so")
     if not os.path.exists(so):
-        new = f"{so}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", new, src, "-lm"], check=True); os.replace(new, so)      # two processes may start at once
+        new = f"{so}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-fopenmp", "-shared", "-fPIC", "-o", new, src, "-lm"], check=True); os.replace(new, so)      # two processes may start at once
     return ctypes.CDLL(so)
 
 
 C = library(); ptr, num, whole = ctypes.c_void_p, ctypes.c_double, ctypes.c_int
 for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, ptr, whole, ptr, *[num] * 6, ptr, whole, whole, ptr), ("ground", None, ptr, num, ptr, whole, ptr, num, num, ptr), ("cluster", whole, ptr, ptr, whole, ptr),
-                          ("percentile", num, ptr, whole, whole, num, ptr), ("project", whole, ptr, whole, ptr, num, num, ptr, ptr), ("inside", whole, ptr, whole, *[num] * 5, ptr)):
+                          ("percentile", num, ptr, whole, whole, num, ptr), ("project", whole, ptr, whole, ptr, num, num, ptr, ptr), ("inside", whole, ptr, whole, *[num] * 5, ptr),
+                          ("fits", None, whole, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, whole, ptr, whole, ptr, ptr, whole, ptr), ("middles", None, whole, ptr, ptr, whole, ptr), ("clusters", None, whole, ptr, ptr, ptr, whole, ptr, ptr),
+                          ("insides", None, whole, ptr, ptr, ptr, whole, ptr, ptr), ("common", whole, ptr, whole, ptr, whole), ("follow", None, ptr, ptr, num, num, ptr, ptr), ("drivers", whole, whole, ptr, ptr, *[num] * 4, whole, ptr),
+                          ("edges_of", whole, ptr, ptr, num, num, ptr, whole, ptr)):
     getattr(C, name).argtypes, getattr(C, name).restype = args, back
 CUBE = np.array([(a, b, c) for a in (-.5, .5) for b in (-.5, .5) for c in (0., 1.)])
 
@@ -68,6 +71,41 @@ def fuse(Q, box2d, z, size, M, WH, prior=(), hard=False):
     S, pts, lean = np.ascontiguousarray(fusefit.SHAPE * [l, w, h]), np.ascontiguousarray(Q[:, :2]), np.array(prior, float)
     C.fuse(pts.ctypes.data, len(pts), q.ctypes.data, sd.ctypes.data, float(z), w, l, S.ctypes.data, len(S), M.ctypes.data, *WH, margin, fsd, fusefit.MISS_FACE, fusefit.MISS_EDGE, lean.ctypes.data, len(lean), hard, best.ctypes.data)
     return np.array([best[0], best[1], z, w, l, h, best[2]])
+
+
+THREADS = int(os.environ.get("CAR_THREADS", 4))             # for the three functions below, which take all cars of a frame at once
+NOISE = np.array([*np.ravel(fusefit.MARGIN), *fusefit.EDGE, fusefit.AZ_STEP, fusefit.MISS_FACE, fusefit.MISS_EDGE], float)
+SHAPE = np.ascontiguousarray(fusefit.SHAPE, float)
+
+
+def places_of(arrays):
+    """Addresses and lengths of contiguous arrays, for C. Keep the arrays alive."""
+    return np.array([a.ctypes.data for a in arrays], np.uint64), np.array([len(a) for a in arrays], np.int32)
+
+
+def fits(sets, boxes2d, z, size, M, WH, priors=None, hard=False, flat=None):
+    """fuse() for many cars: x y z w l h yaw, and the overlap with the 2D box if flat (Live.flat) is given."""
+    n = len(sets); P, m = places_of(sets); priors = priors or [()] * n; lean = np.array([r for p in priors for r in p], float).reshape(-1, 3); start = np.cumsum([0, *map(len, priors)]).astype(np.int32); out = np.zeros((n, 8))
+    q, z, size, M, WH = np.ascontiguousarray(boxes2d, float).reshape(n, 4), np.array(z, float), np.array(size, float), np.ascontiguousarray(np.broadcast_to(M, (n, 12))), np.ascontiguousarray(np.broadcast_to(np.array(WH, float), (n, 2)))
+    C.fits(n, P.ctypes.data, m.ctypes.data, q.ctypes.data, z.ctypes.data, size.ctypes.data, M.ctypes.data, WH.ctypes.data, lean.ctypes.data, start.ctypes.data, hard, SHAPE.ctypes.data, len(SHAPE), NOISE.ctypes.data, None if flat is None else flat.ctypes.data, THREADS, out.ctypes.data)
+    return out
+
+
+def clusters(sets, gmap, low):
+    """cluster() for many point sets of at least 5 points."""
+    if not sets:
+        return []
+    n = len(sets); P, m = places_of(sets); mid, count, room = np.empty((n, 2)), np.empty(n, np.int32), [np.empty((len(F), 3)) for F in sets]; C.middles(n, P.ctypes.data, m.ctypes.data, THREADS, mid.ctypes.data)
+    g = np.array([ground_at(gmap, c, low) for c in mid.tolist()], float); out, _ = places_of(room); C.clusters(n, P.ctypes.data, m.ctypes.data, g.ctypes.data, THREADS, out.ctypes.data, count.ctypes.data)
+    return [(F[:k], h) if k else None for F, h, k in zip(room, g.tolist(), count.tolist())]
+
+
+def insides(sets, boxes):
+    """Row numbers of the points of each set inside its box: x y yaw, half length, half width."""
+    if not len(boxes):
+        return []
+    n = len(boxes); P, m = places_of(sets); boxes, count, room = np.ascontiguousarray(boxes, float), np.empty(n, np.int32), [np.empty(k, np.int32) for k in m.tolist()]; out, _ = places_of(room)
+    C.insides(n, P.ctypes.data, m.ctypes.data, boxes.ctypes.data, THREADS, out.ctypes.data, count.ctypes.data); return [r[:k] for r, k in zip(room, count.tolist())]
 
 
 def ground(bx, box2d, _, K, l2c, W, H, **__):
@@ -107,7 +145,7 @@ class Tracker:
 
     def step(self, t, p):
         """p: proposal rows. Returns (track, row number) for every track; row number -1: not seen."""
-        xy = p[:, :2].astype(float); u = xy / np.maximum(np.linalg.norm(xy, axis=1), 1e-6)[:, None]; n = u[:, ::-1] * [-1, 1]; s = np.array([SIGMA[int(k)] for k in p[:, 10]]).reshape(-1, 2)
+        xy = np.array(p[:, :2], float, order="C"); u = xy / np.maximum(np.linalg.norm(xy, axis=1), 1e-6)[:, None]; n = u[:, ::-1] * [-1, 1]; s = np.array([SIGMA[int(k)] for k in p[:, 10]]).reshape(-1, 2)
         R = (s[:, 0] ** 2)[:, None, None] * u[:, :, None] * u[:, None] + (s[:, 1] ** 2)[:, None, None] * n[:, :, None] * n[:, None]         # geom.meas_cov
         self.live = [tr for tr in self.live if not t - tr["last"] > 1.0]; got, out = {}, []
         if self.live:
@@ -117,12 +155,12 @@ class Tracker:
                 tr["post"] = X[a], V[a]
             E = xy[None] - X[:, None, :2]; a, b = np.nonzero(np.hypot(E[..., 0], E[..., 1]) < 5.0); cost = np.full(E.shape[:2], 1e6)
             if len(a):
-                e = E[a, b]; m = (e * np.linalg.solve(V[a, :2, :2] + R[b], e[:, :, None])[:, :, 0]).sum(1); cost[a, b] = np.where(m < 3.5 ** 2, m, 1e6)
+                (e, f), N = E[a, b].T, V[a, :2, :2] + R[b]; m = (N[:, 1, 1] * e * e - (N[:, 0, 1] + N[:, 1, 0]) * e * f + N[:, 0, 0] * f * f) / (N[:, 0, 0] * N[:, 1, 1] - N[:, 0, 1] * N[:, 1, 0]); cost[a, b] = np.where(m < 3.5 ** 2, m, 1e6)
                 got = {a: b for a, b in zip(*geom.linear_sum_assignment(cost)) if cost[a, b] < 1e6}
         for a, tr in enumerate(self.live):
             b = got.get(a, -1)
             if b >= 0:
-                x, V = tr["post"]; Kg = np.linalg.solve(V[:2, :2] + R[b], V[:2]).T; tr["post"], tr["last"] = (x + Kg @ (xy[b] - x[:2]), V - Kg @ V[:2]), t
+                x, V = tr["post"][0].copy(), np.array(tr["post"][1]); C.follow(x.ctypes.data, V.ctypes.data, 0., 0., xy.ctypes.data + 16 * int(b), R.ctypes.data + 32 * int(b)); tr["post"], tr["last"] = (x, V), t
             out.append((tr, b))
         for b in sorted(set(range(len(p))) - set(got.values())):
             V = np.diag([0, 0, 100., 100.]); V[:2, :2] = R[b]; self.live.append(dict(post=(np.array([*xy[b], 0, 0.]), V), last=t)); out.append((self.live[-1], b))
