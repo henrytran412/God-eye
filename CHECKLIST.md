@@ -9,7 +9,7 @@
 | By the end of | Strict 3D, offline | Strict 3D, live-style | Night cars found | Also reached |
 |---|---:|---:|---:|---|
 | 23 December | 27.5 | 21.9 | 35 | About 250 ms per frame, as a batch job |
-| **31 December, reached** | **35.7** | 21.9, no new live version yet | **66** | Box fitting 257 → 108 ms per frame. New dataset passed its entry check |
+| **31 December, reached** | **35.7** | **22.9**, below the goal | **66** offline, **57** live | New dataset passed its entry check |
 | 3 January | 30 | 25 | 35 | The two LiDARs agree within 10 cm |
 | 10 January | 32 | 27 | 45 | New dataset passed its entry check |
 | **17 January, freeze** | **34** | **29** | **50** | Views found per vehicle: 48 → 55 |
@@ -64,8 +64,9 @@ Of the night cars our camera never proposes, 84% are inside the second camera's 
 
 - [x] Add a ready-trained LiDAR detector (T4). *Averaging its boxes with ours failed (#15). Letting it find cars that our own fit then places passed: night cars found 35 → 66 (#18). Letting it vote on our boxes failed its check (#20).*
 - [x] Combine the parts that passed, offline. *Two additions to T4b missed their marks (#27), so T4b is the offline candidate for the freeze.*
-- [ ] Build the live-style version with both LiDARs and the detector's cars.
-- [ ] Try a newer image detector (T5).
+- [x] Build the live-style version with both LiDARs and the detector's cars. *Night cars found 34 → 57, but one mark is missed and strict 3D stays at 22.9. #31*
+- [ ] Bring the live-style version closer to the offline one, without labels.
+- [ ] Try a newer image detector (T5). *RF-DETR finds 5 points more cars in darkened source pictures (#29). Whether it helps here is open.*
 - [x] Handle cars cut off by the image edge (T6). *Dropped before building: with both LiDARs it could bring at most 2.2 points. #26*
 - [ ] Rescue good boxes with a low score (T7). *A related idea, a better order of the boxes, failed three times (#20, #26). Ask again at the second intersection.*
 - [ ] By Sunday 17 January: choose the final version by a rule written down before the last scores, and freeze it.
