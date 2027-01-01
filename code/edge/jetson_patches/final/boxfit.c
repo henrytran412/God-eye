@@ -37,6 +37,21 @@ static double at(double *v, int lo, int n, double p) {
     return t < .5 ? a + (b - a) * t : b - (b - a) * (1 - t);
 }
 
+/* the 5th and 95th percentile of v, as at() gives them. With few points both lie among the few smallest and largest, found in one pass. */
+static void ends(double *v, int n, double *lo, double *hi) {
+    double k = (n - 1) * .05, K = (n - 1) * .95, a[10], b[10];
+    const int i = (int)k, I = (int)K, m = i + 2, M = n - I;
+    if (n < 24 || m > 10 || M > 10) { *lo = at(v, 0, n, .05); *hi = at(v, i, n, .95); return; }
+    for (int j = 0; j < 10; j++) { a[j] = INFINITY; b[j] = -INFINITY; }
+    for (int j = 0; j < n; j++) {
+        double x = v[j]; int p;
+        if (x < a[m - 1]) { for (p = m - 1; p > 0 && a[p - 1] > x; p--) a[p] = a[p - 1]; a[p] = x; }
+        if (x > b[M - 1]) { for (p = M - 1; p > 0 && b[p - 1] < x; p--) b[p] = b[p - 1]; b[p] = x; }
+    }
+    double t = k - i, T = K - I, c = a[i], d = a[i + 1], C = b[M - 1], D = b[M - 2];
+    *lo = t < .5 ? c + (d - c) * t : d - (d - c) * (1 - t); *hi = T < .5 ? C + (D - C) * T : D - (D - C) * (1 - T);
+}
+
 /* M: rows K[0] R, K[1] R, R[2] (3 x 3) and their offsets (3): u = row0 / depth, v = row1 / depth, depth = row2 */
 typedef struct { const double *M; double W, H; } Cam;
 
@@ -75,53 +90,95 @@ static double side(const Side *s, double x, double y, double margin, double fsd,
     return ((p < 0 ? front : back) - margin) / fsd;
 }
 
+/* Four numbers at once, for bounds only: every winner is computed again in double precision.
+   A cost -log(A exp(-h) + B) is min(h - log A, -log B) - log(1 + exp(-d)), with d the distance of the two; the last term is never above MORE(d). */
+#define MORE(d, one) (.6931472f * (one) / ((one) + (d) * (.7213f + .3f * (d))))
+typedef float F4 __attribute__((vector_size(16)));
+typedef int I4 __attribute__((vector_size(16)));
+static inline F4 pick(I4 m, F4 a, F4 b) { return (F4)((m & (I4)a) | (~m & (I4)b)); }
+static inline F4 low4(F4 a, F4 b) { return pick(a < b, a, b); }
+static inline F4 high4(F4 a, F4 b) { return pick(a > b, a, b); }
+static inline F4 all4(float v) { return (F4){v, v, v, v}; }
+
+/* Adds to o[i] a lower bound of one side's cost at the places (gx[i], gy[i]) around (x, y); .01 covers the rounding.
+   Returns 0 if a place lies so close to the line through the sensor that single precision cannot tell the near side. */
+static int bounds(const Side *s, double x, double y, const F4 *gx, const F4 *gy, int n4, double margin, double fsd, double in, double la, double lb, F4 *o) {
+    const double p0 = x * s->ax + y * s->ay, slack = .01;
+    const F4 ax = all4(s->ax), ay = all4(s->ay), p1 = all4(p0), front = all4(p0 + s->half - s->hi), back = all4(s->lo - (p0 - s->half)), m = all4(margin), k = all4(1 / fsd), half = all4(.5f), one = all4(1), i0 = all4(in - .01), a0 = all4(la - slack), b0 = all4(lb - slack), zero = all4(0);
+    F4 close = all4(1e9f);
+    for (int i = 0; i < n4; i++) {
+        F4 g = gx[i] * ax + gy[i] * ay, p = p1 + g, f = front + g, b = back - g; I4 behind = p < zero;
+        F4 r = (pick(behind, f, b) - m) * k, far = low4(pick(behind, b, f), zero) * k, h = half * r * r;
+        F4 e = h + a0, d = e - b0; o[i] += half * far * far + pick(r > zero, low4(e, b0) - MORE(high4(d, -d), one), h + i0); close = low4(close, high4(p, -p));
+    }
+    for (int j = 0; j < 4; j++) if (close[j] < 1e-4f) return 0;
+    return 1;
+}
+
+/* A lower bound of the 2D edges' cost at (x, y), or infinity if a corner is too close to the camera. tu, tv, tz: turn, by column. */
+static double edges(const Cam *c, double x, double y, const F4 *tu, const F4 *tv, const F4 *tz, int n4, const double *q, const double *sd, int hard, double ea, double eb) {
+    const double *M = c->M;
+    const F4 a = all4(M[0] * x + M[1] * y), b = all4(M[3] * x + M[4] * y), d = all4(M[6] * x + M[7] * y), zero = all4(0), W = all4(c->W - 1), H = all4(c->H - 1), near = all4(.4999f);
+    F4 u0 = W, v0 = H, u1 = zero, v1 = zero, z0 = all4(1e9f); double e[4] = {1e9, 1e9, -1e9, -1e9}, cost = 0, z = 1e9;
+    for (int k = 0; k < n4; k++) {
+        F4 z = d + tz[k], i = all4(1) / high4(z, near), u = low4(high4((a + tu[k]) * i, zero), W), v = low4(high4((b + tv[k]) * i, zero), H);
+        u0 = low4(u0, u); u1 = high4(u1, u); v0 = low4(v0, v); v1 = high4(v1, v); z0 = low4(z0, z);
+    }
+    for (int j = 0; j < 4; j++) { e[0] = fmin(e[0], u0[j]); e[1] = fmin(e[1], v0[j]); e[2] = fmax(e[2], u1[j]); e[3] = fmax(e[3], v1[j]); z = fmin(z, z0[j]); }
+    if (z < .4999) return INFINITY;
+    for (int r = 0; r < 4; r += 1 + hard) { double h = fmax(fabs(e[r] - q[r]) - .02, 0) / sd[r]; h = .5 * h * h + ea; cost += (h < eb ? h : eb) - MORE(fabs(h - eb), 1); }
+    return cost;
+}
+
 /* best: x, y, yaw, in and out. q: 2D box, sd: spread of its edges. margin, fsd: the near side's margin and spread.
    lean: nl rows heading, spread, weight (fusefit.heading_cost). hard: only the left and right edge count.
    Near-side costs need exp and log. They lie within log 2 below cap = min(r^2 / 2 - log A, -log B), so most places are ruled out without them. */
 #define GRID (25 * 25)
+#define GRID4 ((GRID + 3) / 4)
+#define LOW(a, i) (((const float *)low4_[a])[i])
 void fuse(const double *pts, int n, const double *q, const double *sd, double z, double w, double l, const double *S, int ns,
           const double *M, double W, double H, double margin, double fsd, double missf, double misse, const double *lean, int nl, int hard, double *best) {
     static const double span[3] = {3., .3, .1}, step[3] = {.25, .1, .025}, y0[3] = {0, -5, -1}, dy[3] = {5, 1.25, .5};
     static const int nx[3] = {25, 7, 9}, na[3] = {36, 9, 5};
     const Cam cam = {M, W, H};
     const double in = .92 - log(1 - missf), la = -log((1 - missf) / 2.5066), lb = -log(missf / (4 / fsd)), floors = (hard ? -2 : -4) * log((1 - misse) / 2.5066 + misse / 20.);      /* floors: the least the 2D edges can cost */
-    double top = INFINITY, turn[36][3 * MAXC], *v = malloc((n + 36 * GRID) * sizeof *v), *low = v + n;      /* low: lower bound of the side costs */
+    double top = INFINITY, turn[36][3 * MAXC], *v = malloc(n * sizeof *v);
+    const double ea = -log((1 - misse) / 2.5066), eb = -log(misse / 20.);      /* as la and lb, for the 2D edges */
+    F4 low4_[36][GRID4], gx[GRID4], gy[GRID4], tu[36][MAXC / 4], tv[36][MAXC / 4], tz[36][MAXC / 4]; const int ns4 = (ns + 3) / 4;      /* low4_: lower bound of the side costs */
     Side sides[36][2]; double prior[36], sum = 0;
     for (int i = 0; i < nl; i++) sum += lean[3 * i + 2];
     for (int g = 0; g < 3; g++) {
         const int A = na[g], N = nx[g], NN = N * N;
-        double X[GRID], Y[GRID], value = INFINITY, cap = INFINITY, least = INFINITY; int win = -1, first = 0;
-        for (int i = 0; i < NN; i++) { X[i] = best[0] + (-span[g] + (i / N) * step[g]); Y[i] = best[1] + (-span[g] + (i % N) * step[g]); }
+        const int N4 = (NN + 3) / 4; double X[GRID], Y[GRID], value = INFINITY, least = INFINITY; float cap = INFINITY; int win = -1, first = 0;
+        for (int i = 0; i < NN; i++) { X[i] = best[0] + (-span[g] + (i / N) * step[g]); Y[i] = best[1] + (-span[g] + (i % N) * step[g]); ((float *)gx)[i] = X[i] - best[0]; ((float *)gy)[i] = Y[i] - best[1]; }
         for (int a = 0; a < A; a++) {
-            double yaw = best[2] + (y0[g] + a * dy[g]) * (M_PI / 180), c = cos(yaw), s = sin(yaw), *o = low + a * NN;
+            double yaw = best[2] + (y0[g] + a * dy[g]) * (M_PI / 180), c = cos(yaw), s = sin(yaw); F4 *o = low4_[a];
             turned(M, S, ns, yaw, z, turn[a]);
+            for (int k = 0; k < 4 * ns4; k++) { const double *t = turn[a] + 3 * (k < ns ? k : ns - 1); ((float *)tu[a])[k] = t[0]; ((float *)tv[a])[k] = t[1]; ((float *)tz[a])[k] = t[2]; }
             double p = 0;
             for (const double *t = lean; t < lean + 3 * nl; t += 3) {
                 double d = fmod(yaw - t[0] + M_PI / 2, M_PI); if (d < 0) d += M_PI;
                 d = (d - M_PI / 2) / t[1]; p += t[2] / sum * exp(-.5 * d * d) / (t[1] * 2.5066);
             }
             prior[a] = nl ? -log(.9 * p + .1 / M_PI) : 0;
-            for (int i = 0; i < NN; i++) o[i] = prior[a];
+            for (int i = 0; i < N4; i++) o[i] = all4(prior[a]);
             for (int k = 0; k < 2; k++) {
                 Side *t = &sides[a][k]; *t = (Side){k ? -s : c, k ? c : s, (k ? w : l) / 2, 0, 0};
                 for (int i = 0; i < n; i++) v[i] = pts[2 * i] * t->ax + pts[2 * i + 1] * t->ay;
-                t->lo = at(v, 0, n, .05); t->hi = at(v, (int)((n - 1) * .05), n, .95);
-                for (int i = 0; i < NN; i++) {
-                    double far, r = side(t, X[i], Y[i], margin, fsd, &far), h = .5 * r * r, far2 = .5 * far * far, e = h + la;
-                    o[i] += far2 + (r > 0 ? (e < lb ? e : lb) - .6931471805599454 : h + in);
-                }
+                ends(v, n, &t->lo, &t->hi);
+                if (!bounds(t, best[0], best[1], gx, gy, N4, margin, fsd, in, la, lb, o)) for (int i = 0; i < N4; i++) o[i] = all4(-1e9f);
             }
-            for (int i = 0; i < NN; i++) if (o[i] < cap) { cap = o[i]; first = i * A + a; }
+            for (int i = 0; i < NN; i++) if (LOW(a, i) < cap && LOW(a, i) > -1e8f) { cap = LOW(a, i); first = i * A + a; }
         }
 #define COST(k, c) do { c = 0; for (int s_ = 0; s_ < 2; s_++) { double far, r = side(&sides[(k) % A][s_], X[(k) / A], Y[(k) / A], margin, fsd, &far); \
                         c += (r > 0 ? nll(r, missf, 4 / fsd) : .5 * r * r + in) + .5 * far * far; } c += prior[(k) % A]; } while (0)
         COST(first, least);                                         /* the cheapest sides: exact among those whose bound allows it */
-        for (int a = 0; a < A; a++) for (int i = 0; i < NN; i++) if (low[a * NN + i] < least) { double c; COST(i * A + a, c); if (c < least || (c == least && i * A + a < first)) { least = c; first = i * A + a; } }
+        for (int a = 0; a < A; a++) for (int i = 0; i < NN; i++) if (LOW(a, i) < least) { double c; COST(i * A + a, c); if (c < least || (c == least && i * A + a < first)) { least = c; first = i * A + a; } }
         for (int t = -1; t < A * NN; t++) {
-            int k = t < 0 ? first : (t % NN) * A + t / NN; double c, e[4];
-            if (t >= 0 && (low[t] >= least + 17.2 || low[t] + floors > value + 1e-9)) continue;
+            int a = t < 0 ? first % A : t / NN, i = t < 0 ? first / A : t % NN, k = i * A + a; double c, e[4];
+            if (t >= 0 && (LOW(a, i) >= least + 17.2 || LOW(a, i) + floors > value + 1e-9 || LOW(a, i) + edges(&cam, X[i], Y[i], tu[a], tv[a], tz[a], ns4, q, sd, hard, ea, eb) > value + 1e-9)) continue;
             COST(k, c);
-            if (!(c < least + 17.2) || c + floors > value + 1e-9 || !extent(&cam, X[k / A], Y[k / A], turn[k % A], ns, e)) continue;
+            if (!(c < least + 17.2) || !extent(&cam, X[i], Y[i], turn[a], ns, e)) continue;
             for (int r = 0; r < 4; r += 1 + hard) c += nll((e[r] - q[r]) / sd[r], misse, 20.);
             if (c < value || (c == value && k < win)) { value = c; win = k; }
         }

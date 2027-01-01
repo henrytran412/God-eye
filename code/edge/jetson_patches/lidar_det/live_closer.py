@@ -18,6 +18,7 @@ import os
 import pickle
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -33,6 +34,7 @@ PATH, OLD = 3., 2.2                                         # metres of way for 
 REACH = 3.                                                  # metres: how near an earlier driver must have passed (headings.py)
 SPREAD, AGREE = np.deg2rad(5.8), np.deg2rad(15)             # spread of drivers at one place (headings.py); when two directions are the same
 DRIVES = 2.                                                 # m/s, as in assemble.py
+CARS = ThreadPoolExecutor(int(os.environ.get("CAR_THREADS", 4)))                # the cars of one frame do not depend on each other, and boxfit.c runs outside Python's lock
 TRUST = .4                                                  # the output filter's noise for a LiDAR fit, as a share of the tracker's
 
 
@@ -134,48 +136,48 @@ class Closer(S.Live):
 
     def near(self, P, x, grow):
         """Row numbers of the points P in the box x, made larger by grow on each side."""
-        return self.room[:S.C.inside(P.ctypes.data, len(P), x[0], x[1], x[6], x[4] / 2 + grow, x[3] / 2 + grow, self.room.ctypes.data)]
+        room = np.empty(len(P), np.int32); return room[:S.C.inside(P.ctypes.data, len(P), x[0], x[1], x[6], x[4] / 2 + grow, x[3] / 2 + grow, room.ctypes.data)]
 
     def refit(self, P, D, F, L):
         """refit.refit: the detector's cars D fitted to the points P, as rows of propose.py. F, L: our boxes and their labels."""
-        out, free = [], np.ones(len(P), bool)
+        free = np.ones(len(P), bool)
         for f in F[np.isin(L, (M.CAR, 1, 3))].astype(float):
             free[self.near(P, f, .5)] = False
-        for x, new in zip(D.astype(float), M.new_cars(D, F, L)):
+
+        def one(x, new):
             k = self.near(P, x, M.GROW); Q = P[k[free[k]] if new else k]; got = None
             for C in (Q[~self.still(Q)], Q) if len(Q) else ():
                 if got is None and len(C) >= 5:
                     got = S.cluster(C, self.road, 0.)
             if got is None:
-                continue
+                return None
             V = M.side_view(x); q = fusefit.extents(x[:1], x[1:2], x[2], x[6:7], *x[3:6], KV, V, M.WHV)[0][0]
             b = S.fuse(got[0], q, np.float32(got[1]), (T.CAR_W, T.CAR_L, T.CAR_H), S.rows(KV, V), M.WHV, [(x[6], M.SPREAD, 1.)], True)
             if np.hypot(*(b[:2] - x[:2])) < M.MAX_CAR:
-                n, iou, r = len(got[0]), M.agreement(b, x), np.zeros(19); r[:7], r[9], r[11], r[12] = b, x[9] * np.sqrt(iou) * (.5 + .5 * min(n / 10, 1)), n, iou; out.append(r)
-        return np.array(out, np.float32).reshape(-1, 19)
+                n, iou, r = len(got[0]), M.agreement(b, x), np.zeros(19); r[:7], r[9], r[11], r[12] = b, x[9] * np.sqrt(iou) * (.5 + .5 * min(n / 10, 1)), n, iou; return r
+        return np.array([r for r in CARS.map(one, D.astype(float), M.new_cars(D, F, L)) if r is not None], np.float32).reshape(-1, 19)
 
     def boxes(self, t, pts, boxes2d):
         """Live.step up to the second pass, led by the heading. Returns ranked rows of propose.py and a heading or None for each."""
         pts = np.ascontiguousarray(pts, float); assert pts.ndim == 2 and pts.shape[1] == 3, "points must be x y z"
         self.sweeps = {s: v for s, v in self.sweeps.items() if t - s <= .35}; self.sweeps[t] = pts; self.room = np.empty(max(map(len, self.sweeps.values())), np.int32)
         self.low, uv = S.percentile(pts, 2, .05), np.empty((len(pts), 2)); n = S.C.project(pts.ctypes.data, len(pts), self.M.ctypes.data, *self.WH, self.room.ctypes.data, uv.ctypes.data)
-        k, (u, v), cars, a, out, heads = self.room[:n].copy(), uv[:n].T.copy(), [], [], [], []
-        for x1, y1, x2, y2, conf in boxes2d:
-            mx, my = .08 * (x2 - x1), .08 * (y2 - y1); Q = pts[k[(u >= x1 + mx) & (u <= x2 - mx) & (v >= y1 + my) & (v <= y2 - my)]]; fits, got = {}, S.cluster(Q, self.road, self.low) if len(Q) >= 5 else None
-            r = self.row(got, fits, (x1, y1, x2, y2), conf, Q, ()); cars.append((None if r is None else len(a), Q, fits, got, (x1, y1, x2, y2), conf))
-            if r is not None:
-                a.append(r)
-        links, lean = self.links(t, np.array(a, np.float32).reshape(-1, 19))
-        for j, Q, fits, whole, b2, conf in cars:
+        k, (u, v) = self.room[:n].copy(), uv[:n].T.copy()
+
+        def first(box):
+            x1, y1, x2, y2, conf = box; mx, my = .08 * (x2 - x1), .08 * (y2 - y1); Q = pts[k[(u >= x1 + mx) & (u <= x2 - mx) & (v >= y1 + my) & (v <= y2 - my)]]; fits, got = {}, S.cluster(Q, self.road, self.low) if len(Q) >= 5 else None
+            return self.row(got, fits, (x1, y1, x2, y2), conf, Q, ()), (Q, fits, got, (x1, y1, x2, y2), conf)
+        cars = list(CARS.map(first, boxes2d)); a = [r for r, _ in cars if r is not None]; number = iter(range(len(a))); links, lean = self.links(t, np.array(a, np.float32).reshape(-1, 19))
+
+        def second(j, Q, fits, whole, b2, conf):
             extra, moving, got = self.pooled(links.get(j, ())), Q[~self.still(Q)], None
             if len(moving) + len(extra) >= 5:
                 got = whole if not len(extra) and len(moving) == len(Q) else S.cluster(np.concatenate([moving, extra]), self.road, self.low)
             if got is None and len(Q) + len(extra) >= 5:
                 got = whole if not len(extra) else S.cluster(np.concatenate([Q, extra]), self.road, self.low)
-            best, prior = lean.get(j, (None, None)); r = self.row(got, fits, b2, conf, Q, extra) if got is None or not prior else self.led(got, b2, conf, Q, extra, prior)
-            if r is not None:
-                out.append(r); heads.append(best)
-        p = np.array(out, np.float32).reshape(-1, 19); k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); return p, heads
+            best, prior = lean.get(j, (None, None)); return self.row(got, fits, b2, conf, Q, extra) if got is None or not prior else self.led(got, b2, conf, Q, extra, prior), best
+        found = [(r, best) for r, best in CARS.map(second, *zip(*[(None if r is None else next(number), *c) for r, c in cars])) if r is not None] if cars else []; heads = [best for _, best in found]
+        p = np.array([r for r, _ in found], np.float32).reshape(-1, 19); k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); return p, heads
 
     def led(self, got, b2, conf, seen, extra, prior):
         """Live.row with headings (heading, spread, weight) that lead the fit."""

@@ -185,7 +185,7 @@ class Live:
         """The same car's points in the two sweeps before, moved to its place now."""
         out = []
         for s, shift, (x, y, w, l, yaw) in links:
-            Q = self.sweeps[s]; out.append(Q[self.room[:C.inside(Q.ctypes.data, len(Q), x, y, yaw, l / 2 + .5, w / 2 + .5, self.room.ctypes.data)]] + [*shift, 0])
+            Q = self.sweeps[s]; room = np.empty(len(Q), np.int32); out.append(Q[room[:C.inside(Q.ctypes.data, len(Q), x, y, yaw, l / 2 + .5, w / 2 + .5, room.ctypes.data)]] + [*shift, 0])
         return np.concatenate(out) if out else np.zeros((0, 3))
 
     def step(self, t, pts, boxes2d):
