@@ -5,7 +5,7 @@
 # LiDARs, and road and background maps from an earlier recording with both LiDARs (MAPS/road.pkl, MAPS/bg.pkl).
 # CFG dataset config; PRED the unchanged detector's outputs (only its non-car boxes are used); YOLO 2D boxes; DETS detect.py's boxes, made
 # with the same road map; NORTH, NORTH4 north points without and with intensity; FINAL the folder final/.
-# HEADS=0 leaves out the detector's headings. RUN runs the Python files (check_live.py cuts the input with it).
+# HEADS=1 adds the detector's headings to our own boxes: that failed its check and is not in version 10. RUN runs the Python files (check_live.py cuts the input with it).
 set -eu
 X=$(cd "$(dirname "$0")" && pwd); W=$OUT.work; I=$FINAL/inputs; RUN=${RUN:-python3 -W ignore}; mkdir -p "$W"
 export PYTHONPATH=$FINAL:$X:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1 LIDARS=both NORTH
@@ -13,7 +13,7 @@ P(){ $RUN "$FINAL/propose.py" "$CFG" --yolo "$YOLO" --size "$I/size_virtuallidar
 P --out "$W/base.props"
 $RUN "$FINAL/links.py" "$W/base.props" --causal --clip "$I/clip_virtuallidar.json" --out "$W/links.pkl"
 H=()
-if [ "${HEADS:-1}" = 1 ]; then
+if [ "${HEADS:-0}" = 1 ]; then
   $RUN "$X/live_heads.py" "$W/base.props" --dets "$DETS" --source "$SOURCE" --final "$FINAL" --out "$W/heads.pkl"; H=(--heads "$W/heads.pkl")
 fi
 P --links "$W/links.pkl" --bg "$MAPS/bg.pkl" "${H[@]}" --out "$W/boxes.props"
