@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Nine label-free attempts to recover a roadside 3D detector's cross-domain accuracy, what each tested, and why none worked.">
-<title>Nine Repairs, Zero Gain</title>
+<meta name="description" content="Nine interventions for a roadside 3D detector under domain shift. Only lowering the evaluator's score threshold gave target Car AP a small gain.">
+<title>Nine Interventions, One Small Car Gain</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -191,10 +191,10 @@ footer p{max-width:none; margin:0 0 7px}
 
 <header class="mast">
   <p class="eyebrow">Davidson Student Scholars · Roadside 3D perception · 19 Sep 2026</p>
-  <h1>Nine Repairs, Zero Gain</h1>
+  <h1>Nine interventions, one small Car gain</h1>
   <p class="standfirst">A detector trained at a Beijing intersection keeps 3% of its accuracy at a
-  German one. Nine label-free attempts to win that back, what each was testing, and why none of
-  them worked.</p>
+  German one. Of nine label-free attempts, only a lower evaluator score threshold raised
+  target Car AP, and the gain was small.</p>
   <p class="byline">
     <span><b>Thuc Bao Tran</b> · SJSU Computer Engineering</span>
     <span>Mentor <b>Prof. Kaikai Liu</b></span>
@@ -208,10 +208,10 @@ footer p{max-width:none; margin:0 0 7px}
       <span class="s">Same model, TUMTraf, unchanged</span></div>
     <div class="fig"><span class="n">2.30</span><span class="k">Best achieved</span>
       <span class="s">After nine interventions</span></div>
-    <div class="fig"><span class="n">+0.47</span><span class="k">Total gain</span>
-      <span class="s">And the source gains it too</span></div>
-    <div class="fig"><span class="n loss">0.00</span><span class="k">Net adaptation</span>
-      <span class="s">Nothing was domain-specific</span></div>
+    <div class="fig"><span class="n">+0.47</span><span class="k">Target Car AP change</span>
+      <span class="s">With a lower evaluator threshold</span></div>
+    <div class="fig"><span class="n loss">−0.05</span><span class="k">Source Car AP change</span>
+      <span class="s">With the same threshold change</span></div>
   </div>
 </header>
 
@@ -263,13 +263,14 @@ footer p{max-width:none; margin:0 0 7px}
   </table>
   </div>
 
-  <p><b>Perfect heading is worth 0.06 AP.</b> This overturned the project's own hypothesis, which
-  held that orientation was the fragile component. Heading really does degrade — yaw spread widens
-  from 12.4° to 22.3°, and vehicles within ±5° of true fall from 88% to 35% — it simply cannot move
-  the score on its own.</p>
+  <p><b>Perfect heading is worth 0.06 points of Car 3D AP at IoU 0.5</b> with INT8 on all
+  2,160 target frames. This overturned the project's hypothesis about orientation. In the
+  FP16 matched-vehicle comparison, the standard deviation of signed heading error rises
+  from 12.4° to 24.0°, and the share within ±5° falls from 88% to 28%.</p>
 
-  <p>The reason is in the last row. Fixing one axis buys almost nothing; fixing three buys 13.31.
-  <b>The failure is conjunctive.</b> Matched cars carry four errors simultaneously:</p>
+  <p>The last row shows what changes when three fields are fixed together. The gain is 13.31
+  points of Car 3D AP at IoU 0.5 on the same INT8 target run. The INT8 matched Car boxes
+  carry several errors simultaneously.</p>
 
   <div class="scroll">
   <table>
@@ -288,9 +289,14 @@ footer p{max-width:none; margin:0 0 7px}
   Pedestrian and Cyclist, judged at 0.25, stay on the right side of theirs. That is the whole class
   pattern, explained.</p>
 
-  <p>One hard ceiling sits above all of it. Even with every matched box made perfect, cross-domain
-  AP reaches only 14.10, because just <b>22.9%</b> of target objects get any prediction within 2.5 m,
-  against <b>76.5%</b> in-domain. Box quality cannot be repaired on objects that were never found.</p>
+  <p>The evaluator measures height along the camera axis, which points about 29° below horizontal
+  here, so errors along the ray and in height mix and can cancel in the 3D score.</p>
+
+  <p>Even with every matched Car box made perfect, moderate Car 3D AP at IoU 0.5 reached only
+  14.10 on all 2,160 INT8 target frames. Counting predictions of all classes with scores of
+  0.4 or higher and a labelled object within 2.5 m gives <b>22.9 nearby predictions per 100
+  labelled objects</b> on those target frames, against <b>76.5 per 100</b> on the 2,016 INT8
+  source validation frames.</p>
 </section>
 
 <section>
@@ -311,7 +317,7 @@ footer p{max-width:none; margin:0 0 7px}
         be built by hand: the converter had left the target's train file empty, so the config was
         about to calibrate on the very frames it scored.</p>
         <div class="outcome">
-          <span class="chip dead">Made it worse</span>
+          <span class="chip dead">Car down, Pedestrian up</span>
           <span class="res">Car <span class="v">1.83</span><span class="to">→</span><span class="v dn">0.15</span></span>
           <span class="res" style="color:var(--faint)">Pedestrian 43.11 → 47.34</span>
         </div>
@@ -343,11 +349,11 @@ footer p{max-width:none; margin:0 0 7px}
         median detection score is <span class="mono">0.987</span>. On the target the median is
         <span class="mono">0.286</span>, so that same cut discards <b>64%</b> of predictions against
         10% at the source. It looked like free recall.</p>
-        <p class="why">Swept 0.45 → 0.01 on <em>both</em> domains. Car gained 0.47 and plateaued — but
-        the source gained just as much (Pedestrian +1.10 source against +0.14 target). The hidden
-        predictions are genuinely false positives.</p>
+        <p class="why">At 0.20 instead of 0.45, target Car 3D AP at IoU 0.5 rose by 0.47 and
+        source Car fell from 69.70 to 69.65. At IoU 0.25, source Pedestrian rose by 1.10 points of
+        3D AP against 0.14 on the target, and source Cyclist rose by 1.23 against 0.84 on the target.</p>
         <div class="outcome">
-          <span class="chip marg">Best result — but not adaptation</span>
+          <span class="chip marg">Small target Car gain</span>
           <span class="res">Car <span class="v">1.83</span><span class="to">→</span><span class="v up">2.30</span></span>
         </div>
       </div>
@@ -414,11 +420,21 @@ footer p{max-width:none; margin:0 0 7px}
         fused features everywhere — which would look exactly like this failure.</p>
         <p class="why">Projecting ground-truth centres through the stored calibration: 100% land in
         front of the camera in both domains, 96.5% on the image for the source and 84.2% for the
-        target. Sound. It did surface a real gap nobody had quantified — the target lens is
+        target. We read that as sound; the check could not see a pixel-level error, and that
+        conclusion is withdrawn. It did surface a real gap nobody had quantified — the target lens is
         <b>1.69× wider</b> (focal 1293 against 2183), with objects at 31.6 m median depth against
         68.3 m.</p>
+        <p class="why">A later label-free check found that the calibration shipped with TUMTraf is
+        wrong for the scored recordings: at night the images are magnified by about 6% against the
+        same file, putting objects near the edges 50 to 60 px off, and by day LiDAR projects about 8
+        to 18 px too low (<a href="https://github.com/henrytran412/God-eye/tree/main/results_jetson/teacher/exp/calibration">method</a>).
+        Correcting it, a test outside the nine, does not recover the detector. On 1,620 INT8 frames,
+        Car 3D AP at IoU 0.5 goes from 1.83 to 0.19, BEV AP from 3.69 to 0.94 and centre-distance AP
+        from 6.45 to 3.96, and night stays at 0.00 in 3D. Why it is worse by day is open. KITTI "Car"
+        (3D and BEV) includes trucks and buses, about 30% of its labels (2,445 of 8,030);
+        centre-distance AP counts cars only.</p>
         <div class="outcome">
-          <span class="chip flat">Calibration is sound</span>
+          <span class="chip flat">"Sound" withdrawn</span>
           <span class="res" style="color:var(--faint)">Diagnostic, not a repair</span>
         </div>
       </div>
@@ -436,7 +452,7 @@ footer p{max-width:none; margin:0 0 7px}
         near +0.49.</b> Car and Pedestrian decline monotonically as the cloud rises; the curve tracks
         how many points survive the crop, not label alignment.</p>
         <div class="outcome">
-          <span class="chip flat">Converter cleared</span>
+          <span class="chip flat">No z offset</span>
           <span class="res" style="color:var(--faint)">Best 2.08 against a 1.73 control, on 400 frames</span>
         </div>
       </div>
@@ -525,25 +541,27 @@ footer p{max-width:none; margin:0 0 7px}
   <p class="lede">Best Car AP after nine attempts: <b class="mono">2.30</b>, from a baseline of
   <b class="mono">1.83</b>, against <b class="mono">69.70</b> in-domain.</p>
 
-  <p>And the one positive is not adaptation. Lowering the evaluator's operating point helps the
-  source domain as much as the target, which makes it threshold tuning that was available all along
-  and has nothing to do with domain shift. <b>The net domain-specific improvement from nine
-  label-free interventions is zero.</b></p>
+  <p>Lowering the evaluator's threshold gave the only Car gain on the 1,620-frame target split.
+  Source Car fell slightly at the same threshold, while source Pedestrian and Cyclist gained
+  more than on the target. Target recalibration separately improved Pedestrian 3D AP at IoU 0.25
+  from 43.11 to 47.34 on that split.</p>
 
   <p>The diagnosis explains why, and predicts it. The failure is conjunctive: four axes degrade
   moderately at once, and no intervention that leaves the weights untouched moves more than one of
   them. Nothing in the input space crosses an IoU threshold that needs three fixed simultaneously.</p>
 
-  <p>Two things survive as measured domain differences that no input patch can reach — a 1.69×
-  focal-length gap feeding a camera branch the model cannot run without, and a recall collapse from
-  76.5% to 22.9% that caps every box-quality repair at 14.10 regardless of how good the boxes get.</p>
+  <p>Two measured differences remain. The target lens is 1.69× wider, and the count of INT8
+  predictions within 2.5 m of a labelled object falls from 76.5 to 22.9 per 100 labelled
+  objects. That count includes all classes at scores of 0.4 or higher, across 2,016 source
+  validation frames and all 2,160 target frames.</p>
 
   <div class="note">
     <p><b>The negative results are the result.</b> Each attempt was designed to be falsifiable and
     several were designed specifically to catch our own pipeline rather than the domains. The
-    ground-plane sweep was built to expose a converter bug and instead cleared it; the density test
-    ran on the source so the control could not be confounded; the operating-point sweep ran on both
-    domains, which is what exposed its own gain as generic. The cross-dataset measurement stands.</p>
+    ground-plane sweep was built to expose a converter z bug and found none; the density test
+    ran on the source so the control could not be confounded. The operating-point sweep measured
+    how each class responded on both domains. The cross-dataset numbers were measured with the
+    dataset's shipped calibration, which is wrong; correcting it does not recover the detector.</p>
   </div>
 </section>
 
@@ -553,9 +571,9 @@ footer p{max-width:none; margin:0 0 7px}
 
   <ol class="steps">
     <li><b>Recall before box quality</b>
-      <span class="m">Perfect boxes on everything currently detected reach only 14.10, because 77% of
-      objects are never found. Until detection improves, every box-refinement method is capped at a
-      fifth of source performance. This orders the whole programme.</span></li>
+      <span class="m">On all 2,160 INT8 target frames, about 79% of labelled objects across all
+      classes had no prediction scoring 0.4 or higher within 2.5 m. Perfecting the matched Car
+      boxes reached only 14.10 moderate Car 3D AP at IoU 0.5 on those frames.</span></li>
 
     <li><b>Fine-tune the regression heads on pseudo-labels, backbone frozen</b>
       <span class="m">The cheapest intervention that touches weights, and the only kind that can move
