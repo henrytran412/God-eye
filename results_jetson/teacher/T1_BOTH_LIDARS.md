@@ -25,7 +25,7 @@ Cars only, 0 to 100, higher is better. "Found" is the share of labelled cars fou
 | | Strict 3D | BEV | Centre distance | Found |
 |---|---:|---:|---:|---:|
 | South LiDAR, `k01_no_seeds` (reference) | 27.45 | 49.36 | 48.67 | 65.3 |
-| North LiDAR, `t1_north` | 28.65 | 47.87 | 47.37 | 66.3 |
+| North LiDAR, `t1_north` | 28.65 | 47.87 | 47.37 | 66.2 |
 | **Both, `t1_both`** | **35.55** | **60.57** | **49.78** | **67.3** |
 
 | | Strict 3D, day | Strict 3D, night | BEV, day | BEV, night | Found, day | Found, night |
@@ -151,11 +151,11 @@ A Codex agent that had not written the code reviewed it and called the 27.45 to 
 |---|---|
 | The north-only rule favours versions that use the north LiDAR | **True.** It adds 1.0 point of strict 3D to the south version and 2.1 to both LiDARs. That is why every comparison above is shown with and without the rule. The verdict on strict 3D is the same |
 | A north-only label could take a box that belongs to a normal car, and the order of the labels could matter | Possible in a made-up case, but it does not happen here. In strict 3D and BEV no excused box overlaps a normal car by half; the largest overlap is 0.24. With the labels in reverse order, strict 3D and BEV of all three versions are the same to two decimals |
-| Centre distance can excuse a false alarm close to a normal car | It happens for 9 of the 740 boxes excused in `t1_both`, 5 in `t1_north` and 4 in `k01_no_seeds`. Counting them as false alarms changes centre distance by 0.02 or less |
+| Centre distance can excuse a false alarm close to a normal car | It happens for 9 of the 740 boxes excused in `t1_both`, 5 in `t1_north` and 4 in `k01_no_seeds`. Close means within 1.5 m. Counting them as false alarms changes centre distance by 0.023 at most |
 | A car box on a truck is not punished | True, and the same for every version. The number of such boxes is not reported yet |
 | "2-4 cm" says little, because the test left out poor matches | True. The table above now counts matches up to 1.5 m |
 | "28 ms" hides the night | True. The gaps are now given per recording |
-| "Without any single vehicle" covers strict 3D only | True. It was not done for BEV or centre distance |
+| "Without any single vehicle" covers strict 3D only | It was done for strict 3D and BEV (above), not for centre distance |
 
 ## What this means
 
