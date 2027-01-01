@@ -8,6 +8,7 @@
 
 - **It is above the plan's live targets for 3 January (25) and 10 January (27)**, and 0.6 below the one for 17 January (29).
 - **The gain is by day.** At night strict 3D stays where it was (51.7 to 51.0).
+- **With the common evaluator the gain is smaller and less certain:** +2.5 in 3D, shown with blocks of 2 s only. The marks were set for the checked scorer.
 - **Offline is still better:** T4b has 35.70.
 - **These are development results.** The repairs were chosen without labels, but on the same frames that were scored.
 
@@ -64,6 +65,8 @@ Against December's version all three gains also hold without excused cars. So ve
 | Version 10 | 17.94 | 45.52 | 53.04 |
 | **Version 12** | **20.46** | **46.67** | **53.88** |
 | T4b (offline) | 30.13 | 52.74 | 55.73 |
+
+With this evaluator the gain in strict 3D is smaller and less certain: +2.52, above zero with blocks of 2 s (+0.26 to +5.14), but not shown with 5 s (-0.52 to +5.78) or 10 s (-0.95 to +6.18). Without excused cars it is the same picture (+2.40; 2 s: +0.20 to +4.89). BEV (+1.14) and centre distance (+0.84) are not shown at any block length; without excused cars centre distance (+1.17) is shown at 2 and 5 s. No mark was set for this evaluator. It counts every box without a confidence cut, the checked scorer only those above 0.45.
 
 **The measure without labels was a better guide than we had expected.** From December's version to version 10 it had risen by 14.7 points, and strict 3D by only 1.1. So I had written down before the score that the mark of +2 might be missed. This time the measure rose by 12.3 and strict 3D by 5.5. It was wrong in one point: it promised a large gain at night from one car, and strict 3D at night did not rise.
 
