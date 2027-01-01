@@ -59,9 +59,9 @@ Right: BEV IoU 0.5 with a car, one to one.
 - **"Still background" gives CPD what we use too,** that the sensors stand still. A cell counts only if it is still by day and at night, so waiting cars stay. In 619 of our own boxes, no more than half of the points were lost in any, and in total 100% stayed.
 - **Tracking could not be tuned,** because DAIR has single sweeps.
 
-**What the adaptation brought:** nearly twice as many cars found (13.3% to 25.0%, shown with 2 and 5 s blocks, just missed with 10 s) and +7.0 in centre distance (shown). It did not bring better boxes: of the boxes on a car, 20% are right in 3D (47% before), because they are 0.48 m too narrow (median).
+**What the adaptation brought:** nearly twice as many cars found (13.3% to 25.0%, shown with 2 and 5 s blocks, just missed with 10 s) and +7.0 in centre distance (shown). It did not bring better boxes: where it finds a car, 21% of the boxes are right in 3D (47% before), because they are 0.48 m too narrow (median). Counted per labelled sighting with a box within 2 m, best overlap. Counted per box of CPD, with the nearest car within 2 m, it is 19% (47% before).
 
-**Why DAIR promised more than we got.** Thinned DAIR has the same density as our clouds, but not as few points on the cars. At 30-45 m a car has 109 points there and 35 here by day, and shows 1.28 m of its height there and 0.76 m here. 41% of the day cars are still taken for small objects. This also holds for other checks on thinned DAIR: they are easier than our junction.
+**Why DAIR promised more than we got.** Thinned DAIR has the same density as our clouds, but not as few points on the cars. At 30-45 m a car has 109 points there and 35 here by day, and shows 1.28 m of its height there and 0.76 m here (label box widened by 0.1 m on each side, without its lowest 0.2 m). 41% of the day cars are still taken for small objects. This also holds for other checks on thinned DAIR: they are easier than our junction.
 
 ## Is the comparison fair?
 
@@ -70,11 +70,11 @@ Right: BEV IoU 0.5 with a car, one to one.
 - **Made-up road** with our beams: all four cars found, in 34 to 40 of 40 sweeps, with a median place error of 0.03 to 0.21 m.
 - **40 DAIR training sweeps:** 52% of its boxes are right at 3D IoU 0.5 (28% in the paper, on Waymo). It finds 72% of the vehicles within 30 m and 65% at 30-50 m, but none beyond 70 m.
 - **On our junction** its boxes lie within 0.2 m of ours in the median, and the road height fits.
-- **Where CPD finds a car, its box is nearly as good as ours:** 80% are right in BEV (ours 85%) and 47% in 3D (ours 57%).
+- **Where CPD finds a car, its box is nearly as good as ours:** 80% are right in BEV (ours 85%) and 47% in 3D (ours 57%). Counted per labelled sighting with a box within 2 m, best overlap.
 
 **Why it finds so few with the published settings** (looked at after the score, with labels)
 
-- **Few points.** A car at 30-45 m has 39 points from both LiDARs by day (median), and they cover about 0.7 m of its height.
+- **Few points.** A car at 30-45 m has 39 points from both LiDARs by day (median), and they cover about 0.7 m of its height. Here the label box is widened by 0.15 m on each side, without its lowest 0.15 m. With the tighter box used above it is 35 points, on the same 391 day sightings.
 - **CPD then takes it for a small object.** Its rule calls everything up to 0.8 m tall "small". This happens to 62% of the day cars. Another 23% by day and 51% at night get no group of points at all.
 - **Even with perfect naming** it could reach about 72% of the sightings at most. It found 16% at any score, our best version 78%.
 
