@@ -60,7 +60,7 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | **3** `t4_combo` | Average our positions with a PointPillars trained on DAIR | Strict 3D shown, also without any one vehicle | 18.87 / 68.31 / 58.19 | – | **Failed,** strict 3D shown worse | #15 |
 | **4** the vote | PointPillars only changes the order of our boxes | First a check on DAIR: order at least 0.03 AUC better | *35.20 / 68.45 / 53.76* | – | **Failed its check** (+0.003). Never scored officially. The numbers are from a diagnosis with labels before the rule, and count as a used version | #17, #20 |
 | **5** `t4b` | PointPillars finds cars, our own fit places them. Against version 1 | Strict 3D not shown worse and at most 0.5 lower. Centre distance and night cars found both shown better, in both scorings | **35.70 / 62.86 / 55.76** | **65.8** | **Passed.** Strict 3D does not rise | #18 |
-| **6** `t2_south2` | The second camera. Against version 1 | Night cars found +5, two vehicles never found before, strict 3D and BEV at most 0.5 lower | 35.35 / 60.29 / 58.75 | 39.6 | **Failed.** All marks are met if cars with a north label only are excused. If not, BEV falls by 1.36 | #19 |
+| **6** `t2_south2` | The second camera. Against version 1 | Night cars found +5 with a limit of the night's own, two vehicles never found before, strict 3D and BEV at most 0.5 lower | 35.35 / 60.29 / 58.75 | 39.6 | **Failed.** The night mark is met by its own rule (35.3 to 69.1). With one limit it would be missed: +4.7, or +3.0 with no car excused. All marks are met if cars with a north label only are excused. If not, BEV falls by 1.36 | #19 |
 | **7** `v7a` | T4b with points outside the picture. Against T4b | BEV and centre distance shown, strict 3D at most 0.5 lower, night not lower, both scorings | 34.96 / 62.82 / 58.58 | 72.2 | **Missed:** BEV flat, strict 3D -0.74 | #27 |
 | **8** `v8_cut` | T4b with the second camera's cars that hold 5 points. Against T4b | Night cars found +3, also without the biggest car. Strict 3D and BEV at most 0.5 lower, both scorings | 35.54 / 62.45 / 60.15 | 67.9 | **Missed:** night +2.1 and +0.6 | #27 |
 | **9** `v9_beams` | T4b in a new order, from beams that pass through a box | Proven: strict 3D shown in both scorings. Adopted: higher in both, shown with 2 s blocks | 32.96 / 62.83 / 56.64 | 66.3 | **Failed,** strict 3D shown worse with 2 and 5 s, although the check on DAIR passed | #26 |
@@ -72,7 +72,7 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 
 | Change in the common evaluator | Strict 3D | BEV | Centre distance | Night found | Its marks there |
 |---|---|---|---|---|---|
-| Version 6 against version 1 | **+2.3** / **+1.8** | **+8.6** / **+7.3** | **+8.9** / **+6.4** | +4.7 / +3.0 | The one it missed, BEV, would be met |
+| Version 6 against version 1 | **+2.3** / **+1.8** | **+8.6** / **+7.3** | **+8.9** / **+6.4** | +4.7 / +3.0 | The one it missed, BEV, would be met. Its night mark used the night's own limit and is met. With one limit, as shown here, +5 is missed |
 | Version 7 against T4b | +1.3 / +1.2 | **+2.8** / **+2.7** | **+2.8** / **+2.7** | **+6.3** / +5.6 | All would be met, as far as computed (centre distance without any one car was not) |
 | Version 8 against T4b | +1.0 / +0.6 | **+4.2** / **+3.1** | **+4.4** / +2.4 | +2.1 / +0.6 | Still missed, at night |
 | Version 9 against T4b | -1.3 / **-2.1** | +1.1 / +0.2 | +0.8 / -0.3 | +0.5 / +1.7 | Still failed |
@@ -136,7 +136,7 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | 32 | Version 10 is 12.8 behind T4b in strict 3D | Version 12 was built to close this gap. Its repairs were chosen against T4b's boxes, not against labels | Idea |
 | 33 | Version 12's score | It is the live version for the freeze | Direct |
 | 34 | T4b's limit for one false alarm per frame is 0.37 | The check of the newer image detector, a part of version 11, counts new boxes above 0.35 | Direct |
-| 35 | Two fast builds of YOLO against the present one: the smaller one moves BEV by 1.7 | The larger one will run on the Jetson. Mark fixed before, not yet in a pull request, no score of this page uses it | Direct |
+| 35 | Two fast builds of YOLO against the present one: the smaller one moves BEV by 1.7 | The larger one runs on the Jetson. The marks for the engines, fixed before their scores, and the outcome are in T8_SPEED.md (#46): LiDAR detector in FP16, image detector in FP32. No score of this page uses it | Direct |
 | 36 | CPD with its published settings finds 13% of the cars | A second run with settings chosen on DAIR, so that the comparison is fair. This helps the other method, not ours | Idea |
 
 ### The scoring
