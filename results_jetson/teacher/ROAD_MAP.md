@@ -99,6 +99,7 @@ Where the bottom moves by more than 10 cm:
 
 - **No score.** Whether strict 3D gets better is open. It belongs to the scored run of version 11.
 - The live versions do not use this map. They have one from s02 with both LiDARs. I checked it with the same sweeps: it is right in the ring. 6% of its cells are off by more than 15 cm, nearly all of them lower than the returns, as under objects and kerbs.
+- T4b was remade with the stored boxes of the LiDAR detector. They were made with the road plane of the old map, and the detector did not run again.
 - The steady height needs many sweeps: 871 of the 1,634 cells have one. The others are neither proven right nor wrong.
 - At night (s04) the steady road heights lie about 7 to 12 cm higher than in the dry recordings, and far fewer cells have one. I did not look for the cause.
 
