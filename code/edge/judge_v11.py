@@ -7,6 +7,13 @@ evaluate_checked/ (the checked scorer, it decides) and evaluate/ (the common eva
 CHECKED_DATA and NORTH_ONLY as for the scorers. --new and --ref take several files too, one per recording. {} is the first frame of a window.
 Exit code: 0 every mark is met, 1 not, 2 refused, 3 a fault in the program. Two processes, about 7 minutes.
 
+Changed by the lead on 1 January 2027, 05:52, before anybody had scored version 11: the mark "night windows, mean strict 3D at most 1 lower" says no
+only if the fall stays above 1 whichever single real car is left out. One car must not decide, as for every gain. The reason is T4b against t1_both, a
+step that had passed: there the checked scorer gives -3.5 and the common evaluator +12.7. All other marks stay as fixed at 05:20.
+Seen in the test after the change: for that step the checked scorer still says no, no single car makes its fall. The two scorers differ there because
+the checked one counts only labels of moderate difficulty, and so almost never the waiting car 7c97, which alone carries the gain in the other one.
+
+That mark prints the change with all cars, and the lowest and the highest change without any one car. The highest decides. --out holds every car.
 "Shown worse" means: with blocks of 2, 5 or 10 s the whole 95% interval is below zero. One of the three is enough, as it was for version 9.
 It refuses files with other, missing or doubled frames, a version 11 that is the reference or the stored T4b under another name, and windows that
 were cut out of the long run. --test allows the last two and cuts the windows out itself if none are named. Its answers are no verdict.
@@ -66,10 +73,10 @@ def part(first, end, excuse, cut, new, ref):
     from evaluate import records
     from evaluate.bootstrap import paired
     from evaluate.matching import build
-    from evaluate.metrics import average_precisions, operating_point
+    from evaluate.metrics import average_precisions, operating_point, without
     T = []
     for p in P:
-        records.predictions = lambda *_: p; T.append(build(records.tumtraf(os.environ["CHECKED_DATA"], "", north), north=excuse, leave_one=False))
+        records.predictions = lambda *_: p; T.append(build(records.tumtraf(os.environ["CHECKED_DATA"], "", north), north=excuse, leave_one=first in NIGHT))
     a = [average_precisions(t.owner, t.count.sum()) for t in T]; keys = dict(zip(MEASURES, ("3d@0.5", "bev@0.5", "centre"))); d = out["common"] = {n: [a[0][k], a[1][k]] for n, k in keys.items()}
     if long:
         C.T.update(new=M[0], ref=M[1]); boot3.D = 10000; F.ONE = joined(ev.F); c["high"], d["high"] = {n: [] for n in MEASURES}, {n: [] for n in MEASURES}
@@ -79,6 +86,11 @@ def part(first, end, excuse, cut, new, ref):
                 c["high"][n].append(float(np.percentile(x, 97.5))); d["high"][n].append(u[keys[n]]["high"])
         cars = [F.by_car(m, ev.SUB["s04"], every)[0] for m in M]; big = max(cars[1], key=lambda g: cars[1][g][1]); c["night"] = [F.share(x) for x in cars]; c["night without the biggest car"] = [F.share(x, (big,)) for x in cars]
         o = [{v["id"][1]: (v["hits"], v["views"]) for v in operating_point(t, "s04")["per_vehicle"]} for t in T]; big = max(o[1], key=lambda g: o[1][g][1]); d["night"] = [F.share(x) for x in o]; d["night without the biggest car"] = [F.share(x, (big,)) for x in o]
+    if first in NIGHT:                          # strict 3D without each real car; its label IDs are joined over the whole recording, so that it has one name in all windows
+        car = joined(json.loads(Path(os.environ["CHECKED_DATA"], "obj_s04.json").read_text())); C.P.update(new=ev.kitti_prep(P[0]), ref=ev.kitti_prep(P[1]))
+        ids = sorted({car[i] for g in S.FIX for i, q in zip(g["id"], g["ign"]) if q == 0}); c["without"] = {i[1]: C.leave((i, {k for k, v in car.items() if v == i}))[1] for i in ids}
+        names = [car[i][1] for i in T[0].ids]; assert T[0].ids == T[1].ids and len(set(names)) == len(names), "one car, two names in this window"
+        d["without"] = {n: [without(t, i)[keys["strict 3D"]] for t in T] for i, n in enumerate(names)}
     print("RESULT " + json.dumps(out))
 
 
@@ -106,7 +118,11 @@ def marks(R):
     ask("3. Day windows: mean strict 3D higher", lambda s, r: (diff(s, r, DAY, "strict 3D").mean() > 1e-9, span(s, r, DAY, "strict 3D")))
     ask("3. Day windows: strict 3D higher in at least 5 of 8", lambda s, r: ((diff(s, r, DAY, "strict 3D") > 1e-9).sum() >= 5, f"{(diff(s, r, DAY, 'strict 3D') > 1e-9).sum()} of 8 (" + " ".join(f"{x:+.2f}" for x in diff(s, r, DAY, "strict 3D")) + ")"))
     ask("3. Day windows: mean centre distance at most 0.5 lower", lambda s, r: (low(diff(s, r, DAY, "centre distance").mean(), .5), span(s, r, DAY, "centre distance")))
-    ask("3. Night windows: mean strict 3D at most 1 lower", lambda s, r: (low(diff(s, r, NIGHT, "strict 3D").mean(), 1), span(s, r, NIGHT, "strict 3D"))); return out
+
+    def alone(s, r):
+        X = [R[a][r][s] for a in NIGHT]; D = {c: np.mean([np.subtract(*x["without"].get(c, x["strict 3D"])) for x in X]) for c in sorted(set().union(*(x["without"] for x in X)))}          # a window without the car keeps its value
+        a, b = min(D, key=D.get), max(D, key=D.get); return low(max(D[b], diff(s, r, NIGHT, "strict 3D").mean()), 1), f"{span(s, r, NIGHT, 'strict 3D')}; without any one car {D[a]:+.2f} (without {a[:4]}) to {D[b]:+.2f} (without {b[:4]})"
+    ask("3. Night windows: mean strict 3D at most 1 lower, with all cars or without a single one (changed 05:52)", alone); return out
 
 
 def look(a):
@@ -149,21 +165,23 @@ def main():
         for w, rule, r in pool.map(lambda x: run(*x), [(w, rule) for w in J for rule in RULES]):
             R.setdefault(w, {})[rule] = r
     M = marks(R); ok = all(m["checked"][r][0] for _, m in M for r in RULES); yes = lambda x: f"**{'yes' if x[0] else 'NO'}** {x[1]}"
-    print("\n| Mark | " + " | ".join(f"{'Checked scorer, decides' if s == 'checked' else 'Common evaluator'}: {r}" for s in SCORERS for r in RULES) + " |\n|---|" + "---|" * 4); [print(f"| {t} | " + " | ".join(yes(m[s][r]) for s in SCORERS for r in RULES) + " |") for t, m in M]
+    print("\n" + next(x for x in __doc__.split("\n\n") if x.startswith("Changed")) + "\n\n| Mark | " + " | ".join(f"{'Checked scorer, decides' if s == 'checked' else 'Common evaluator'}: {r}" for s in SCORERS for r in RULES) + " |\n|---|" + "---|" * 4); [print(f"| {t} | " + " | ".join(yes(m[s][r]) for s in SCORERS for r in RULES) + " |") for t, m in M]
     beside = all(m["common"][r][0] for _, m in M for r in RULES); print(f"\n4. {'TEST, NO VERDICT. ' if a.test else ''}Every mark met: {'YES' if ok else 'NO'} (common evaluator: {'yes' if beside else 'no'}).")
     Path(a.out).write_text(json.dumps(dict(test=a.test, files={str(w): f for w, f in J.items()}, reference_is_stored_t4b=twin, results={str(w): r for w, r in R.items()}, marks=[dict(mark=t, **{s: {r: dict(met=bool(v[0]), text=v[1]) for r, v in x.items()} for s, x in m.items()}) for t, m in M], all_met=bool(ok)), indent=1)); return 0 if ok else 1
 
 
 def self_test():
     def made(**k):
-        """Version 11 a little better everywhere; k changes one thing. full: change per measure; high: upper ends; night, big; day: 8 changes; centre, dark: changes in the windows"""
-        v = dict(full=(0, 0, 0), high=(1, 1, 1), night=0, big=0, day=[1] * 8, centre=0, dark=0) | k; one = lambda s, c: {"strict 3D": [30 + s, 30], "BEV": [50, 50], "centre distance": [50 + c, 50]}
+        """Version 11 a little better everywhere; k changes one thing. full: change per measure; high: upper ends; night, big; day: 8 changes; centre, dark: changes in the windows; cars: one {car: change} per night window"""
+        v = dict(full=(0, 0, 0), high=(1, 1, 1), night=0, big=0, day=[1] * 8, centre=0, dark=0) | k; cars = v.get("cars", [{"a": v["dark"]}] * 3); one = lambda s, c: {"strict 3D": [30 + s, 30], "BEV": [50, 50], "centre distance": [50 + c, 50]}
         x = {n: [30 + d, 30] for n, d in zip(MEASURES, v["full"])} | {"high": {n: [1, h, 1] for n, h in zip(MEASURES, v["high"])}, "night": [60 + v["night"], 60], "night without the biggest car": [60 + v["big"], 60]}
-        R = {"full": x} | {w: one(d, v["centre"]) for w, d in zip(DAY, v["day"])} | {w: one(v["dark"], 0) for w in NIGHT}; return [all(m["checked"][r][0] for r in RULES) for _, m in marks({w: {r: {s: y for s in SCORERS} for r in RULES} for w, y in R.items()})]
+        R = {"full": x} | {w: one(d, v["centre"]) for w, d in zip(DAY, v["day"])} | {w: one(v["dark"], 0) | {"without": {c: [30 + x, 30] for c, x in q.items()}} for w, q in zip(NIGHT, cars)}; return [all(m["checked"][r][0] for r in RULES) for _, m in marks({w: {r: {s: y for s in SCORERS} for r in RULES} for w, y in R.items()})]
     no = lambda **k: [i for i, x in enumerate(made(**k)) if not x]
     assert no() == [] and no(full=(-.5, -.5, -.5), night=-1, big=-1, centre=-.5, dark=-1) == [], "exactly at a limit is met"
     assert no(full=(-.51, 0, 0)) == [0] and no(full=(0, -.51, 0)) == [1] and no(high=(1, 1, -.01)) == [2] and no(night=-1.01) == [3] and no(big=-1.01) == [4] and no(centre=-.51) == [7] and no(dark=-1.01) == [8]
     assert no(day=[0] * 8) == [5, 6] and no(day=[1] * 5 + [-1] * 3) == [] and no(day=[3] * 4 + [-1] * 4) == [6] and no(day=[.1] * 5 + [-1] * 3) == [5]
+    assert no(dark=-3, cars=[{"a": -3, "b": -1}] * 3) == [] and no(dark=-3, cars=[{"a": -9, "b": -1.01}] * 3) == [8] and no(dark=-1, cars=[{"a": -9}] * 3) == [], "one car must not decide"
+    assert no(dark=-3, cars=[{"a": -3}, {"a": -3, "b": 3.1}, {"a": -3}]) == [] and no(dark=-3, cars=[{"a": 0}, {"b": 0}, {"c": 0}]) == [8], "a car of one window, and three different cars"
     f = [([[1, 2, 3, 4, 5, 6, 0]], [.5], [0]), ([], [], [])]; assert same(f, f) and not same(f, f[:1]) and not same(f, [([[1, 2, 3, 4, 5, 6, .01]], [.5], [0]), f[1]]); print("judge_v11.py ok")
 
 
