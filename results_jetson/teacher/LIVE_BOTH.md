@@ -4,7 +4,7 @@
 
 **Failed, by one mark.** Against December's live version (`k05_live_no_seeds`), BEV rises by 7.64, and this holds at all three block lengths. But if cars labelled only for the north LiDAR are not excused, it rises by only 4.24, and that is not shown. The rule asked for both. All other marks pass: night cars found at one confidence limit go from 33.8 to 57.3, and centre distance from 45.9 to 53.1. Strict 3D hardly moves (21.87 to 22.93).
 
-**It is really live.** When the recording is cut after a frame, no box up to that frame changes. This was tested at 20 places before the score.
+**It is live, except at four sweeps.** When the recording is cut after a frame, no box up to that frame changes. This was tested at 20 places before the score. Found after the score: sweeps 546, 562, 564 and 2135 have a successor stamped one nanosecond later, and the tracker treats both as the same moment. So these four frames also used the next sweep. None of the 20 cuts was there. Without this, the boxes of 69 frames change, and there is one box less (10,482 instead of 10,483). That was not scored again.
 
 **It is far behind the offline version.** Strict 3D is 22.93 live and 35.70 offline (T4b). In December the gap was 5.6 points, now it is 12.8. Offline, the second LiDAR gave 8 points of strict 3D. Live, this whole version gains 1.
 
@@ -82,7 +82,7 @@ The rule, the marks and the SHA-256 hashes of the code were written down first.
 
 | Check | Result | Mark |
 |---|---|---|
-| **Live:** the recording cut after frame t, at 10 places by day and 10 at night. Largest change in any box up to t | **passed:** 0.0000038, same number of boxes | below 0.0001 |
+| **Live:** the recording cut after frame t, at 10 places by day and 10 at night. Largest change in any box up to t | **passed** at these 20 places: 0.0000038, same number of boxes. Four other sweeps are not live, see above | below 0.0001 |
 | **New boxes:** gap between near side and points, day / night | **passed:** 0.14 / 0.14 m | 0.07 to 0.22 m |
 | **New boxes** above 0.45 with at least 5 points, day / night | **passed:** 100% / 98% | at least 80% |
 | **Heading:** do the detector's headings help our own boxes of waiting cars? | **failed:** only 3 usable cars | at least 5 cars, median at least 2 degrees lower |
