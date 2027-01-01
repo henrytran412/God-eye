@@ -9,7 +9,7 @@
 | By the end of | Strict 3D, offline | Strict 3D, live-style | Night cars found | Also reached |
 |---|---:|---:|---:|---|
 | 23 December | 27.5 | 21.9 | 35 | About 250 ms per frame, as a batch job |
-| **31 December, reached** | **35.7** | 21.9, no new live version yet | **66** | Box fitting 257 → 108 ms per frame |
+| **31 December, reached** | **35.7** | 21.9, no new live version yet | **66** | Box fitting 257 → 108 ms per frame. New dataset passed its entry check |
 | 3 January | 30 | 25 | 35 | The two LiDARs agree within 10 cm |
 | 10 January | 32 | 27 | 45 | New dataset passed its entry check |
 | **17 January, freeze** | **34** | **29** | **50** | Views found per vehicle: 48 → 55 |
@@ -57,7 +57,8 @@ Of the night cars our camera never proposes, 84% are inside the second camera's 
 - [x] Test the second camera (T2). *Passes with the main scoring, misses the BEV mark with the second one. #19*
 - [x] Test cars proposed by the LiDAR (T3). *Failed its check and dropped: it found 79.7% of the inserted cars by day and 52.9% at night, and needed 80%. #16*
 - [x] Download RESOLVE: 121 GB, on the laptop and the Jetson.
-- [ ] Open one scene of the new dataset and run the [entry check](notes/PLAN_TO_FEB_2027.md#new-dataset).
+- [x] Open one scene of the new dataset and run the [entry check](notes/PLAN_TO_FEB_2027.md#new-dataset). *Passed, after a repair of the calibration. 50 day recordings last 10 s or more, but all night recordings together are only 1.4 minutes. #25*
+- [ ] **You and Prof. Liu:** read the RESOLVE protocol before its labels are opened. Above all: do pickups count as cars?
 
 ### 11–17 January: better boxes, then freeze
 

@@ -58,7 +58,7 @@ You asked for UCLA's V2X-Real. Keep it, but ask for RESOLVE at the same time. On
 | Fixed sensors | 4 cameras, 6 LiDARs with 16, 64 and 128 beams | 2 units, each with 1 LiDAR (64 or 128 beams) and 2 cameras |
 | Labels | 10 per second, with track IDs | With object IDs, rate not stated |
 | Night and rain | Both, and strong backlight | "Diverse illumination", rain not stated |
-| Watch out for | Very wide camera lens, download size not stated | Users report missing files, camera–LiDAR mismatch, and overlap between training and test data |
+| Watch out for | Very little night (1.4 minutes), short recordings, and a calibration that needs repair. The cameras see about 40 degrees, not the 114 in the paper | Users report missing files, camera–LiDAR mismatch, and overlap between training and test data |
 | Order | **First choice** | Second, or both if the licence is cleared |
 
 **Entry check**, on one scene that is never scored:
