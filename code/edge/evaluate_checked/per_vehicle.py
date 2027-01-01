@@ -5,7 +5,12 @@
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from score_fixed import *
+from same_car import joined
 V, R = sys.argv[1:3]; A = ev.SUB["all"]; P, E = {}, {}
+CAR = joined(ev.F)                              # a car whose label ID changes is one car
+for r in ev.F:
+    for o in r["objs"]: o[0] = CAR[r["seq"], o[0]][1]
+for g in FIX: g["id"] = [CAR.get(i, i) for i in g["id"]]
 CUT, BUDGET = "above the 0.45 cut", "at one false alarm per frame"
 def init():
     ev.GT, ev.CARS = FIX, ("car",)
@@ -27,7 +32,7 @@ if __name__ == "__main__":
     init(); scored = sorted({i for g in FIX for i, q in zip(g["id"], g["ign"]) if q == 0}); every = sorted({(r["seq"], o[0]) for r in ev.F for o in r["objs"] if o[1] in ("Car", "Van")})
     for n in (V, R): assert abs(cd_ap(centre(n), A)-cd_ap(tables(P[n]), A)) < 1e-9
     ev.GT, ev.CARS = FIX, ("car",)
-    with ProcessPoolExecutor(16, initializer=init) as ex: L = {"BEV": list(ex.map(bev, scored, chunksize=2)), "centre distance": list(ex.map(cd, every, chunksize=2))}
+    with ProcessPoolExecutor(8, initializer=init) as ex: L = {"BEV": list(ex.map(bev, scored, chunksize=2)), "centre distance": list(ex.map(cd, every, chunksize=2))}
     print(f"{V} against {R}")
     for n, x in L.items(): x.sort(key=lambda y: y[1]); print(f"  {n:16s}change without any one of {len(x)} vehicles: smallest {x[0][1]:+.2f} (without {x[0][0][0]}:{x[0][0][1][:4]}), largest {x[-1][1]:+.2f}")
     rng = np.random.default_rng(0)

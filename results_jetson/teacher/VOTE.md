@@ -71,7 +71,7 @@ So the vote could still help where many of our boxes stand on no car at all. Thi
 - The check has no tracking, because DAIR's validation frames are not one recording. In the full method both sides are tracked.
 - The detector was trained on DAIR, and its score map was fitted on the same validation frames. Both make the check easier to pass, not harder.
 - By the diagnosis, our score orders boxes better on DAIR than on the target by day (AUC 0.74 against 0.58 for a good footprint). So there is less to gain on DAIR. The mark of 0.03 did not allow for that.
-- `per_vehicle.py` was written for the official run. It was tested on the T1 comparison only.
+- `per_vehicle.py` was written for the official run. It was tested on the T1 comparison only. It was changed after the rule was written, so its hash above is the old one: a car whose label ID changes now counts as one car. No result on this page uses it.
 
 ## Run it again
 
