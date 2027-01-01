@@ -55,4 +55,8 @@ The prediction for both places is written and pushed right after this test, befo
 - **The prediction is not blind.** The counts at both places were known before this page was written.
 - Only whether brightness can do it. Other causes stay open.
 
+## Added after the rule was written
+
+- On 1 January at 04:15 another agent (Scarlet) saw a partial score of the run with brightness times 2.5 on 540 development frames by accident, before the prediction, and told nobody the values. The author of this page does not know them and did not ask. The marks for RESOLVE (#37) were pushed at 04:02, before this.
+
 ---
