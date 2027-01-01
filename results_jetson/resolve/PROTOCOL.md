@@ -57,11 +57,15 @@ All get the same converted frames: our calibration, our clock and the repaired s
 
 The same code and the same constants as on TUMTraf: sizes, limits, weights, the confidence formula. All of it is fixed by the commit and the file hashes at the end.
 
-Only the **automatic set-up** differs. It is learned from unlabelled recordings of the place by the scripts of [SETUP.md](SETUP.md): camera calibration, clock, LiDAR repair, road height with the repair rule of TUMTraf, empty road, one factor for brightness and, since 1 January 2027, a map of driving directions. Except for the directions it uses all 202 recordings, also those of the test. That is allowed, because no label is read, and it must be said in the paper.
+Only the **automatic set-up** differs. It is learned from unlabelled recordings of the place by the scripts of [SETUP.md](SETUP.md): camera calibration, clock, LiDAR repair, road height, empty road, one factor for brightness and, since 1 January 2027, a map of driving directions. Except for the directions it uses all 202 recordings, also those of the test. That is allowed, because no label is read, and it must be said in the paper.
 
 One difference in use: our offline version normally learns the empty road from the recording itself. In 10 s a waiting car looks like a part of the road, so here it takes the shared map of the place.
 
 **Driving directions** (version 11). A car that waits and is not seen driving takes the direction in which others drove at its place. The map of these directions is learned **only from recordings outside the test** whose start is at least 5 minutes away from the start of every test recording. These are 127. So no box of ours on a test recording is needed for the set-up, and no car of the test can confirm itself. One map for each camera, made by `final/places.py` with the constants of TUMTraf. Where nobody drove within 3 m, or the drivers' direction is 30 degrees or more away from the car's own, the rule does nothing.
+
+**The repair rule for the road map is not used here.** Version 11 repairs its road map at TUMTraf, where the map was wrong around the mast. RESOLVE's map has no such fault. The rule was tried on 1 January 2027 with the check of TUMTraf and failed it ([SITE.md](SITE.md), section 4). So the map stays as `prepare.py` makes it.
+
+**Ten scans a second.** Nine of the 202 recordings have 20 scans a second, eight of them in the test, two of those by day. There every second scan is used, chosen by the clock (a scan less than 0.075 s after the last one is left out), for all systems and for the labels alike. Then every recording counts by its seconds, and our constants, made for 10 scans a second, hold. In all other recordings the smallest gap is 0.0997 s, so none of them loses a scan. Decided on 1 January 2027, 09:10.
 
 **Brightness.** At RESOLVE the factor is a step of the set-up, for our method and for the detectors we compare with alike. At TUMTraf our method used the brightness as shipped, also for its LiDAR detector. The frozen method is not changed there. The rule was corrected once, after the dry run and before any label of the test was opened: from 0.053 to 0.060, because the first version mixed two kinds of median.
 
@@ -77,11 +81,20 @@ One difference in use: our offline version normally learns the empty road from t
 |---|---|---|
 | **Cars** | Labels "car" and "van" | Cars and pickups together |
 | **Trucks** | A box on a vehicle labelled truck, bus, trailer or construction vehicle counts neither for nor against | The same, for trucks longer than a pickup |
+| **Golf carts** | Neither for nor against, like trucks. How many there are is printed | |
 | **Distance** | Up to 50 m from the middle of the junction, labels and boxes alike. A label beyond it counts neither for nor against | No limit |
 | **Picture** | A label or box counts if it touches the camera's picture, by the shipped calibration | |
 | **Frame** | Labels stay as they are. Our boxes are written back into the shipped frame of `ouster128` | The same in the frame of `ouster128b` |
 
 **Every score is given for all eight combinations** of cars, limit and frame. One is the main score, the others show how much hangs on the rules. If the sign of a gain changes in any of them, that is said in the same sentence as the gain.
+
+**What cannot be used** (decided on 1 January 2027, 09:10, before any label of the test was opened; the same rule as at TUMTraf):
+
+- **A label object** without a kind, a box or a number, with a broken number, or with a side of length 0 or less is left out, counted, and printed at the head of the table with its recording and scan. A strange object never stops the scoring.
+- **A scan that stands twice in the label file:** the objects of both entries are used together, an object that is the same in both only once. It is counted and printed. Nothing is replaced in silence.
+- **A scan twice in our own data** stops the run before any label is opened.
+- **A kind of label that no rule names** counts for nobody, as until now. Every such name is printed with its number.
+- **A scan without a label entry** cannot be scored and is left out. For every recording the scans, the labelled scans and the labels are printed.
 
 ### Why these rules
 
