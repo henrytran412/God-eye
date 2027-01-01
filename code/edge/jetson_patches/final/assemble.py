@@ -17,6 +17,7 @@ import torch
 
 import frames
 import geom
+import places
 
 CAR = 0                                    # index in the config's object_classes
 
@@ -113,6 +114,9 @@ def tracked(props, times, a):
             seen = [a.still[k] for k in zip((lo + tr["frames"]).tolist(), tr["det"].tolist()) if k in a.still]
             if seen:                                          # never moved: heading from its piled-up points
                 yaw = np.full(len(yaw), geom.axial_mean(np.array(seen), np.ones(len(seen))))
+            went = getattr(a, "places", None) and a.places.waiting(times[lo + tr["frames"][ok]], tr["state"][ok, :2], R[ok])
+            if went is not None:                               # waits, and others drove there: their direction
+                yaw = np.full(len(yaw), went)
             size = np.nanmedian(R[:, 3:6], 0)
             w = R[:, 9] * np.where(R[:, 10] == 1, a.mono_weight, 1.0)      # v5's weights
             conf = np.nanmean(w) * min(1.0, ok.sum() / a.min_hits)
@@ -156,13 +160,14 @@ def main() -> int:
     ap.add_argument("--gap-weight", type=float, default=0.7)
     ap.add_argument("--lidar-conf", type=float, default=0.5, help="confidence of a moving LiDAR-only track: "
                     "just above the evaluator's 0.45 cut, below most image-backed cars")
+    ap.add_argument("--places", default="", help="driving directions from earlier recordings (places.py), for cars that are not seen driving")
     ap.add_argument("--steady", type=float, default=0, help="seconds of steady sight after which a waiting car's score counts "
                     "twice, if the recording cuts its visit; 0: off")
     ap.add_argument("--fill", type=float, default=0.35, help="longest gap to fill, seconds; 0 fills none")
     a = ap.parse_args()
     d = pickle.load(open(a.props, "rb"))
     assert d.get("schema") == 4, "old proposal layout"
-    props, a.filled = d["props"], 0
+    props, a.filled, a.places = d["props"], 0, places.load(a.places, d["tokens"])
     base = frames.part(mmcv.load(a.base), d["tokens"]); a.seq = list(frames.recordings(d["tokens"], a.index).values())
     assert [r["metas"]["token"] for r in base] == d["tokens"], "proposals belong to other frames"
     a.still = {}
