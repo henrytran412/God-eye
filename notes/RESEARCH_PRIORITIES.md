@@ -1,8 +1,17 @@
 # Which roadside detection experiment should come next?
 
+> **Status on 1 January 2027, added by the lead.** The first four experiments below have been run since this was written. The order and ratings are kept as they were before the results.
+>
+> | Experiment | Result |
+> | --- | --- |
+> | 1. Second camera (T2) | More night cars, but with very low confidence. Misses one mark in the second scoring ([#19](https://github.com/henrytran412/God-eye/pull/19)) |
+> | 2. Beam-wise LiDAR proposals (T3) | Failed its insertion check ([#16](https://github.com/henrytran412/God-eye/pull/16)) |
+> | 3. LiDAR detector finds, our fit places (T4b) | **Passed**, now the offline candidate ([#18](https://github.com/henrytran412/God-eye/pull/18)) |
+> | 4. Better order of the boxes | Two attempts failed ([#20](https://github.com/henrytran412/God-eye/pull/20), [#26](https://github.com/henrytran412/God-eye/pull/26)) |
+
 **My first choice is the second camera (T2, 10/10).** Run the same image detector on each view. Keep the cars already found and add distinct candidates from the other view. The important result is how many previously missed vehicles we find at night while allowing one false alarm per frame.
 
-The original camera missed 679 sightings of just ten cars. Six cars account for all 571 misses whose centres project into the other image. The remaining four never project there in this audit. A stronger detector on the first image still cannot see beyond its edge. Use LiDAR to look for vehicles outside both views, and check whether it recovers different cars. A projection tells us where to look. It says nothing about occlusion or whether a detector succeeds.
+The original camera missed 679 sightings of just nine cars. Five cars account for all 571 misses whose centres project into the other image. The remaining four never project there in this audit. A stronger detector on the first image still cannot see beyond its edge. Use LiDAR to look for vehicles outside both views, and check whether it recovers different cars. A projection tells us where to look. It says nothing about occlusion or whether a detector succeeds.
 
 **Judge recovery and box placement separately.** Most remaining night misses in the two-LiDAR audit fall outside the strict 3D evaluation. Expect the value of a wider view to show up first in night recall and centre-distance scores. Keep strict 3D and bird’s-eye view (BEV) as safeguards. When a LiDAR detector finds a car but places its box poorly, try using its location to start the existing point fit.
 
@@ -40,7 +49,7 @@ The project lead checked the same 679 night rows of `car_diagnostics.csv` with `
 | No | 54 | 54 | 108 |
 | Total | 549 | 130 | 679 |
 
-Six vehicles contribute 166, 145, 97, 84, 41 and 38 misses in the second view. The four outside it contribute 61, 29, 10 and 8. Look first at the 76 sightings with image coverage but little point support and the 54 with the reverse pattern. The 495 with both cues are where duplicate suppression can hide a useful gain. For the 54 with neither cue, report what happened even if neither method helps. Never use these label-derived groups to gate predictions.
+Five vehicles contribute 311, 97, 84, 41 and 38 misses in the second view. The first is one waiting car whose label ID changes once (166 + 145). The four outside it contribute 61, 29, 10 and 8. Look first at the 76 sightings with image coverage but little point support and the 54 with the reverse pattern. The 495 with both cues are where duplicate suppression can hide a useful gain. For the 54 with neither cue, report what happened even if neither method helps. Never use these label-derived groups to gate predictions.
 
 **A separate audit after adding both LiDARs** found 671 remaining misses. In 456 of them less than 70% of the projected box lies inside the first camera’s picture. Three cars waiting at one spot account for much of that pattern. A clipped car can still be detected. A car entirely out of frame cannot. Only 232 of the 671 misses count under strict 3D eligibility. This explains why a large coverage gain could barely move that score. The two audits use different conditions. Subtracting their totals cannot identify recovered vehicles.
 
