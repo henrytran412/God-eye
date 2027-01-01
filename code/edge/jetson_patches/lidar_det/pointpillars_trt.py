@@ -181,6 +181,50 @@ def rectangles_overlap(a, b):
     return area(p) / (area(A) + area(B) - area(p))
 
 
+def special(net, R, pfn, both, dev, rng):
+    """What a recording shows seldom or never."""
+    at = lambda n, x=10.1, y=1.01, r=.1: np.c_[x + rng.uniform(0, r, n), y + rng.uniform(0, r, n), rng.uniform(-2, 0, n), rng.random(n)].astype(np.float32); wide = lambda n: at(n, .01, -39.6, 69.)
+    line = lambda k: np.unique(np.concatenate([(v := (np.arange(NX + NY + 1) * R.CELL + R.RANGE[k]).astype(np.float32)), np.nextafter(v, np.float32(-99)), np.nextafter(v, np.float32(99)), np.float32([R.RANGE[k], R.RANGE[k + 3]])]))
+    x, y, z = line(0), line(1), np.float32([-3, 1]); z = np.r_[z, np.nextafter(z, np.float32(-9)), np.nextafter(z, np.float32(9))]; edges = [np.repeat(at(1), len(v), 0) for v in (x, y, z)]
+    for k, v in enumerate((x, y, z)):
+        edges[k][:, k] = v
+    edges = np.concatenate(edges); last = edges[:, 1] == np.nextafter(np.float32(39.68), np.float32(0)); assert last.sum() == 1          # PyTorch puts this one outside its grid and fails
+    cases = {"0 points": at(0), "1 point": at(1), "2 in one cell": at(2), "2 in two cells": np.r_[at(1), at(1, 30.)], **{f"{n} in one cell": at(n) for n in (31, 32, 33, 5000)}, **{f"{n} points": wide(n) for n in (32768, 32769, 100000)}}
+    if dev == "cuda":
+        cases["borders of the grid"] = edges[~last]           # the CPU divides, and may put them in the next cell
+    for name, Q in cases.items():
+        c, x = net.encode(Q); o = c.argsort()
+        with torch.no_grad():
+            f, d = R.pillars(torch.as_tensor(Q, device=dev)); y = pfn(f).cpu() if len(d) else torch.zeros(0, 64)
+        assert torch.equal(c[o], d.cpu()) and (x[o] - y).abs().max().item() < 5e-4 if len(d) else not len(c), name; assert "one cell" not in name or len(c) == 1, name; print(f"  {name}: {len(c)} cells, the same")
+    assert not len(net.encode(edges[last])[0]) and not net.where.any(), "the last number below the border"
+
+    def answer(n, logit, place=None):
+        """The network's answer with n anchors above the rest. logit (n, 3). place (n, 7): where their boxes shall lie, default on the anchor, 4.5 m from the next."""
+        V = [torch.full((1, k, NY // 2, NX // 2), v, device=dev) for v, (_, k) in zip((-9., 0., 0.), OUT)]; row = np.arange(n) // 12 * 14 + 4; col = np.arange(n) % 12 * 14 + 4; cell = row * (NX // 2) + col; kind = np.arange(n) % 6
+        a = net.anchors[cell * 6 + kind]; reg = np.zeros((n, 7), np.float32)
+        if place is not None:
+            d = np.hypot(a[:, 3], a[:, 4])[:, None]; reg[:, :2] = (place[:, :2] - a[:, :2]) / d; reg[:, 3:6] = np.log(place[:, 3:6] / a[:, 3:6]); reg[:, 6] = place[:, 6] - a[:, 6]
+        for v, x, k in zip(V, (np.asarray(logit, np.float32), reg, rng.normal(0, 1, (n, 2)).astype(np.float32)), (3, 7, 2)):
+            v[0].view(6, k, -1)[torch.as_tensor(kind)[:, None], torch.arange(k)[None], torch.as_tensor(cell)[:, None]] = torch.as_tensor(x, device=dev)
+        return V
+    low, n = -9., {}; one = lambda m: np.where(np.arange(3) == 2, rng.uniform(-2, 3, (m, 1)), low)
+    for m in (0, 1, 2, 31, 32, 33, 49, 50, 51, 100):
+        n[f"{m} far apart"] = both(m, *answer(m, one(m)))
+    n["300 above the limit"] = both("300", *answer(100, rng.uniform(-2, 3, (100, 3)))); assert list(n.values()) == [0, 1, 2, 31, 32, 33, 49, 50, 50, 50, 50], n
+    if dev == "cuda":                                        # the CPU sorts equal scores in another way
+        n["1 anchor in 3 classes"] = both("three", *answer(1, np.ones((1, 3)))); n["300 with one score"] = both("300 equal", *answer(100, np.ones((100, 3)))); assert n["1 anchor in 3 classes"] == 3 and n["300 with one score"] == 50, n
+    for name, blur, s in (("one place", 0, None), ("one place, one score", 0, 1.), ("within 1 mm", 1e-3, None), ("within 30 cm, scores in steps", .3, .25)):
+        if s and dev != "cuda":
+            continue
+        kept = []
+        for _ in range(100 if dev == "cuda" else 2):                                 # other place, size and angle each time
+            p = np.tile(np.r_[rng.uniform(5, 60), rng.uniform(-30, 30), 0, rng.uniform((1.5, 3.5, 1.4), (2.2, 5, 2)), rng.uniform(-3, 3)], (100, 1)) + rng.normal(0, 1, (100, 7)) * blur * [1, 1, 0, 0, 0, 0, 1]; q = one(100)
+            kept.append(both(name, *answer(100, q if s is None else np.where(q > low, 1 if s == 1 else np.round(q / s) * s, low), p)))
+        n[f"100 in {name}"] = f"{min(kept)} to {max(kept)}"
+    print("  boxes, the same:", "; ".join(f"{k}: {v}" for k, v in n.items()))
+
+
 def test(weights=None):
     """pillars.c against the PyTorch it replaces. With a GPU the references run there, with its own NMS."""
     import detect as D
@@ -216,12 +260,19 @@ def test(weights=None):
             return torch.tensor(keep)
         R.nms_gpu = nms
     ref = type("", (), dict(anchors=R.anchors(dev)))(); found, off = 0, 0.
+
+    def both(name, cls, reg, way):
+        """Decoding and NMS of PyTorch and of pillars.c on one answer of the network. Returns the number of boxes."""
+        nonlocal found, off
+        ref.heads = lambda points: [v[0].permute(1, 2, 0).reshape(-1, n // 6) for v, (_, n) in zip((cls, reg, way), OUT)]; a = R.PointPillars.forward(ref, np.zeros((1, 4), np.float32)); b = net.boxes(net.best(cls, reg, way).cpu().numpy())
+        assert a[0].shape == b[0].shape and (a[2] == b[2]).all(), (name, len(a[0]), len(b[0]))
+        found += len(a[0]); d = np.abs(a[0] - b[0]); d[:, 6] = np.abs((a[0][:, 6] - b[0][:, 6] + np.pi) % (2 * np.pi) - np.pi) if len(d) else 0; off = max(off, d.max(initial=0), np.abs(a[1] - b[1]).max(initial=0)); return len(a[0])
     for k in range(12):                                     # made-up answers of the network: a few groups of good anchors that overlap, and noise
         cls, reg, way = (torch.from_numpy(rng.normal(0, v, (1, n, NY // 2, NX // 2)).astype(np.float32)).to(dev) for v, (_, n) in zip((.5, .1, 1.), OUT)); cls -= 6.
         for _ in range(4 * k):
             y, x = rng.integers(0, NY // 2 - 3), rng.integers(0, NX // 2 - 3); cls[0, :, y:y + 3, x:x + 3] += float(rng.uniform(3, 9))
-        ref.heads = lambda points: [v[0].permute(1, 2, 0).reshape(-1, n // 6) for v, (_, n) in zip((cls, reg, way), OUT)]; a = R.PointPillars.forward(ref, np.zeros((1, 4), np.float32)); b = net.boxes(net.best(cls, reg, way).cpu().numpy()); assert a[0].shape == b[0].shape and (a[2] == b[2]).all(), (k, len(a[0]), len(b[0]))
-        found += len(a[0]); d = np.abs(a[0] - b[0]); d[:, 6] = np.abs((a[0][:, 6] - b[0][:, 6] + np.pi) % (2 * np.pi) - np.pi) if len(d) else 0; off = max(off, d.max(initial=0), np.abs(a[1] - b[1]).max(initial=0))
+        both(k, cls, reg, way)
+    special(net, R, pfn, both, dev, rng)
     assert found > 100 and off < 1e-4, off; print(f"pillars.c ok against PyTorch on the {'GPU' if gpu else 'CPU'}: crop the same, {cells} cells (largest difference {worst:.1e}, {min(exact):.1%} or more bit for bit), overlap {gap:.1e}, {found} boxes ({off:.1e})")
 
 
