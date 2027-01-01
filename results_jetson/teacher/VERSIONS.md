@@ -174,7 +174,8 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 - **A check on source data is no proof.** It stopped the vote and let version 9 through, which then failed.
 - **86 versions on the same 79 cars are many.** Our intervals cover the traffic in these recordings. They do not cover this search.
 - **Frames 0-539 are not untouched.** No version of ours was ever fitted or scored there. But their labels are part of the September analysis of all 2,160 frames, of the first size medians and of the check of the heading angle, and the unchanged detector was scored on them ([protocol](HELDOUT_PROTOCOL.md)).
-- **One score was seen by accident.** On 1 January at 04:15 another agent (Scarlet) saw a partial score of the run with brightness times 2.5 on 540 development frames by accident, before the prediction, and told nobody the values. That run is the unchanged detector, not a version of ours, and nothing was decided from it. The marks for brightness at RESOLVE had been pushed at 04:02 (#37).
+- **Two scores were seen by accident.** First, on 1 January at 04:15 another agent (Scarlet) saw a partial score of the run with brightness times 2.5 on 540 development frames by accident, before the prediction, and told nobody the values. That run is the unchanged detector, not a version of ours, and nothing was decided from it. The marks for brightness at RESOLVE had been pushed at 04:02 (#37).
+- **Second, a score of version 11 was seen once more.** On 1 January at about 08:53, after version 11 had been judged (08:42), Scarlet saw its scores again on 540 development frames, because its stored boxes stood in a test bench as a stand-in. Nothing was chosen or changed because of it. The bench is being changed so that it refuses real box files.
 - **Second intersection (RESOLVE):** labels were opened for one recording, which will never be scored (#25). The others are closed.
 
 ## Not checked
