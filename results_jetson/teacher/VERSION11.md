@@ -8,7 +8,7 @@
 |---|---|---|
 | Repaired road map (`road_s03c.pkl`) | The old map was 0.34 m too high in a ring around the mast, so cars there float | passed (#42) |
 | Driving directions (`places.py`) | A car that waits and is not seen driving takes the direction in which others drove there | passed (#45) |
-| RF-DETR as image detector | Only if it passes its own gate by 3 January, evening | open |
+| RF-DETR as image detector | **Not in it** | failed: 4 of 100 night boxes (#48) |
 | Higher scores for waiting cars (`--steady`) | **Stays off,** its gate failed (#38) | failed |
 
 **What to expect:** both repairs were justified without labels. So the score is a guard against harm. I expect little in the long recordings: by day only few drivers are left for the map there. The gain should show in short recordings, if anywhere.
