@@ -227,7 +227,7 @@ def main(root, run, mode, *more):
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex:
         for w in sorted({w for v in ex.map(draw, todo) for w in v}): log("warning: " + w)
     res = {k: {key: json.load(open(O)) for q, key, _, O, _ in J if q == k} for k in CAMERAS}; res = {k: {n: v for n, v in R.items() if v} for k, R in res.items()}; put(run / "RESULT.json", json.dumps(res, indent=1))
-    where = {O.name: f"camera {k}, {key}" for k, key, _, O, _ in J}; news = [(p.parent.name, where[p.name], far(json.load(open(p)), json.load(open(parts / p.name)))) for p in sorted(run.glob("before_repair_*/*.json"))]
+    where = {O.name: f"camera {k}, {key}" for k, key, _, O, _ in J}; news = [(p.parent.name, where[p.name], far(json.load(open(p)), json.load(open(parts / p.name)))) for p in sorted(run.glob("before_repair_*/*.json"), key=lambda p: (p.parent.name, list(where).index(p.name)))]          # the deciding part first
     put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *changed(news), *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
 
 
