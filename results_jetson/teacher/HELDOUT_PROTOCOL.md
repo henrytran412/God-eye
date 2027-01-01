@@ -29,7 +29,7 @@
 
 **What the test cannot say.** It is 54 seconds of one evening, with about 30 cars, at the same junction. It says nothing about the night, rain or other places. A second junction (RESOLVE) has its own test.
 
-**What you decide:** [yes or no, and four blanks](#what-the-user-decides).
+**What you decide:** [yes or no, and five blanks](#what-the-user-decides).
 
 ---
 
@@ -53,10 +53,12 @@ Same junction, camera and LiDARs as in development. So this tests new traffic, n
 | `t1_both` | The same with both LiDARs. The camera finds the cars | both |
 | **`t4b`** | **The candidate:** the LiDAR detector also finds cars, our own fit places them | both |
 | `t4b_cam` | The candidate plus cars that only the mast's second camera sees, if they hold at least 5 LiDAR points. Exactly version 8 of 31 December | both |
+| `t4b_wait` | The candidate, but a car that waits while the recording begins or ends, and is seen without gaps, counts as seen twice. A row **without a claim** | both |
 
 - No version was trained on TUMTraf, and none reads a label while it makes boxes. But our versions were **chosen** with development labels (frames 540-2159).
 - **Ours are offline versions.** They look at the whole recording, also at later frames. A roadside unit could not do that live.
 - **The live version** gets a row if it is frozen by 17 January. Then the rehearsal is run again with it. It is description, without a claim, unless the user gives it one before the yes.
+- **The row `t4b_wait`** is description only, like the live row. The rule was built for short recordings and failed its own written gate (pull request 38): only two cars could really test it. So it is not in the candidate. The same frozen program makes the row, and no result of it changes a claim. The user can strike it.
 
 ## How it is scored
 
@@ -152,7 +154,7 @@ Margin: how far the lowest interval end lies below the gain (median). A gain mus
 
 - **The cars are still found, but their scores fall.** With both kinds of boxes, T4b has a box near 87% of the views of standing cars and 78% of the others by day. But the median score of cars that hardly move falls from 0.56 to 0.32. Then false alarms rank above them.
 - **Why:** our program gives a car one score, the average over its whole visit. In a long recording a car that waits far away at the red light gains from its drive past the mast. In 27 s only the waiting is seen.
-- **Test:** the boxes of the short windows with the scores of the long recordings reach 58.4 in centre distance and 78.5 in cars found, so the scores explain that loss. Strict 3D reaches 26.0 and BEV 45.4, so there the boxes are worse too. Their size and heading also come from the whole visit.
+- **Test:** the boxes of the short windows with the scores of the long recordings reach 58.4 in centre distance and 78.5 in cars found, so the scores explain that loss. Strict 3D reaches 26.0 and BEV 45.4, so there the boxes are worse too. The heading of a waiting car also comes from its whole visit. Sizes do not: they come from DAIR.
 - The detectors look at one frame at a time and lose nothing. So short recordings are harder for us than for them.
 
 **The real chances are lower.** T4b was chosen on these recordings, so the windows are easier for it than the locked frames. The windows also overlap and share their cars. And dusk was never seen in development.
@@ -262,6 +264,7 @@ The whole run was rehearsed once, in the night of 31 December, with the developm
 
     FROZEN        = ________   (SHA-256 of FROZEN.sha256, filled in after the freeze on 17 January)
     LIVE_ROW      = ________   (yes or no: is the live version frozen and in the table?)
+    WAIT_ROW      = ________   (yes or no: is the row t4b_wait in the table? Without a claim)
     CLAIMS        = ________   (as above, or changed)
     DATE_OF_YES   = ________
 
