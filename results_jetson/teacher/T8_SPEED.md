@@ -79,7 +79,7 @@ Yes. Fixed beforehand: at most 0.001 in any column (metres, radians, confidence)
 |---|---:|---:|
 | Boxes in both | 9,340 | 9,334 |
 | Edge moves: median / 99% / largest, in pixels | 0.01 / 0.26 / 12.9 | 0.08 / 1.61 / 10.9 |
-| Confidence moves: median / 99% / largest | 0.0002 / 0.0025 / 0.067 | 0.0011 / 0.0067 / 0.083 |
+| Confidence moves: median / 99% / largest | 0.0002 / 0.0025 / 0.066 | 0.0011 / 0.0067 / 0.083 |
 | **Over 1 pixel or 0.01** | **30 (0.3%)** | **209 (2.2%)** |
 | of these by day (s03) / at night (s04) | 29 / 0 | 191 / 12 |
 | **Only on one side of 0.30** | **13** | **28** |
