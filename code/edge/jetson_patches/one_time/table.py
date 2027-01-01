@@ -4,6 +4,8 @@ Main scoring: the common evaluator (evaluate/), cars only, cars labelled only fo
 IDs joined, one confidence limit for all frames at one false alarm a frame. Second scoring: the same without excusing any car. The checked
 scorer (evaluate_checked/) is printed beside them. CLAIMS are tested in this order; after the first that does not hold, the rest is description.
 If the second camera's set-up check failed there is no t4b_cam.pkl: then its question is not asked, and the order goes on without it.
+At the top stands every label object that could not be used. The files are written before the checked scorer runs, because that one only
+describes: if it stops, the table says so and stays.
 
   python3 table.py OUT          CHECKED_DATA, NORTH_ONLY, CHECKED_FRAMES as for the scorers; OUT gets TABLE.md and table.json
 """
@@ -23,7 +25,9 @@ from evaluate.metrics import average_precisions, operating_point, without
 from evaluate.records import tumtraf
 
 ROWS = (("det_own", "Unchanged detector (V2XFusion), south LiDAR"), ("det_bright", "Unchanged detector, LiDAR brightness times 2.5 (no claim)"), ("det_both", "Unchanged detector, both LiDARs"), ("pillars", "DAIR PointPillars alone, both LiDARs"),
-        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"), ("t4b_wait", "Candidate, waiting cars counted twice (no claim)"))
+        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"), ("t4b_wait", "Candidate, waiting cars counted twice (no claim)"),
+        ("live", "Live version 12, past frames only (no claim)"))
+MAYBE = ("t4b_cam", "t4b_wait", "det_bright", "live")          # rows that may be missing; one_time.sh says why
 BOTH = ("3d@0.5", "centre")                     # new, reference, measures that must be shown better, measures that must not be shown worse
 CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "pillars", ("3d@0.5",), ()), ("t4b", "t1_both", ("centre",), ()),
           ("t4b", "pillars", ("centre",), ()), ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
@@ -35,13 +39,13 @@ BRIGHT = ("det_bright", "det_own", BOTH, 5.)    # printed, not a claim: does mat
 def verdict(change, lows, alone):
     """A claim's words for one measure: change holds both scorings' changes, lows their lower interval ends at all block lengths, alone their
     smallest changes without any one car. The last one is asked because intervals from half a minute of traffic are too narrow where few
-    cars decide (power.py, cover)."""
-    return "failed" if min(change) <= 0 else "shown" if min(lows) > 0 and min(alone) > 0 else "not shown"
+    cars decide (power.py, cover). A broken number never counts as shown: min() may pass over a NaN."""
+    return "broken number" if not np.isfinite([*change, *lows, *alone]).all() else "failed" if min(change) <= 0 else "shown" if min(lows) > 0 and min(alone) > 0 else "not shown"
 
 
 def worse(highs):
     """Shown worse: in one of the scorings, the whole interval is below zero at every block length. highs: upper ends, one row a scoring."""
-    return "shown worse" if (np.max(highs, axis=1) < 0).any() else "not worse"
+    return "broken number" if not np.isfinite(highs).all() else "shown worse" if (np.max(highs, axis=1) < 0).any() else "not worse"
 
 
 def judge(words):
@@ -76,19 +80,31 @@ def one(job):
                              frames=op["frames"], boxes=len(t.score), cars={"/".join(t.ids[i]): (v["hits"], v["views"]) for i, v in zip(np.flatnonzero(t.views), op["per_vehicle"])}), np.array([ap(without(t, i)) for i in range(len(t.ids))]), D
 
 
+def unused():
+    """Lines for the table's top: label objects that the readers had to skip."""
+    X = [x for p in sorted(pathlib.Path(os.environ["CHECKED_DATA"]).glob("skipped_*.json")) for x in json.load(open(p))]
+    return [f"**{len(X)} label objects could not be used and were left out:**"] + [f"- frame {f}, {side} LiDAR's labels, {kind or 'kind unknown'}, ID {k}: {why}" for f, side, k, kind, why in X] if X else ["Label objects that could not be used: none."]
+
+
+def write(out, L, res):
+    """Both files, each whole or not at all."""
+    for name, text in (("TABLE.md", "\n".join(L) + "\n"), ("table.json", json.dumps(res, indent=1))):
+        p = pathlib.Path(out) / (name + ".part"); p.write_text(text, encoding="utf-8"); os.replace(p, p.with_suffix(""))
+
+
 def checked(north):
-    """The checked scorer's own lines, in its own process."""
-    r = subprocess.run([sys.executable, "score_fixed.py", *(n for n, _ in ROWS)], cwd=EDGE / "evaluate_checked", env={**os.environ, "NORTH_ONLY": north}, capture_output=True, text=True); assert r.returncode == 0, r.stderr
-    return r.stdout.strip()
+    """The checked scorer's own lines, in its own process. It only describes, so its failure must not cost the table."""
+    r = subprocess.run([sys.executable, "score_fixed.py", *(n for n, _ in ROWS)], cwd=EDGE / "evaluate_checked", env={**os.environ, "NORTH_ONLY": north}, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else f"not available, the checked scorer stopped: {(r.stderr.strip().splitlines() or ['no message'])[-1]}"
 
 
 def main(out, draws=10000):
     global ROWS
-    ROWS = [r for r in ROWS if r[0] not in ("t4b_cam", "t4b_wait", "det_bright") or os.path.exists(f"{os.environ['CHECKED_DATA']}/pkl/{r[0]}.pkl")]
+    ROWS = [r for r in ROWS if r[0] not in MAYBE or os.path.exists(f"{os.environ['CHECKED_DATA']}/pkl/{r[0]}.pkl")]
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 4))) as ex:
         R = {(n, k): (v, loo, D) for n, k, v, loo, D in ex.map(one, [(n, k, draws) for n, _ in ROWS for k in (True, False)])}
     L, res = [], dict(rows={}, claims=[]); v0 = R["t4b", True][0]; M = list(MEASURES)
-    L += [f"Frames {os.environ.get('CHECKED_FRAMES', '540 2160')} (end not included): {v0['frames']} frames, {v0['views']} car views, {v0['vehicles']} cars. {draws:,} draws, seed {SEED}."]
+    L += [f"Frames {os.environ.get('CHECKED_FRAMES', '540 2160')} (end not included): {v0['frames']} frames, {v0['views']} car views, {v0['vehicles']} cars. {draws:,} draws, seed {SEED}.", "", *unused()]
     for k, title in ((True, "Main scoring"), (False, "Second scoring: no car is excused")):
         L += ["", f"### {title}", "", "| | " + " | ".join(MEASURES.values()) + " | Every car equal | Cars never found | Limit |", "|---" + "|---:" * 7 + "|"]
         for n, label in ROWS:
@@ -105,7 +121,7 @@ def main(out, draws=10000):
             for k in (True, False):
                 (va, la, Da), (vb, lb, Db) = R[a, k], R[b, k]; c = va["all"][j] - vb["all"][j]; I = {s: np.percentile(Da[s][:, j] - Db[s][:, j], [2.5, 97.5]) for s in BLOCKS}; change.append(c); lows += [i[0] for i in I.values()]; highs.append([i[1] for i in I.values()]); alone += [(la - lb)[:, j].min()] if j < 3 else []
                 cells += [f"{c:+.2f}"] + [f"{lo:+.2f} to {hi:+.2f}" for lo, hi in I.values()] + ([f"{(la - lb)[:, j].min():+.2f} to {(la - lb)[:, j].max():+.2f}" if j < 3 else ""])
-                res["claims"].append(dict(new=a, ref=b, measure=m, scoring="main" if k else "second", change=c, intervals={s: list(map(float, i)) for s, i in I.items()}, decides=m in claim + guard))
+                res["claims"].append(dict(new=a, ref=b, measure=m, scoring="main" if k else "second", change=c, intervals={s: list(map(float, i)) for s, i in I.items()}, decides=m in claim + guard, without_any_one_car=[float((la - lb)[:, j].min()), float((la - lb)[:, j].max())] if j < 3 else None))
             word = verdict(change, lows, alone) if m in claim else worse(highs) if m in guard else ""; w += [word] if word else []; parts.append((len(words), f"| {a} - {b} | {'**' + MEASURES[m] + '**' if word else MEASURES[m]} | " + " | ".join(cells) + f" | {word} |"))
         words.append(w)
     J = judge(words); L += ["", "### Claims, in their fixed order", "", "Bold measures decide. Better means: above zero at 2, 5 and 10 s and without any one car, in both scorings. Not worse means: in neither scoring below zero at all three.", ""]
@@ -117,8 +133,9 @@ def main(out, draws=10000):
             j = M.index(m); I = {(k, s): np.percentile(R[a, k][2][s][:, j] - R[b, k][2][s][:, j], [2.5, 97.5]) for k in (True, False) for s in BLOCKS}; word = stays([x for i in I.values() for x in i], bound); res.setdefault("brightness", {})[m] = word
             L += [f"- {MEASURES[m]}, {a} minus {b}: {word}. Main {R[a, True][0]['all'][j]:.2f} against {R[b, True][0]['all'][j]:.2f}, " + ", ".join(f"{s} s {lo:+.2f} to {hi:+.2f}" for (k, s), (lo, hi) in I.items() if k) + "; second " + ", ".join(f"{s} s {lo:+.2f} to {hi:+.2f}" for (k, s), (lo, hi) in I.items() if not k) + "."]
         L += ["- If both scores are close to zero, this says little."]
+    res["verdicts"] = J; write(out, L, res)                                # safe before the part that only describes
     empty = pathlib.Path(out) / "north_none.json"; empty.write_text("{}"); L += ["", "### The checked scorer beside it", "", "North-only cars excused, then not:", "", "```", checked(os.environ["NORTH_ONLY"]), checked(str(empty)), "```"]
-    res["verdicts"] = J; (pathlib.Path(out) / "TABLE.md").write_text("\n".join(L) + "\n", encoding="utf-8"); json.dump(res, open(pathlib.Path(out) / "table.json", "w"), indent=1); print("\n".join(L))
+    write(out, L, res); print("\n".join(L))
 
 
 if __name__ == "__main__":
@@ -130,4 +147,5 @@ if __name__ == "__main__":
         assert judge([["shown"], None, ["shown"]])[2] == "**holds**" and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
         assert stays([-4.9, 1], 5) == "stays within 5 points" and stays([-5.1, 1], 5) == "does not stay within 5 points, the largest end is -5.1"
         assert printed(2) == ["3d@0.5", "bev@0.5", "recall"] and printed(4) == ["centre"] and printed(0) == list(MEASURES)
-        assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"; print("table.py ok")
+        assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"
+        nan = float("nan"); assert {verdict([1, 1], [1, nan, 1, 1, 1, 1], [1, 1]), verdict([1, nan], [1] * 6, [1, 1]), verdict([1, 1], [1] * 6, [1, nan]), worse([[1, 1, 1], [nan, 1, 1]])} == {"broken number"} and judge([["broken number"]]) == ["**does not hold**"]; print("table.py ok")
