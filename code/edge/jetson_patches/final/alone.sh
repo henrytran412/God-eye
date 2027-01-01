@@ -17,7 +17,7 @@ while [ $# -gt 0 ]; do
   python3 -W ignore - "$(realpath "${SITE:-$F/tumtraf.json}")" "$N" "$W" "$a" "$b" "${ROAD:-}" "${PLACES:-}" "${CALIB:-}" "${SEED:-}" "${LIDAR:-}" <<'P'
 import json, os, pickle, sys
 import mmcv
-site, n, w, a, b, road, places, calib, seed, lidar = sys.argv[1:]; a, b = int(a), int(b); assert 0 <= a < b <= 2160 and (a >= 540 or os.environ.get("FINAL_HELDOUT") == "approved"), "frames 0-539 are held out"
+site, n, w, a, b, road, places, calib, seed, lidar = sys.argv[1:]; a, b = int(a), int(b); assert 0 <= a < b and (a >= 540 or os.environ.get("FINAL_HELDOUT") == "approved"), "frames 0-539 are held out"
 s = json.load(open(site)); s = {k: os.path.normpath(os.path.join(os.path.dirname(site), v)) if isinstance(v, str) and k not in ("place", "background") else v for k, v in s.items()}; s["frames"] = [a, b]
 s.update({k: os.path.abspath(v) for k, v in (("road", road), ("places", places), ("calib", calib)) if v}); json.dump(s, open(f"{n}.json", "w"), indent=1)
 if seed:
