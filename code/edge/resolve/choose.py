@@ -26,8 +26,15 @@ OPEN = "rosbag2_2025_10_17-09_29_02"               # its labels were opened for 
 NEXT = "rosbag2_2025_10_17-09_29_32"               # 18 s later, the same red light and the same cars
 
 
+APART, PIECE = 5, 10                               # minutes between a test recording and one the driving directions are learned from; recordings in one piece
+
+
 def chosen(C, which):
-    """Recordings of PROTOCOL.md: day, night (with dusk), test (both) or open."""
+    """Recordings of PROTOCOL.md: day, night (with dusk), test (both), open, directions (far enough from every test recording, in order of time)
+    or directions:3 (the fourth ten of them)."""
+    if which.startswith("directions"):
+        when = lambda c: datetime.datetime.fromisoformat(f"{c['day']}T{c['start']}"); test = set(chosen(C, "test")); T = [when(c) for c in C if c["name"] in test]; far = sorted((when(c), c["name"]) for c in C if c["name"] not in test and min(abs(when(c) - t) for t in T) >= datetime.timedelta(minutes=APART))
+        n = [r for _, r in far]; i = which.partition(":")[2]; return n[int(i) * PIECE:(int(i) + 1) * PIECE] if i else n
     day = [c["name"] for c in C if c["light"] == "day" and c["seconds"] >= 10 and c["name"] not in (OPEN, NEXT)]; night = [c["name"] for c in C if c["light"] != "day"]; return dict(day=day, night=night, test=day + night, open=[OPEN])[which]
 
 

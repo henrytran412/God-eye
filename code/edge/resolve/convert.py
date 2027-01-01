@@ -14,9 +14,10 @@ north_points.py writes it for TUMTraf), road.pkl and bg.pkl the maps of prepare.
 Brightness is multiplied by one factor for the place (bright.py), so that its median inside the picture is DAIR's.
 
 Frames are numbered from FIRST on: TUMTraf uses 0-2159, and its first 540 are guarded. frame_index.json is padded so that
-frame n is its n-th entry, and "source" carries a three-letter recording code and the scan time, as frames.py expects.
+frame n is its n-th entry, and "source" carries a three-letter recording code and the scan time, as frames.py expects. The pieces for the
+driving directions start at LEARN instead, so no frame of a test run has the number of one of them (places.py leaves out by number).
 
-  python convert.py <RESOLVE folder> <out folder> <camera 1-4> day|night|test|open|recording ...        (choose.py)
+  python convert.py <RESOLVE folder> <out folder> <camera 1-4> day|night|test|open|directions:<piece>|recording ...        (choose.py)
 """
 import json
 import pathlib
@@ -29,7 +30,7 @@ from choose import chosen
 from data import at, stamp
 from lidars import REF
 
-FIRST, ROAD_Z, MAX_GAP = 3000, -2.25, 0.06         # s: a scan without a picture this near is left out
+FIRST, LEARN, EACH, ROAD_Z, MAX_GAP = 3000, 100000, 2000, -2.25, 0.06         # s: a scan without a picture this near is left out
 OWN = {1: "ouster128", 2: "ouster128b", 3: "ouster128", 4: "ouster128b"}
 
 
@@ -50,8 +51,8 @@ def write_pcd(path, p):
 
 
 def main(root, out, k, recs):
-    D = at(root); out = pathlib.Path(out); clock, cal, C = (json.load(open(D.work / f"{n}.json")) for n in ("clock", "calibration", "catalogue")); n, index, info = FIRST, [None] * FIRST, []
-    recs = [r for x in recs for r in (chosen(C, x) if x in ("day", "night", "test", "open") else [x])]; assert len(recs) < 1000; own = OWN[k]; other = "ouster128" if own[-1] == "b" else "ouster128b"
+    D = at(root); out = pathlib.Path(out); clock, cal, C = (json.load(open(D.work / f"{n}.json")) for n in ("clock", "calibration", "catalogue")); first = LEARN + EACH * int(recs[0].partition(":")[2]) if recs[0].startswith("directions:") else FIRST; n, index, info = first, [None] * first, []
+    recs = [r for x in recs for r in (chosen(C, x) if x in ("day", "night", "test", "open") or x.startswith("directions:") else [x])]; assert 0 < len(recs) < 1000; own = OWN[k]; other = "ouster128" if own[-1] == "b" else "ouster128b"
     for d in ("image", "velodyne", "north", "calib/camera_intrinsic", "calib/virtuallidar_to_camera", "label/camera", "label/virtuallidar"): (out / d).mkdir(parents=True, exist_ok=True)
     V = view(root, k); factor = json.load(open(D.work / "brightness.json"))["factor"]
     for m, r in enumerate(recs):
@@ -70,9 +71,10 @@ def main(root, out, k, recs):
             info.append({a: f"{b}/{f}{e}" for a, b, e in (("image_path", "image", ".jpg"), ("pointcloud_path", "velodyne", ".pcd"), ("calib_camera_intrinsic_path", "calib/camera_intrinsic", ".json"),
                          ("calib_virtuallidar_to_camera_path", "calib/virtuallidar_to_camera", ".json"), ("label_camera_std_path", "label/camera", ".json"), ("label_lidar_std_path", "label/virtuallidar", ".json"))})
         print(f"{r}: {used} of {len(names)} scans, code {m:03d}, frames {n - used}-{n - 1}, picture {clock[r][str(k)]['gap_both']:.3f} s ahead", flush=True)
+    assert first == FIRST or n - first <= EACH, "a piece runs into the next one's numbers"
     (out / "frame_index.json").write_text(json.dumps(index)); (out / "data_info.json").write_text(json.dumps(info)); (out / "tumtraf-split-data.json").write_text(json.dumps(dict(train=[], val=[x["frame"] for x in index if x], test=[])))
     maps = D.work / f"pipeline_cam{k}"; (out / "road.pkl").write_bytes((maps / "road.pkl").read_bytes()); z = np.load(maps / "bg.npz"); one = dict(size=float(z["size"]), keys=z["keys"]); pickle.dump({f"{m:03d}": one for m in range(len(recs))}, open(out / "bg.pkl", "wb"))
-    (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[FIRST, n], picture=[1920, 1080], brightness_factor=factor), indent=1))
+    (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[first, n], picture=[1920, 1080], brightness_factor=factor), indent=1))
 
 
 if __name__ == "__main__":
