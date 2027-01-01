@@ -67,7 +67,7 @@ The 600 calibration frames gave YOLO budgets of 397 day and 419 dark false alarm
 | RF-DETR Medium | 468.90 | 469.43 | 471.60 |
 | D-FINE Medium | 179.40 | 179.40 | 179.76 |
 
-RF-DETR used 4.14 times YOLO's mean latency in this configuration. Even the image stage alone exceeded the 100 ms live target for all three.
+The 468.9 ms RF-DETR and 113.3 ms YOLO measurements used builder optimisation level 0 with TF32 disabled. They compare those builds only. On the same board a different 416×640 YOLO build at default optimisation took 31.0 ms in FP32 with TF32 enabled and 16.4 ms in FP16 for GPU execution alone. Those figures exclude preprocessing and decoding.
 
 On an Orin Nano, each FP32 TensorRT 10.7 engine ran alone, batch one, TF32 off, builder optimisation level 0. After 10 warmups I timed 100 synchronised calls per model over 25 decoded training frames repeated four times. This includes resizing, normalisation, transfer, inference, decoding and return to CPU. It excludes JPEG I/O, darkening, union suppression and 3D fitting. No combined latency was measured.
 
