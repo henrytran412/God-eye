@@ -47,7 +47,7 @@ The second camera (T2) missed one of its marks on 31 December: BEV fell by 1.36 
 - **The reason is known:** many of the boxes it adds have a score below 0.45, so the checked scorer does not see them.
 - **It is not simply better than our best version.** Against the version with PointPillars proposals, strict 3D changes by +1.8 (not shown), and night cars found fall from 65.8 to 39.6.
 - In the paper, this step needs both scorers side by side.
-- **Two more failed versions are in the second table:** version 7 (uncut points) and version 8 (the second camera on top of our best version). With the common evaluator, version 8 gains +4.3 in centre distance (+2.5 to +5.8) and +4.2 in BEV (+1.6 to +6.5), and +1.0 in strict 3D (not shown). It missed its mark for night cars, so its verdict is "failed" as well. It is now a question for the one-time tests, written down before them.
+- **Two more failed versions are in the second table:** version 7 (uncut points) and version 8 (the second camera on top of our best version). With the common evaluator, version 8 gains +4.4 in centre distance (+2.5 to +5.8) and +4.2 in BEV (+1.6 to +6.5), and +1.0 in strict 3D (not shown). It missed its mark for night cars, so its verdict is "failed" as well. It is now a question for the one-time tests, written down before them.
 
 ## Check against our notes
 
