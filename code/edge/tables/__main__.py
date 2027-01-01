@@ -15,7 +15,8 @@ from .scores import BLOCKS, COLUMNS, DRAWN, MEASURES, SCORERS, SETS, score
 # (name in the table, prediction file). Each row is compared with the first row and with the row before it.
 STEPS = [("V2XFusion unchanged, south LiDAR", "r0_baseline"), ("V2XFusion unchanged, north LiDAR", "det_north"), ("V2XFusion unchanged, both LiDARs", "det_both"),
          ("PointPillars from DAIR, south LiDAR", "t4_alone_south"), ("PointPillars from DAIR, north LiDAR", "t4_alone_north"), ("PointPillars from DAIR, both LiDARs", "t4_alone_both"),
-         ("Ours: 2D boxes and south LiDAR", "k01_no_seeds"), ("Ours: + north LiDAR", "t1_both"), ("Ours: + PointPillars proposals", "t4b")]
+         ("Ours: 2D boxes and south LiDAR", "k01_no_seeds"), ("Ours: + north LiDAR", "t1_both"), ("Ours: + PointPillars proposals", "t4b"),
+         ("Ours: the same, each recording made alone", "t4b_alone")]
 # Steps that failed, each with the version it started from.
 FAILED = [("Positions averaged with PointPillars", "t4_combo", "k01_no_seeds"), ("+ second camera", "t2_south2", "t1_both"), ("+ uncut points", "v7a", "t4b"), ("+ second camera", "v8_cut", "t4b"), ("+ beam score", "v9_beams", "t4b")]
 # Published methods without training, each with our version that uses the same LiDARs (see ../baselines).

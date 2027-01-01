@@ -15,7 +15,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: 2D boxes and south LiDAR | 25.3 / 23.2 / 32.2 | 39.7 / 39.9 / 32.4 | 48.6 / 52.9 / 26.8 | 65.3 / 72.9 / 35.0 | 50.5 / 54.0 / 28.9 | 27 / 19 / 5 |
 | Ours: + north LiDAR | 29.7 / 30.1 / 32.3 | 47.5 / 51.0 / 32.5 | 49.7 / 55.2 / 26.9 | 67.2 / 75.3 / 35.0 | 53.3 / 57.4 / 28.9 | 26 / 18 / 5 |
 | Ours: + PointPillars proposals | 30.1 / 28.9 / 42.7 | 52.7 / 52.9 / 60.7 | 55.7 / 56.7 / 58.2 | 74.6 / 77.5 / 65.8 | 57.1 / 58.9 / 51.5 | 22 / 17 / 2 |
-| Ours: final, offline | – | – | – | – | – | – |
+| Ours: the same, each recording made alone | 30.1 / 28.9 / 42.7 | 52.7 / 52.9 / 60.7 | 55.7 / 56.7 / 58.2 | 74.5 / 77.5 / 65.8 | 57.0 / 58.9 / 51.5 | 22 / 17 / 2 |
+| Ours: final, offline | 29.9 / 29.1 / 42.1 | 53.3 / 53.3 / 62.2 | 56.7 / 57.4 / 61.2 | 74.8 / 77.4 / 69.3 | 55.3 / 58.0 / 52.8 | 25 / 19 / 2 |
 | Ours: final, live | 20.5 / 19.3 / 31.9 | 46.7 / 45.2 / 57.2 | 53.9 / 54.4 / 55.0 | 71.0 / 73.5 / 62.0 | 52.8 / 53.9 / 44.8 | 19 / 17 / 1 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -35,8 +36,12 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: + north LiDAR | row before | +4.3 (-1.6 to +11.5) | **+7.8 (+1.7 to +15.9)** | +1.1 (-1.6 to +3.7) | **+1.9 (+0.8 to +3.6)** | +0.0 (+0.0 to +2.9) |
 | Ours: + PointPillars proposals | unchanged | **+28.8 (+20.5 to +37.7)** | **+48.0 (+38.4 to +58.0)** | **+48.4 (+39.8 to +57.2)** | **+51.7 (+41.2 to +62.4)** | **+60.7 (+49.0 to +71.9)** |
 | Ours: + PointPillars proposals | row before | +0.5 (-0.8 to +2.8) | **+5.2 (+3.1 to +7.9)** | **+6.0 (+3.3 to +8.7)** | **+7.4 (+3.7 to +10.1)** | **+30.8 (+17.9 to +43.4)** |
+| Ours: the same, each recording made alone | unchanged | **+28.8 (+20.4 to +37.6)** | **+48.1 (+38.4 to +58.0)** | **+48.4 (+39.8 to +57.2)** | **+51.6 (+41.2 to +62.4)** | **+60.7 (+49.0 to +71.9)** |
+| Ours: the same, each recording made alone | row before | -0.0 (-0.3 to +0.1) | +0.0 (-0.1 to +0.3) | +0.0 (-0.1 to +0.0) | -0.0 (-0.3 to +0.4) | +0.0 (+0.0 to +0.0) |
+| Ours: final, offline | unchanged | **+28.5 (+20.3 to +37.5)** | **+48.6 (+39.4 to +58.9)** | **+49.4 (+40.5 to +58.9)** | **+51.9 (+41.7 to +63.1)** | **+64.1 (+51.0 to +75.9)** |
+| Ours: final, offline | row before | -0.2 (-1.8 to +1.3) | +0.6 (-0.2 to +2.4) | **+1.0 (+0.2 to +2.3)** | +0.3 (-0.3 to +1.5) | **+3.5 (+0.4 to +8.6)** |
 | Ours: final, live | unchanged | **+19.1 (+12.7 to +26.6)** | **+42.0 (+33.8 to +49.4)** | **+46.5 (+37.8 to +55.4)** | **+48.0 (+37.8 to +58.6)** | **+56.9 (+41.2 to +70.4)** |
-| Ours: final, live | row before | **-9.7 (-14.0 to -5.8)** | **-6.1 (-10.4 to -2.8)** | -1.9 (-4.3 to +0.5) | **-3.6 (-5.9 to -1.4)** | -3.8 (-10.6 to +3.4) |
+| Ours: final, live | row before | **-9.4 (-14.1 to -5.1)** | **-6.6 (-11.2 to -3.7)** | **-2.9 (-5.4 to -0.5)** | **-3.9 (-6.3 to -2.0)** | **-7.2 (-13.6 to -3.2)** |
 
 ## Steps. Common evaluator, without that rule
 
@@ -51,7 +56,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: 2D boxes and south LiDAR | 24.4 / 22.1 / 32.1 | 36.7 / 36.4 / 32.4 | 42.5 / 45.0 / 26.7 | 63.4 / 71.7 / 33.5 | 45.6 / 51.6 / 24.8 | 32 / 21 / 6 |
 | Ours: + north LiDAR | 27.9 / 28.2 / 32.2 | 42.9 / 46.2 / 32.5 | 43.0 / 47.0 / 26.8 | 66.5 / 74.6 / 35.0 | 50.6 / 55.6 / 28.9 | 29 / 20 / 5 |
 | Ours: + PointPillars proposals | 28.3 / 27.2 / 42.7 | 48.0 / 47.9 / 60.6 | 48.6 / 48.6 / 58.1 | 73.4 / 76.8 / 64.0 | 53.7 / 57.0 / 46.2 | 27 / 20 / 3 |
-| Ours: final, offline | – | – | – | – | – | – |
+| Ours: the same, each recording made alone | 28.3 / 27.2 / 42.7 | 48.0 / 47.9 / 60.6 | 48.6 / 48.6 / 58.1 | 73.5 / 76.9 / 64.0 | 53.7 / 57.1 / 46.2 | 27 / 20 / 3 |
+| Ours: final, offline | 28.1 / 27.3 / 42.1 | 48.4 / 48.4 / 62.1 | 49.4 / 49.2 / 61.1 | 74.0 / 76.7 / 67.6 | 53.5 / 56.4 / 47.9 | 28 / 21 / 3 |
 | Ours: final, live | 19.9 / 18.7 / 31.8 | 42.4 / 40.8 / 57.0 | 48.0 / 47.7 / 54.6 | 69.5 / 72.5 / 59.3 | 50.3 / 52.5 / 41.5 | 22 / 17 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -71,8 +77,12 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: + north LiDAR | row before | +3.5 (-2.7 to +10.9) | +6.2 (-0.9 to +15.1) | +0.6 (-4.2 to +5.3) | **+3.1 (+0.7 to +4.3)** | +1.5 (+0.0 to +4.1) |
 | Ours: + PointPillars proposals | unchanged | **+27.0 (+19.5 to +35.2)** | **+43.8 (+32.9 to +55.4)** | **+42.2 (+31.2 to +53.4)** | **+50.5 (+36.2 to +61.4)** | **+58.9 (+30.0 to +71.0)** |
 | Ours: + PointPillars proposals | row before | +0.4 (-0.7 to +2.7) | **+5.1 (+2.9 to +7.6)** | **+5.6 (+3.1 to +8.2)** | **+7.0 (+1.4 to +9.9)** | **+29.0 (+1.4 to +41.3)** |
+| Ours: the same, each recording made alone | unchanged | **+27.0 (+19.5 to +35.1)** | **+43.8 (+33.0 to +55.4)** | **+42.2 (+31.2 to +53.4)** | **+50.5 (+36.2 to +61.4)** | **+58.9 (+30.1 to +71.0)** |
+| Ours: the same, each recording made alone | row before | -0.0 (-0.2 to +0.1) | +0.0 (-0.1 to +0.2) | -0.0 (-0.1 to +0.0) | +0.0 (-0.1 to +0.2) | +0.0 (+0.0 to +0.0) |
+| Ours: final, offline | unchanged | **+26.8 (+19.3 to +35.1)** | **+44.2 (+33.7 to +56.2)** | **+43.0 (+31.8 to +54.7)** | **+51.1 (+35.5 to +62.1)** | **+62.4 (+25.3 to +75.2)** |
+| Ours: final, offline | row before | -0.2 (-1.7 to +1.2) | +0.4 (-0.3 to +2.2) | **+0.8 (+0.2 to +1.9)** | +0.6 (-1.2 to +1.7) | +3.6 (-6.8 to +10.0) |
 | Ours: final, live | unchanged | **+18.6 (+12.5 to +25.5)** | **+38.2 (+29.4 to +47.1)** | **+41.6 (+32.7 to +51.0)** | **+46.5 (+34.8 to +56.9)** | **+54.1 (+34.4 to +69.1)** |
-| Ours: final, live | row before | **-8.4 (-13.2 to -4.4)** | **-5.6 (-10.2 to -1.5)** | -0.6 (-3.7 to +2.4) | -4.0 (-7.3 to +1.8) | -4.8 (-12.3 to +21.8) |
+| Ours: final, live | row before | **-8.2 (-13.3 to -3.8)** | **-5.9 (-11.1 to -1.9)** | -1.4 (-4.9 to +1.8) | -4.6 (-7.9 to +2.2) | -8.3 (-15.7 to +23.6) |
 
 ## Steps. Checked scoring, north-only cars excused
 
@@ -87,7 +97,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: 2D boxes and south LiDAR | 27.4 / 22.8 / 54.6 | 49.4 / 47.5 / 57.4 | 48.7 / 52.9 / 26.8 | 65.3 / 72.9 / 35.0 | 50.5 / 54.0 / 28.9 | 27 / 19 / 5 |
 | Ours: + north LiDAR | 35.6 / 32.8 / 57.3 | 60.6 / 61.8 / 60.0 | 49.8 / 55.2 / 26.9 | 67.3 / 75.3 / 35.0 | 53.4 / 57.4 / 28.9 | 26 / 18 / 5 |
 | Ours: + PointPillars proposals | 35.7 / 33.7 / 54.5 | 62.9 / 63.4 / 66.4 | 55.8 / 56.8 / 58.2 | 74.6 / 77.6 / 65.8 | 57.2 / 58.9 / 51.5 | 22 / 17 / 2 |
-| Ours: final, offline | – | – | – | – | – | – |
+| Ours: the same, each recording made alone | 34.7 / 33.9 / 54.5 | 62.9 / 63.4 / 66.4 | 55.8 / 56.7 / 58.2 | 74.6 / 77.5 / 65.8 | 57.1 / 58.9 / 51.5 | 22 / 17 / 2 |
+| Ours: final, offline | 35.6 / 34.0 / 55.4 | 62.9 / 63.5 / 68.7 | 56.8 / 57.4 / 61.2 | 74.8 / 77.4 / 69.3 | 55.3 / 58.0 / 52.8 | 25 / 19 / 2 |
 | Ours: final, live | 28.4 / 26.7 / 51.0 | 57.6 / 57.1 / 61.9 | 53.9 / 54.4 / 55.0 | 71.0 / 73.5 / 62.0 | 52.8 / 53.9 / 44.8 | 19 / 17 / 1 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -107,8 +118,12 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: + north LiDAR | row before | +8.1 (-2.3 to +17.0) | **+11.2 (+2.3 to +22.4)** | +1.1 (-1.6 to +3.7) | **+2.0 (+0.8 to +3.4)** | +0.0 (+0.0 to +2.5) |
 | Ours: + PointPillars proposals | unchanged | **+33.8 (+21.9 to +46.7)** | **+58.5 (+46.2 to +69.6)** | **+48.4 (+39.9 to +57.2)** | **+51.7 (+41.3 to +62.4)** | **+60.7 (+49.0 to +71.9)** |
 | Ours: + PointPillars proposals | row before | +0.1 (-0.9 to +2.5) | **+2.3 (+0.1 to +5.6)** | **+6.0 (+3.3 to +8.7)** | **+7.3 (+3.7 to +10.1)** | **+30.8 (+17.9 to +43.4)** |
+| Ours: the same, each recording made alone | unchanged | **+32.8 (+21.9 to +46.7)** | **+58.6 (+46.3 to +69.7)** | **+48.4 (+39.8 to +57.2)** | **+51.6 (+41.2 to +62.5)** | **+60.7 (+49.0 to +71.9)** |
+| Ours: the same, each recording made alone | row before | -1.0 (-0.9 to +0.2) | +0.1 (-0.1 to +0.3) | +0.0 (-0.1 to +0.0) | -0.0 (-0.3 to +0.4) | +0.0 (+0.0 to +0.0) |
+| Ours: final, offline | unchanged | **+33.7 (+21.9 to +46.3)** | **+58.5 (+46.8 to +69.7)** | **+49.4 (+40.5 to +58.9)** | **+51.9 (+41.7 to +63.3)** | **+64.1 (+51.0 to +75.9)** |
+| Ours: final, offline | row before | +0.9 (-0.9 to +1.2) | -0.1 (-0.7 to +1.9) | **+1.0 (+0.2 to +2.3)** | +0.3 (-0.3 to +1.5) | **+3.5 (+0.3 to +8.7)** |
 | Ours: final, live | unchanged | **+26.5 (+17.7 to +38.3)** | **+53.3 (+43.2 to +63.4)** | **+46.5 (+37.8 to +55.4)** | **+48.0 (+37.8 to +58.6)** | **+56.9 (+41.3 to +70.4)** |
-| Ours: final, live | row before | **-7.3 (-11.0 to -1.6)** | **-5.2 (-8.8 to -1.3)** | -1.9 (-4.3 to +0.5) | **-3.6 (-5.9 to -1.4)** | -3.8 (-10.6 to +3.4) |
+| Ours: final, live | row before | **-7.2 (-10.9 to -1.6)** | **-5.2 (-9.1 to -1.3)** | **-2.9 (-5.4 to -0.6)** | **-3.9 (-6.4 to -2.1)** | **-7.2 (-13.6 to -3.2)** |
 
 ## Steps. Checked scoring, without that rule
 
@@ -123,7 +138,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: 2D boxes and south LiDAR | 26.5 / 21.7 / 54.6 | 45.5 / 43.0 / 57.4 | 42.5 / 45.0 / 26.7 | 63.9 / 72.3 / 33.5 | 46.6 / 52.9 / 24.8 | 31 / 20 / 6 |
 | Ours: + north LiDAR | 33.5 / 30.8 / 57.3 | 54.1 / 55.1 / 60.0 | 43.0 / 47.0 / 26.8 | 66.5 / 74.7 / 35.0 | 50.7 / 55.7 / 28.9 | 29 / 20 / 5 |
 | Ours: + PointPillars proposals | 33.6 / 31.8 / 54.5 | 56.3 / 56.9 / 66.4 | 48.6 / 48.7 / 58.1 | 73.4 / 76.8 / 64.0 | 53.7 / 57.0 / 46.2 | 27 / 20 / 3 |
-| Ours: final, offline | – | – | – | – | – | – |
+| Ours: the same, each recording made alone | 32.6 / 32.0 / 54.5 | 56.3 / 56.9 / 66.4 | 48.6 / 48.6 / 58.1 | 73.5 / 76.9 / 64.0 | 53.7 / 57.1 / 46.2 | 27 / 20 / 3 |
+| Ours: final, offline | 33.7 / 32.2 / 55.4 | 56.4 / 57.1 / 68.7 | 49.5 / 49.3 / 61.1 | 74.0 / 76.7 / 67.6 | 53.5 / 56.4 / 47.9 | 28 / 21 / 3 |
 | Ours: final, live | 27.4 / 25.8 / 50.8 | 52.0 / 51.3 / 61.8 | 48.0 / 47.7 / 54.6 | 69.5 / 72.5 / 59.3 | 50.3 / 52.5 / 41.5 | 22 / 17 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -143,8 +159,12 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Ours: + north LiDAR | row before | +7.0 (-3.9 to +16.2) | +8.6 (-2.0 to +20.8) | +0.5 (-4.2 to +5.3) | **+2.6 (+0.7 to +4.3)** | +1.5 (+0.0 to +4.0) |
 | Ours: + PointPillars proposals | unchanged | **+31.7 (+21.0 to +42.8)** | **+52.6 (+38.8 to +65.9)** | **+42.2 (+31.3 to +53.5)** | **+50.5 (+36.2 to +61.5)** | **+58.9 (+30.0 to +71.0)** |
 | Ours: + PointPillars proposals | row before | +0.1 (-0.8 to +2.4) | **+2.2 (+0.2 to +5.5)** | **+5.6 (+3.1 to +8.2)** | **+6.9 (+1.4 to +9.9)** | **+29.0 (+1.4 to +41.4)** |
+| Ours: the same, each recording made alone | unchanged | **+30.8 (+21.0 to +42.7)** | **+52.6 (+38.8 to +65.9)** | **+42.2 (+31.2 to +53.4)** | **+50.5 (+36.2 to +61.5)** | **+58.9 (+30.1 to +71.0)** |
+| Ours: the same, each recording made alone | row before | -1.0 (-0.9 to +0.2) | +0.0 (-0.1 to +0.2) | -0.0 (-0.1 to +0.0) | +0.0 (-0.1 to +0.3) | +0.0 (+0.0 to +0.0) |
+| Ours: final, offline | unchanged | **+31.8 (+21.1 to +42.7)** | **+52.6 (+38.9 to +65.8)** | **+43.0 (+31.8 to +54.8)** | **+51.1 (+35.5 to +62.1)** | **+62.4 (+25.3 to +75.2)** |
+| Ours: final, offline | row before | +1.0 (-0.8 to +1.1) | +0.0 (-0.6 to +1.7) | **+0.8 (+0.2 to +1.9)** | +0.6 (-1.2 to +1.7) | +3.6 (-6.8 to +9.9) |
 | Ours: final, live | unchanged | **+25.5 (+17.4 to +36.8)** | **+48.3 (+37.0 to +60.8)** | **+41.6 (+32.7 to +51.0)** | **+46.5 (+34.8 to +56.9)** | **+54.1 (+34.4 to +69.1)** |
-| Ours: final, live | row before | **-6.2 (-9.9 to -0.6)** | -4.3 (-7.9 to +0.7) | -0.6 (-3.7 to +2.4) | -4.0 (-7.4 to +1.8) | -4.8 (-12.4 to +21.8) |
+| Ours: final, live | row before | **-6.2 (-10.0 to -0.4)** | -4.4 (-8.2 to +0.8) | -1.4 (-4.9 to +1.8) | -4.6 (-8.0 to +2.2) | -8.3 (-15.8 to +23.6) |
 
 ## Steps that failed. Common evaluator, north-only cars excused
 

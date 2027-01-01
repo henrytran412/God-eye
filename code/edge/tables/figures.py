@@ -19,7 +19,7 @@ from .scores import BLOCKS, COLUMNS
 
 WIDTH = 3.5                                               # inches, one ITSC column
 INK, SOFT, GRID, TRACK = "#191919", "#666666", "#e7e7e7", "#dddddd"
-UNCHANGED, SOUTH, BOTH, T4B, CPD = "r0_baseline", "k01_no_seeds", "t1_both", "t4b", "cpd_dair"
+UNCHANGED, SOUTH, BOTH, T4B, CPD = "r0_baseline", "k01_no_seeds", "t1_both", "t4b_alone", "cpd_dair"      # T4b as the final version is made: each recording alone
 PANELS = [("strict3d", "Strict 3D"), ("bev", "BEV"), ("centre", "Centre distance")]
 CD2 = [m[0] for m in matching.MEASURES].index("cd2")
 plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 7, "axes.titlesize": 7, "axes.labelsize": 7, "xtick.labelsize": 7,
@@ -46,7 +46,7 @@ def spread(done, name, column):
 def steps(done, final, look):
     """Every step from the unchanged detector on. Filled: the gain over the row above is shown with all three block lengths."""
     rows = [("Unchanged", UNCHANGED), ("2D boxes +\nsouth LiDAR", SOUTH), ("+ north LiDAR", BOTH), ("+ PointPillars\nproposals", T4B)]
-    rows += [("Final", final)]*(final != T4B)
+    rows += [("+ repaired map,\ndirections", final)]*(final != T4B)
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, .7+.3*len(rows)), sharey=True, layout="constrained")
     for ax, (measure, title) in zip(axes, PANELS):
         for y, (_, name) in enumerate(rows):
@@ -150,7 +150,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True, help="folder for the figures")
     p.add_argument("--keep", type=Path, required=True, help="folder for finished jobs, the same as for the table")
-    p.add_argument("--final", default=T4B, help="prediction file of the final offline version")
+    p.add_argument("--final", default="v11", help="prediction file of the final offline version")
     p.add_argument("--live", default="live_closer", help="prediction file of the final live version")
     p.add_argument("--draws", type=int, default=10000, help="random choices per block length, the same as for the table")
     a = p.parse_args()

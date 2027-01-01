@@ -4,15 +4,16 @@
 
 One command draws all three from the same predictions, scorer and kept jobs as the [comparison table](comparison-table.md): `python -m tables.figures` in `code/edge`, see [its guide](../../code/edge/tables/README.md). After the freeze only the two names of the final versions change. All values: common evaluator, cars labelled only for the north LiDAR excused, 95% intervals with 10 s blocks.
 
-"Ours, offline" is T4b and "Ours, live" is version 12. Both passed their marks.
+"Ours, offline" is version 11 and "Ours, live" is version 12, the two versions for the freeze. Both passed their marks in the checked scorer, which decides. **These figures use the common evaluator. In it version 11 would miss two marks,** both about strict 3D in short day recordings ([table](comparison-table.md)).
 
 ## Steps
 
-![Three panels with the average precision of four versions, from the unchanged detector to our best one](figures/steps.png)
+![Three panels with the average precision of five versions, from the unchanged detector to the final one](figures/steps.png)
 
 *Keywords for the caption:* unchanged detector, then each step added to the row above; filled = gain over the row above shown with blocks of 2, 5 and 10 s; open = not shown; all frames.
 
-- The first step brings most. In strict 3D the two later steps are not shown, in BEV both are, in centre distance only the last one.
+- The first step brings most. In strict 3D no later step is shown. In BEV the second LiDAR and the PointPillars proposals are, in centre distance the proposals and the last step.
+- The last step is version 11: a repaired road map and the driving directions of earlier cars. It is compared with T4b made the same way, each recording alone.
 - Overlapping intervals do not mean "no gain", because two versions see the same traffic. The filled marker tells it, from the paired comparison.
 
 ## Cars found against false alarms
@@ -26,9 +27,9 @@ One command draws all three from the same predictions, scorer and kept jobs as t
 | Unchanged | 26.9% (0.42) | 5.2% (0.15) |
 | CPD, adapted on DAIR | 25.7% (0.75) | 17.4% (1.05) |
 | Ours, live | 73.5% (1.42) | 62.0% (0.23) |
-| Ours, offline | 77.5% (1.31) | 65.8% (0.41) |
+| Ours, offline | 77.4% (1.12) | 69.3% (0.44) |
 
-- **By day our offline version is not better everywhere.** With 0.1 false alarms per frame it finds 21% and the live one 31%. With 1 it is ahead, 77% against 73%. Some of its most confident boxes stand on no labelled car. I did not look into the reason.
+- **By day our offline version is not better everywhere.** With 0.1 false alarms per frame it finds 26% and the live one 31%. With 1 it is ahead, 77% against 73%. Some of its most confident boxes stand on no labelled car. I did not look into the reason.
 - Over all frames, the unchanged detector and CPD make fewer than one false alarm per frame. So their marker is the end of their curve.
 
 ## The nine cars at night
@@ -37,8 +38,8 @@ One command draws all three from the same predictions, scorer and kept jobs as t
 
 *Keywords:* each block = one real car, as wide as its sightings; filled = share found at the same limit as above, not the order in time; right = all sightings. Numbers: [night-cars.csv](figures/night-cars.csv).
 
-- **Two cars make up 578 of the 1,009 sightings (57%),** and 488 of the 664 that our offline version finds.
-- From both LiDARs to the offline version 311 sightings are gained, 226 of them from car 1.
+- **Two cars make up 578 of the 1,009 sightings (57%),** and 521 of the 699 that our offline version finds.
+- From both LiDARs to the offline version 346 sightings are gained, 259 of them from car 1.
 - Cars 3 and 8 are never found by any of the three.
 
 I drew this as blocks instead of nine groups of bars. The width shows at once how few cars carry the night, which bars of equal width would hide.
@@ -47,7 +48,7 @@ I drew this as blocks instead of nine groups of bars. The width shows at once ho
 
 - The command stops if a curve's marker, the sum of the nine cars or the number of cars never found differs from the table's value, or if any text is smaller than 7 pt.
 - I looked at every figure in colour and in grey. Each method has the same colour, line and marker in all three. The colours of the curves pass a test for colour-blind readers.
-- With another file as the final version, a fifth step appears and the rest follows.
+- The fifth step appears if the final version is not T4b. With T4b as the final version the figure has four.
 - No picture and no point cloud of the dataset is in them.
 
 ## Not checked

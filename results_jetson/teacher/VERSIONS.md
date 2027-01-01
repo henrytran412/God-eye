@@ -2,10 +2,11 @@
 
 As of 1 January 2027. All scores are from development frames 540-2159 of TUMTraf, one intersection. Nothing here is a new score.
 
-- **86 versions until 23 December, and versions 1 to 10 and 12 since then.** Two of these eleven passed all their marks: version 5, called T4b (offline), and version 12 (live).
-- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 44 such places.
+- **86 versions until 23 December, and versions 1 to 12 since then.** Three of these twelve passed all their marks: version 5, called T4b (offline), version 11 (offline, T4b with two repairs) and version 12 (live).
+- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 46 such places.
 - **So every number on these frames is a development result.** Written marks and single runs limit the damage, they do not remove it. Only data that guided nothing can test the method: frames 0-539 (with the limits in section 4) and the second intersection.
-- **Only version 11 is open:** one offline version with every part that passes a check without labels by 3 January. At most 12 may be scored before the freeze on 17 January.
+- **All twelve are used.** Until the freeze on 17 January nobody scores another version. Version 11 goes into it as the offline version, version 12 as the live one.
+- **Version 11 passed in the checked scorer, which decides. In the common evaluator it would miss two marks,** both about strict 3D in short day recordings. Both final tests use the common evaluator (section 2).
 
 ## 1. The 86 versions until 23 December
 
@@ -65,10 +66,10 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | **8** `v8_cut` | T4b with the second camera's cars that hold 5 points. Against T4b | Night cars found +3, also without the biggest car. Strict 3D and BEV at most 0.5 lower, both scorings | 35.54 / 62.45 / 60.15 | 67.9 | **Missed:** night +2.1 and +0.6 | #27 |
 | **9** `v9_beams` | T4b in a new order, from beams that pass through a box | Proven: strict 3D shown in both scorings. Adopted: higher in both, shown with 2 s blocks | 32.96 / 62.83 / 56.64 | 66.3 | **Failed,** strict 3D shown worse with 2 and 5 s, although the check on DAIR passed | #26 |
 | **10** `live_both` | The live version with both LiDARs and T4b's cars. Against `k05_live_no_seeds` (21.87 / 47.75 / 45.94, night 33.8) | BEV and centre distance shown, strict 3D at most 0.5 lower, night +10 and higher without the biggest car, both scorings | 22.93 / 55.39 / 53.07 | 57.3 | **Failed, by one mark:** BEV is not shown if cars with a north label only are not excused | #31 |
-| **11** | *Open.* T4b plus every part that passes: a repaired road map, headings of waiting cars, cars from a newer image detector | For each part a check without labels, then marks in writing | | | | |
+| **11** `v11` | T4b with a repaired road map and with the driving directions of earlier cars for cars that wait. Each recording is made alone. Against T4b made the same way (34.67 / 62.92 / 55.77, night 65.8) | Long recordings: strict 3D, BEV and centre distance not shown worse and at most 0.5 lower, night found at most 1 point lower, also without the biggest car. Windows of 27 s: by day strict 3D higher on average and in 5 of 8, centre distance at most 0.5 lower. At night strict 3D at most 1 lower. Both north rules | **35.61 / 62.86 / 56.77** | **69.3** | **Passed.** Day windows, strict 3D: 24.87 to 25.63, higher in 6 of 8. **In the common evaluator these two marks would be missed:** 22.30 to 20.86, higher in 2 of 8. The offline version for the freeze | #49, judged by #47 |
 | **12** `live_closer` | The live version repaired with past data, to agree with T4b's boxes. Against version 10 | Strict 3D +2 and shown with 2 s blocks, BEV and centre distance not shown worse, night found at most 1 point lower, both scorings. No box may use a later frame | **28.43 / 57.63 / 53.90** | **62.0** | **Passed.** Strict 3D +5.5, shown at all three. The live version for the freeze | #36 |
 
-**Two of these verdicts depend on the scorer, and one gets weaker.** The checked scorer drops every box with a confidence of 0.45 or less, the common evaluator keeps them. All verdicts above stay, because the checked scorer was the written rule. From the [comparison table](comparison-table.md), north-only cars excused / not excused, bold = shown:
+**Three of these verdicts depend on the scorer (versions 6, 7 and 11), and one gets weaker (version 12).** The checked scorer drops every box with a confidence of 0.45 or less, the common evaluator keeps them. All verdicts above stay, because the checked scorer was the written rule. From the [comparison table](comparison-table.md), north-only cars excused / not excused, bold = shown:
 
 | Change in the common evaluator | Strict 3D | BEV | Centre distance | Night found | Its marks there |
 |---|---|---|---|---|---|
@@ -77,12 +78,15 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | Version 8 against T4b | +1.0 / +0.6 | **+4.2** / **+3.1** | **+4.4** / +2.4 | +2.1 / +0.6 | Still missed, at night |
 | Version 9 against T4b | -1.3 / **-2.1** | +1.1 / +0.2 | +0.8 / -0.3 | +0.5 / +1.7 | Still failed |
 | Version 12 against version 10 | +2.5 / +2.4 | +1.1 / +1.2 | +0.8 / +1.2 | +4.8 / +3.9 | All met, but only just: strict 3D is above zero with 2 s blocks (+0.3 and +0.2), not with 5 or 10 s |
+| Version 11 against T4b, each recording alone | -0.2 / -0.2 | +0.6 / +0.4 | **+1.0** / **+0.8** | **+3.5** / +3.6 | **Two would be missed.** In the day windows strict 3D falls by 1.4 (1.3 with no car excused) and is higher in only 2 of 8. Most of it comes from one window (from 1000: 35.8 to 26.4) |
 
-**We did not switch.** Versions 6 and 7 would pass more marks in the common evaluator, but the checked scorer was named as the one that decides on 31 December at 18:10, before these numbers were seen. T4b stays the offline candidate. Choosing another scorer now would be one more choice guided by labels.
+**We did not switch.** Versions 6 and 7 would pass more marks in the common evaluator, but the checked scorer was named as the one that decides on 31 December at 18:10, before these numbers were seen. So T4b stayed the offline candidate until version 11 passed. Choosing another scorer now would be one more choice guided by labels.
+
+**With version 11 the same rule works in our favour, and we say so.** It passes in the scorer that decides and would fail in the other one. Going back to T4b because of that, or changing the scorer, would again be a choice by labels. So the one-time tests may show less strict 3D than T4b would have.
 
 **Ideas that ended before any score:** cars proposed by the LiDAR (T3, failed its check on inserted cars, #16), keeping a found car until the beams say it left (failed at night, #22), cars at the picture's edge (T6, not built, #26), a second new order of the boxes (failed on DAIR, #26), the detector's headings for the live version (too few cars for the check, #31), D-FINE as image detector (failed on DAIR, #29).
 
-**Scored without a number, because they are not versions of our method:** the unchanged detector with the north and with both LiDARs (#14), PointPillars alone with the south, the north and both LiDARs (#15), CPD with its published settings and both or one LiDAR (#30), CPD with settings chosen on DAIR (#32), and the control of T1 with the south LiDAR, which gave December's boxes exactly (#14).
+**Scored without a number, because they are not versions of our method:** the unchanged detector with the north and with both LiDARs (#14), PointPillars alone with the south, the north and both LiDARs (#15), CPD with its published settings and both or one LiDAR (#30), CPD with settings chosen on DAIR (#32), the control of T1 with the south LiDAR, which gave December's boxes exactly (#14), T4b with each recording made alone, as the reference for version 11 (#49), and the unchanged detector with the brightness of the LiDAR points matched to DAIR's (#50).
 
 ## 3. Every place where target labels guided a choice
 
@@ -122,7 +126,7 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | | What was seen | What was decided because of it | Kind |
 |---:|---|---|---|
 | 20 | Labelled night cars: 679 of 1,009 have no 2D box, 571 of these are inside the second camera's picture, 549 have 5 points or more | The order of the work: second LiDAR, second camera, LiDAR proposals, LiDAR detector, and so on | Idea |
-| 21 | T1 missed its strict 3D mark, but scored higher in all three measures | Both LiDARs are in versions 4 to 10 all the same | Direct |
+| 21 | T1 missed its strict 3D mark, but scored higher in all three measures | Both LiDARs are in every version from 4 on all the same | Direct |
 | 22 | T4's score: PointPillars finds the right cars and places them badly | T4b: let it find and let our fit place | Idea |
 | 23 | Its score orders our day boxes better than ours (AUC 0.72 against 0.58) | The vote. Measured with labels first, then dropped by its DAIR check, against its good target score | Idea |
 | 24 | Night cars found by PointPillars on 70 sweeps: 59% with cut points, 69% with all | Version 7 | Idea |
@@ -155,14 +159,18 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | | What was seen | What was decided because of it | Kind |
 |---:|---|---|---|
 | 43 | T4b made from 27 s alone, scored with labels on 11 development windows: by day it loses 7 points in strict 3D and 7 in centre distance, at night nothing (#34) | The chances in the protocol of the one-time test were estimated with such windows (#35). Centre distance against PointPillars alone moved from claim 3 to claim 5 | Idea |
-| 44 | The same loss, and a test with labels that the scores cause most of it | **A rule for cars that wait while a short recording cuts their visit** (#38). The rule itself was chosen without labels, by agreement with T4b from the long recordings. It failed its written gate, so it is not in T4b. It may become a row without a claim in both final tests. The work on headings in short recordings comes from the same loss | Idea |
+| 44 | The same loss, and a test with labels that the scores cause most of it | **A rule for cars that wait while a short recording cuts their visit** (#38). The rule itself was chosen without labels, by agreement with T4b from the long recordings. It failed its written gate, so it is not in T4b. It may become a row without a claim in both final tests. The work on headings in short recordings comes from the same loss. It is now a part of version 11 (#45) | Idea |
+| 45 | T4b against version 1 in the 11 windows, at night: -3.5 in the checked scorer and +12.7 in the common evaluator, because few cars decide there | One mark of version 11 was made easier on 1 January at 05:52, before its score: a fall at night counts only if it does not hang on one car. It made no difference, the old mark would have been met too (+0.51) | Scoring |
+| 46 | Version 11's score | It replaces T4b as the offline version for the freeze | Direct |
+
+**One more look with labels, which chose nothing.** On 1 January the chances in the protocol of the one-time test were estimated again, now from version 11's own windows (#51). For that, two reference rows were scored on the 11 development windows for the first time: PointPillars with the repaired road map, and version 11 before the detector's cars are added. Neither is a version to choose from. The order of the claims stayed the same.
 
 **Numbers whose origin nobody wrote down:** YOLO's limit of 0.30, the weight of 0.6 for road-plane boxes, and the limits for car size (length 3.6-5.6 m, width 1.6-2.2 m, height 1.35-2.4 m). The size limits stand next to the leak of row 7 in the code, so they may come from target labels. In v5 they touched at most 2.1% of the boxes. They are still in the code of our present versions.
 
 ## 4. What speaks for the results, and what does not
 
 - **I found no sweep of a constant against target labels** after the September repairs. What labels chose are whole parts: kept or dropped. The records before the first commit of October are missing, so this cannot be proven for v1 to v3.
-- **Since 31 December each version has its marks in writing before its score, and one scored run.** Eight of ten official runs missed or failed, and all are reported.
+- **Since 31 December each version has its marks in writing before its score, and one scored run.** Eight of eleven official runs missed or failed, and all are reported.
 - **A check on source data is no proof.** It stopped the vote and let version 9 through, which then failed.
 - **86 versions on the same 79 cars are many.** Our intervals cover the traffic in these recordings. They do not cover this search.
 - **Frames 0-539 are not untouched.** No version of ours was ever fitted or scored there. But their labels are part of the September analysis of all 2,160 frames, of the first size medians and of the check of the heading angle, and the unchanged detector was scored on them ([protocol](HELDOUT_PROTOCOL.md)).
