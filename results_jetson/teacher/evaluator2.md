@@ -103,6 +103,9 @@ No interval endpoint was within 0.1 point of zero. The strict 3D intervals span 
 
 ## Checks and limits
 
+- **Added in review.** A second evaluator, written separately and with another way to compute the overlap, gave the same values for all eight AP measures and for recall on 60 random scenes of 40 frames, with duplicates and ignored objects.
+- **One more difference from the checked scoring.** There, a car box on a truck or bus counts neither for nor against in 3D and BEV. Here it can be a false alarm. On t1_both and t4b this changes no 3D or BEV value, centre AP by at most 0.05 and recall by at most 0.5.
+
 - All 21 synthetic tests passed. Each of 32 deliberate faults failed its assigned test. Two exact-equality checks initially exposed floating-point overshoot at perfect AP. Normalising before averaging fixed it.
 - Four timestamp repeats stopped the first bootstrap attempt. Equal-time frames now share a time block and retain separate detections. After correcting an import in the comparison script, all 10,000 vectors of frame counts matched `boot3.py` at each block length.
 - Laptop wall times including startup, both north settings, all vehicle omissions and JSON output were 1.82, 3.06, 2.90 and 3.45 seconds in table order. Intervals ran separately.
