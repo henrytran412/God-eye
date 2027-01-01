@@ -402,3 +402,9 @@ int drivers(int nc, const double *const *cells, const int *m, double x, double y
     for (int i = 0; i < n; i++) if (s[4 * i + 3] > 0) out[k++] = .5 * atan2(s[4 * i + 1], s[4 * i + 2]);
     free(s); return k;
 }
+
+/* ground() for n cars. best (n, 3) */
+void grounds(int n, const double *q, const double *z, const double *S, const double *M, double W, double H, int threads, double *best) {
+    EACH_CAR(threads)
+    for (int i = 0; i < n; i++) ground(q + 4 * i, z[i], S, 8, M, W, H, best + 3 * i);
+}

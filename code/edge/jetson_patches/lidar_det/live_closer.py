@@ -212,17 +212,19 @@ class Closer(S.Live):
 
     def rows(self, boxes2d, seen, got, extra=None, priors=None, before=None):
         """Live.row for all cars: a row of propose.py from the cluster, led by its prior headings, or from the 2D box alone. before: clusters and rows of the first pass, used again where nothing changed."""
-        n = len(got); priors = priors or [()] * n; box, todo = [None] * n, []
+        n = len(got); priors = priors or [()] * n; box, todo, bare = [None] * n, [], []
         for i, g in enumerate(got):
             old, r = (before[0][i], before[1][i]) if before else (None, None)
             if before and g is None and old is None:
                 box[i] = None if r is None else (r[:9], r[12])
             elif g is None:
-                b = T.mono_box(boxes2d[i][:4], self.K, self.l2c, self.road, self.low, *self.WH); box[i] = None if b is None else (b, self.overlap(b.tolist(), boxes2d[i][:4]))
+                bare.append(i)
             elif before and not priors[i] and old is not None and g[1] == old[1] and np.array_equal(g[0], old[0]):
                 box[i] = r[:9], r[12]
             else:
                 todo.append(i)
+        for i, b in zip(bare, S.on_road([boxes2d[i][:4] for i in bare], self.K, self.l2c, self.road, self.low, self.WH) if bare else ()):
+            box[i] = None if b is None else (b, self.overlap(b.tolist(), boxes2d[i][:4]))
         if todo:
             for i, b in zip(todo, S.fits([got[i][0] for i in todo], [boxes2d[i][:4] for i in todo], np.float32([got[i][1] for i in todo]), (T.CAR_W, T.CAR_L, T.CAR_H), self.M, self.WH, [priors[i] for i in todo], flat=self.flat)):
                 box[i] = np.float32([*b[:7], 0, 0]), b[7]
