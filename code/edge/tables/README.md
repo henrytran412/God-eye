@@ -16,4 +16,4 @@ It needs Python 3.10 or newer and NumPy. It writes `comparison.md`, `values.csv`
 - **Time.** 23 minutes with 4 processes for 12 versions on a busy laptop. Finished versions are kept in `--keep` and used again as long as the predictions, the labels and the scoring code are the same. A new version then takes a few minutes. `--draws 100` gives a quick look.
 - **Check against our notes.** `quoted.csv` holds numbers copied from the notes in `results_jetson/teacher`. `differences.csv` lists every one that is not the same after rounding.
 
-To add a row, add a line to `STEPS` or `FAILED` in `__main__.py`.
+To add a row, add a line to `STEPS`, `FAILED` or `PUBLISHED` in `__main__.py`.
