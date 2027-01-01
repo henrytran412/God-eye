@@ -23,8 +23,10 @@ T4b minus `t1_both`, with 95% intervals:
 |---|---:|---|---|---|---|
 | Strict 3D | +0.15 | -0.86 to +2.01 | -0.86 to +2.24 | -0.93 to +2.47 | -1.12 to +0.98 |
 | BEV | +2.28 | +1.20 to +4.77 | +0.32 to +5.41 | +0.09 to +5.55 | +1.23 to +3.98 |
-| Centre distance | +5.99 | +4.42 to +7.78 | +3.95 to +8.16 | +3.27 to +8.72 | +4.45 to +6.62 |
-| Night cars found | +33.7 | +25.6 to +42.4 | +22.1 to +45.5 | +19.9 to +46.6 | +24.6 to +45.4 |
+| Centre distance | +5.99 | +4.42 to +7.78 | +3.95 to +8.16 | +3.27 to +8.72 | +2.56 to +6.62 |
+| Night cars found | +33.7 | +25.6 to +42.4 | +22.1 to +45.5 | +19.9 to +46.6 | +12.9 to +45.4 |
+
+Some cars change their label ID while they are in view. In the last column all IDs of one real car are left out together (`same_car.py`). *(The first version of this note counted such a car twice: ten night cars, and ranges from +4.45 and +24.6.)*
 
 **The same without excused cars** (every box on a car labelled only for the north LiDAR is a false alarm):
 
@@ -35,16 +37,17 @@ T4b minus `t1_both`, with 95% intervals:
 | Centre distance | 43.04 | 48.65 | +5.60 | +3.02 to +8.23 |
 | Night cars found | 35.3 | 69.0 | +33.7 | +19.5 to +46.5 |
 
-**With one confidence limit for day and night.** "Night cars found" above lets the night choose its own limit (0.32 for T4b). A real system has one limit. Here it is set at one false alarm per frame over all frames, without excused cars:
+**With one confidence limit for day and night.** "Night cars found" above lets the night choose its own limit (0.32 for T4b). A real system has one limit. Here it is set at one false alarm per frame over all frames:
 
-| | Limit | Night cars found | Every night car counted equally |
-|---|---:|---:|---:|
-| `t1_both` | 0.41 | 35% | 26% |
-| **T4b** | 0.43 | **64%** | **49%** |
-| Second camera (T2) | 0.45 | 38% | 31% |
-| Found by T4b or by the second camera | | 68% | 58% |
+| Night cars found, one limit | Limit | All cars | Without the biggest car | Every car equal | Cars found in 10 sweeps or more |
+|---|---:|---:|---:|---:|---:|
+| `t1_both` | 0.36 | 35.0 | 50.6 | 28.9 | 4 of 9 |
+| **T4b** | 0.37 | **65.8** | **62.8** | **51.5** | **7 of 9** |
+| Second camera (T2) | 0.36 | 39.6 | 55.3 | 39.0 | 6 of 9 |
 
-So the gain of T4b does not depend on a special limit for the night.
+- The gain at one limit is +30.8 (+23.7 to +38.9, +20.9 to +41.9 and +18.1 to +43.3 at 2, 5 and 10 s). Without the car that helps most it is still +12.2.
+- Without excused cars it is +29.0 (+1.4 to +41.4 at 10 s), and +9.6 without that car.
+- One night car is 311 of the 1,009 sightings. So always read the column without it too.
 
 **Against `k01_no_seeds`:** strict 3D +8.25, shown at 2 s blocks only. BEV +13.49 and centre distance +7.09, both shown at all three. Most of the strict 3D and BEV gain comes from the second LiDAR, not from T4b.
 
@@ -52,7 +55,7 @@ So the gain of T4b does not depend on a special limit for the night.
 
 - **Strict 3D at night falls** from 57.27 to 54.51. I did not test whether that is more than chance. One car carries most of the night score.
 - **By day, cars found** rise by 2.2. That is shown only when north-only cars are excused, so it does not count as proven.
-- **The night has only ten cars.** Three that were never found are now found in part of their views (133 of 166, 47 of 84 and 18 of 38). A fourth goes from 2 to 119 of 145 views. Two are still never found. With every night car counted equally, the share of views found goes from 26 to 56.
+- **The night has only nine cars.** One goes from 2 to 252 of its 311 views. Two that were never found are now found in part of their views (47 of 84 and 18 of 38). Two are still never found. With every night car counted equally, the share of views found goes from 29 to 53.
 
 ## How it works
 
