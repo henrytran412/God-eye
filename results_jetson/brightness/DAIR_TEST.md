@@ -129,3 +129,31 @@ Four sweeps of a fifth mast are too few for a line.
 - **V2XFusion's strict 3D is low even at factor 1** (53.6, against 95.3 in centre distance). I checked that the boxes are read correctly: centre, length and heading fit the labels (medians within 0.01 m and 0.3 degrees). The boxes are too narrow (median 0.25 m) and too low (0.32 m).
 - **The two masts with the fewest sweeps lose most.** I did not look for the reason.
 - Both detectors were trained on these sweeps, and a factor copies only the level of the brightness. A raw signal that fades with distance was not tested.
+
+# The one score at TUMTraf (1 January 2027, 08:46 PST)
+
+Scored once, after the prediction was pushed (08:33, commit `ed5f8b9`). The run was made earlier, on 1 January at 02:20 to 02:40, without labels. Unchanged detector, south LiDAR, 1,620 development frames, same program and settings as the unchanged run. Only the brightness is multiplied by 2.5. It is a baseline, not a version of our method.
+
+**The prediction holds: no real change.** All intervals for strict 3D and centre distance stay within 5 points of zero, with both scorers, both north rules, and blocks of 2, 5 and 10 s.
+
+| North-only cars excused, 10 s blocks | As shipped | Matched | Change |
+|---|---:|---:|---|
+| **Strict 3D,** checked scorer | 1.89 | 2.06 | +0.16 (-0.47 to +0.84) |
+| Strict 3D, common evaluator | 1.32 | 1.37 | +0.05 (-0.65 to +0.28) |
+| BEV, checked scorer | 4.35 | 4.38 | +0.03 (-1.40 to +0.55) |
+| BEV, common evaluator | 4.69 | 4.59 | -0.10 (-1.28 to +0.11) |
+| **Centre distance,** the same in both | 7.38 | 6.39 | **-0.99** (-1.56 to -0.25) |
+| Cars found, one limit | 22.9 | 21.6 | **-1.29** (-1.95 to -0.60) |
+
+With no car excused, centre distance falls from 6.45 to 5.56: -0.88 (-1.47 to -0.21). Bold change: shown with 2, 5 and 10 s.
+
+- **It was an easy prediction.** The detector has only 1.9 points in strict 3D and 7.4 in centre distance here. It could not have lost 5 points in strict 3D at all. Only a clear gain could have broken the prediction, and there is none.
+- **Matching makes it slightly worse, and that is shown.** It loses 1.0 point of 7.4 in centre distance. I did not expect a direction and did not look for the reason.
+- **So brightness is not why the unchanged detector fails at TUMTraf.** The test on DAIR says the same from the other side.
+- **At night** strict 3D and centre distance are zero in both runs.
+
+## Not checked
+
+- The score at RESOLVE. Its labels stay closed until the test of #37.
+- A factor for each sweep, or a raw signal that fades with distance.
+- Why two of DAIR's masts lose most, and why PointPillars loses more than V2XFusion.
