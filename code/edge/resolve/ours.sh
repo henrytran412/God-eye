@@ -18,3 +18,4 @@ c, out, *n = sys.argv[1:]; R = [r for f in n for r in mmcv.load(f)]; want = [x["
 mmcv.dump(R, out); print(f"{out}: {len(n)} recordings, {len(R)} frames")
 P
 sha256sum "$OUT/ours.pkl"
+python3 "$H/card.py" "$C" "$OUT" ours="$OUT/ours.pkl"

@@ -20,4 +20,5 @@ make lidar "LiDAR detector" "$L/detect.py" "$L/pointpillars.pth" "${D[@]}"
 make lidar_alone "LiDAR detector alone, the second comparison of PROTOCOL.md" "$L/combine.py" "$W/lidar.pkl" --base "$W/detector_own.pkl" --final "$F" --alone
 make lidar_raw "LiDAR detector, brightness as shipped: a baseline without a claim" "$H/as_shipped.py" "$UNDO" "$L/detect.py" "$L/pointpillars.pth" "${D[@]}"
 make lidar_alone_raw "the same, alone" "$L/combine.py" "$W/lidar_raw.pkl" --base "$W/detector_own.pkl" --final "$F" --alone
+N=(); for n in as_it_comes detector_own detector detector_raw lidar_alone lidar_alone_raw; do N+=("$n=$W/$n.pkl"); done; python3 "$H/card.py" "$C" "$W" "${N[@]}"
 echo "== done $(date +%T)"; (cd "$W" && sha256sum as_it_comes.pkl detector_own.pkl detector.pkl detector_raw.pkl lidar_alone.pkl lidar_alone_raw.pkl)
