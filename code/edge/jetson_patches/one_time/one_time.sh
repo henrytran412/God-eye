@@ -20,16 +20,16 @@ PTQ=$G/ptq_dair_calibrated.pth; YOLO=$G/weights/yolo11m.pt; PILLARS=$G/exp/t4/po
 IMAGE=$(docker image inspect --format '{{.Id}}' cmpelkk/jetson-llm:latest)
 die(){ echo "REFUSED: $*" >&2; exit 1; }
 frozen(){ (cd "$E" && find . -type f ! -path '*/__pycache__/*' ! -name FROZEN.sha256 ! -name PROTOCOL.md ! -name APPROVED -print0 | LC_ALL=C sort -z | xargs -0 sha256sum); sha256sum "$PTQ" "$YOLO" "$PILLARS" "$ROOT/frame_index.json"; echo "${IMAGE#sha256:}  container image"; }
-MODE=test; FROM=0; HELD="FINAL_HELDOUT=approved"; RECORDINGS="s01 s02"; TEXT=$HERE; DATA=""; SCORE=""; REPAIRED=""; GOON=""
+MODE=test; FROM=0; HELD="FINAL_HELDOUT=approved"; RECORDINGS="s01 s02"; SPLIT=282; TEXT=$HERE; DATA=""; SCORE=""; REPAIRED=""; GOON=""
 while [ $# -gt 0 ]; do case $1 in
   --frozen) frozen; exit 0 ;;
-  --rehearsal) MODE=rehearsal; FROM=${REHEARSE_FROM:-1327}; HELD=""; RECORDINGS="s03 s04" ;;
+  --rehearsal) MODE=rehearsal; FROM=${REHEARSE_FROM:-1327}; HELD=""; RECORDINGS="s03 s04"; SPLIT=1597 ;;
   --disguised) [ -e "${2:-}/tumtraf-dair/DISGUISED" ] || die "--disguised needs a folder made by disguise.py"; MODE=disguised; DATA=$(cd "$2" && pwd); TEXT=$DATA; shift ;;
   --score) SCORE=1 ;;
   --repaired) REPAIRED=1 ;;
   --go-on) GOON=1 ;;
   *) die "unknown argument $1" ;; esac; shift; done
-TO=$((FROM + 540)); [ $MODE != rehearsal ] || [ "$FROM" -ge 540 ] || die "a rehearsal must not touch frames 0-539"; BASE=$G/out/one_time/$MODE; MARK=$BASE/SCORING_STARTED
+TO=$((FROM + 540)); [ $MODE != rehearsal ] || [ "$FROM" -ge 540 ] || die "a rehearsal must not touch frames 0-539"; [ "$FROM" -lt $SPLIT ] && [ $SPLIT -lt $TO ] || die "the frames must hold parts of two recordings"; BASE=$G/out/one_time/$MODE; MARK=$BASE/SCORING_STARTED
 
 # --- what the protocol says. A value that this script cannot carry out is refused, never passed over.
 answer(){ sed -nE "s/^ *$1 *= *([^(]*[^( ]) *(\(.*)?\$/\1/p" "$TEXT/PROTOCOL.md" | tr '[:upper:]' '[:lower:]' | head -1; }
@@ -45,6 +45,7 @@ if [ $MODE != rehearsal ]; then
   [[ "$(answer DATE_OF_YES)" == *[0-9]* ]] || die "the protocol has no DATE_OF_YES"
 fi
 [ $LIVE = no ] || { [ -f "$HERE/live_maps/road.pkl" ] && [ -f "$HERE/live_maps/bg.pkl" ]; } || die "the live row needs live_maps/road.pkl and bg.pkl beside this script"
+[ -f "$HERE/v11_maps/road.pkl" ] && [ -f "$HERE/v11_maps/places.pkl" ] || die "version 11 needs v11_maps/road.pkl and places.pkl beside this script"
 
 # --- tools
 if [ $MODE = disguised ]; then GUARD="[ -e $ROOT/DISGUISED ]"; else GUARD="[ ! -e $ROOT/DISGUISED ]"; fi          # the container must see the data that belongs to this mode
@@ -103,18 +104,18 @@ step around "python3 -W ignore $F/site_setup.py $A/site.json $A/around && grep '
 diff "$HERE/around.txt" "$A/around.txt" || { log "around|FAILED: the code around ours is not the frozen one"; die "the detector's own code, its packages or the container differ from around.txt, see above"; }
 W=$A/t4b.pkl.work; C=$W/configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/site.yaml
 step t4b "SITE=$A/site.json OUT=$A/t4b.pkl bash $F/final_both.sh"
+step v11 "BOXES=$A/t4b.pkl SITE=$A/site.json OUT=$A/v11.pkl bash $HERE/v11.sh $FROM $SPLIT $SPLIT $TO"          # and v11_both, pillars
 step det_both "python3 $J/eval_repair.py $C $PTQ --lidars both --north $A/north --skip-eval --out $A/det_both.pkl"
-step pillars "cd $W/code && python3 -W ignore $J/lidar_det/combine.py $W/lidar.pkl --alone --base $W/both.pkl --final $W/code --out $A/pillars.pkl"
 mkdir "$A/k01_code"; cp -r "$F/." "$A/k01_code/"; cp "$A/calib.json" "$A/k01_code/inputs/calib_A.json"          # the same calibration for every version of ours
 step k01_no_seeds "CFG=$C PRED=$W/det_own.pkl OUT=$A/k01_no_seeds.pkl bash $A/k01_code/final.sh"
-ROWS="t4b det_both pillars k01_no_seeds"
+ROWS="v11 v11_both pillars t4b det_both k01_no_seeds"
 if [ -f "$A/calib2.json" ]; then step t4b_cam "BOXES=$A/t4b.pkl CALIB2=$A/calib2.json OUT=$A/t4b_cam.pkl bash $HERE/camera2.sh"; ROWS+=" t4b_cam"
 else log "t4b_cam|LEFT OUT: the second camera's set-up check failed, its question is not asked"; fi
 # rows without a claim
 if [ $BRIGHT = yes ]; then step det_bright "python3 $J/eval_repair.py $C $PTQ --intensity-scale 2.5 --skip-eval --out $A/det_bright.pkl"; ROWS+=" det_bright"; else log "det_bright|LEFT OUT: the protocol says no"; fi
 if [ $WAIT = yes ]; then step t4b_wait "BOXES=$A/t4b.pkl OUT=$A/t4b_wait.pkl bash $HERE/waiting.sh"; ROWS+=" t4b_wait"; else log "t4b_wait|LEFT OUT: the protocol says no"; fi
 if [ $LIVE = yes ]; then step live "BOXES=$A/t4b.pkl FINAL=$A/k01_code OUT=$A/live.pkl bash $HERE/live12.sh"; ROWS+=" live"; else log "live|LEFT OUT: the protocol says no"; fi
-cp "$W/det_own.pkl" "$A/data/pkl/"; cp "$W/both.pkl" "$A/data/pkl/t1_both.pkl"; for r in $ROWS; do cp "$A/$r.pkl" "$A/data/pkl/"; done
+cp "$W/det_own.pkl" "$A/data/pkl/"; for r in $ROWS; do cp "$A/$r.pkl" "$A/data/pkl/"; done
 step check "python3 $J/bootstrap_ci.py --check-predictions $W/infos.pkl $(cd "$A/data/pkl" && for f in *.pkl; do echo -n "${f%.pkl}=$A/data/pkl/$f "; done)"
 (cd "$A/data/pkl" && sha256sum *.pkl) | tee "$A/predictions.sha256"
 if ! try limits "python3 $HERE/limits.py check $A/data/pkl $HERE/limits.json '$FROM $TO'"; then
