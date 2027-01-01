@@ -188,7 +188,10 @@ No system was scored. `score.py check` used made-up predictions.
 - Commit: ____ Name of the frozen version: ____ (candidate today: T4b)
 - Hashes of `final/`, `lidar_det/`, `code/edge/resolve/` and of the weights: ____
 - Brightness: **one factor for the place, 0.060,** for our method and for the detectors we compare with. Decided on 1 January 2027.
-- **Which recordings are made in one run:** ____ This must be fixed, because it changes our boxes. Our method learns the directions in which cars drive from all recordings of a run, and gives them to waiting cars. In the rehearsal at TUMTraf, 462 of 831 boxes of one recording got other hints when a second one was in the run. My proposal: all day recordings of a camera in one run, all of dusk and night in another. Not tried yet with so many.
+- **Which recordings are made in one run.** This can change our boxes, because a waiting car takes its heading from cars that drive at the same place, in any recording of the run. In the rehearsal at TUMTraf, 462 of 831 boxes of one recording got other hints when a second one was in the run. Decided on 1 January 2027, in this order:
+  1. If the map of driving directions (branch `driving-directions`) passes its gate before the freeze, the directions become a step of the set-up. They are made once, from all unlabelled recordings of the place. Then the grouping no longer matters.
+  2. If it does not pass: all day recordings of a camera are made in one run, and all of dusk and night in another.
+  - Which of the two holds: ____
 - Car size: **fixed, 4.26 x 1.87 x 1.55 m.** Decided on 31 December 2026: the rule for measuring it at the place failed its check ([SITE.md](SITE.md), section 3).
 - The user's yes, date: ____
 
