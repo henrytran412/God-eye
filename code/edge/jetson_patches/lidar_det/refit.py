@@ -15,6 +15,9 @@
 All detector cars are refitted, so that the tracker sees whole tracks. Step 2 is applied after it, to the detector's place and the fitted one.
 
   python3 refit.py both.pkl --base t1_both.pkl --bg bg.pkl --source source_score.json --final DIR --north DIR --out t4b.pkl
+
+--live: both tracker passes look back only, as final.sh MODE=live does: heading and confidence are what the track has shown so far, and no
+gap is filled. Then --base, --bg and --road must not use later frames either, see live.sh.
 """
 import argparse
 import copy
@@ -84,9 +87,12 @@ def touches(b, K, R, t, W=1920, H=1200):
     return bool(hi[0] > 0 and hi[1] > 0 and lo[0] < W and lo[1] < H)
 
 
+TRACKER = dict(mono_weight=.6, lag=-1, parked="", still={}, min_hits=5, gap_weight=.7, lidar_conf=.5, fill=.35, filled=0)     # assemble.py's defaults
+LIVE = dict(lag=0, sure=True, own_xy=False)                              # assemble.py --lag 0 --sure
+
+
 def opt(seq, **k):
-    """assemble.py's defaults"""
-    return SimpleNamespace(**{**dict(seq=seq, mono_weight=.6, lag=-1, parked="", still={}, min_hits=5, gap_weight=.7, lidar_conf=.5, fill=.35, filled=0), **k})
+    return SimpleNamespace(**{**TRACKER, "seq": seq, **k})
 
 
 def tracks(det, src, times, seq, assemble):
@@ -138,7 +144,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("dets"); ap.add_argument("--workers", type=int, default=5)
     for k in ("base", "bg", "source", "final", "north", "out"):
         ap.add_argument(f"--{k}", required=True)
+    ap.add_argument("--live", action="store_true"); ap.add_argument("--road", help="road map; default: the final version's, from the day recording")
     a = ap.parse_args(); sys.path.insert(0, a.final)
+    if a.live:
+        TRACKER.update(LIVE)
     import mmcv
     import torch
     import assemble
@@ -150,7 +159,7 @@ def main():
     names = [t.rsplit("/", 1)[-1].split(".")[0] for t in tokens]; assert names == list(det) and d["args"]["lidars"] == "both", "other frames or LiDARs"
     rec = frames.recordings(tokens); times = frames.times(tokens); seq = list(rec.values()); of = [r for r, (lo, hi) in rec.items() for _ in range(lo, hi)]
     z = json.load(open(f"{a.final}/inputs/size_virtuallidar.json")); Q.T.CAR_L, Q.T.CAR_W, Q.T.CAR_H = (z[k]["median"] for k in ("length", "width", "height"))
-    m = pickle.load(open(f"{a.final}/inputs/road_s03b.pkl", "rb")); Q.T.CELL = m["cell"]
+    m = pickle.load(open(a.road or f"{a.final}/inputs/road_s03b.pkl", "rb")); Q.T.CELL = m["cell"]
     G = SimpleNamespace(root=root, north=a.north, bg=pickle.load(open(a.bg, "rb")), road=Q.Near(next(iter(m["maps"].values()))), Q=Q, fusefit=fusefit)
     D = tracks(det, json.load(open(a.source)), times, seq, assemble)
     ours = [(np.c_[r["boxes_3d"].tensor.numpy(), r["scores_3d"].numpy()], r["labels_3d"].numpy()) for r in base]
