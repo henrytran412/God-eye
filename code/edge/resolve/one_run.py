@@ -99,7 +99,8 @@ def camera(D, C, run, k, known, bad, ask):
 
 def checked(D, C, run):
     """Both cameras, or the end. Returns what camera() returns, the hash list and the commit."""
-    bad, ask, known = [], [], {l[:64] for l in frozen(D).splitlines()}; X = {k: camera(D, C, run, k, known, bad, ask) for k in CAMERAS}
+    F = run / "FROZEN.sha256"; F.is_file() or die(f"no {F.name} in {run}"); bad, ask, known = [], [], {l[:64] for l in F.read_text().splitlines()}          # the boxes must come from the frozen code, also after a repair of the scorer
+    X = {k: camera(D, C, run, k, known, bad, ask) for k in CAMERAS}
     if bad: die(*bad)
     if ask and not ((run / "GO_ON.md").exists() and (run / "GO_ON.md").read_text().strip()): die(*ask, "The user decides. If this is right: write who agreed, when and why into GO_ON.md")
     commit = {json.load(open(run / f"cam{k}/{n}.pkl.json"))["commit"] for k in CAMERAS for n in S.NAMES}; len(commit) == 1 or die("the two cameras' boxes come from different commits")
