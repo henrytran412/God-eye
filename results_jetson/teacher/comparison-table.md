@@ -48,7 +48,7 @@ Against T4b with each recording made alone. North-only cars excused, 10 s blocks
 - **Its verdict is "passed",** because the checked scorer was named before the score. The last line belongs beside it wherever version 11 is named. Most of that fall comes from one window (from frame 1000: 35.8 to 26.4).
 - **The +0.9 in strict 3D is not a gain.** It is not shown, and the stored T4b had 35.70. Making each recording alone moves only 33 boxes by more than 10 cm, and this alone takes 1.0 point away in the checked scoring. So one point of strict 3D says nothing here.
 - **Without the excuse for north-only cars** the gain at night is no longer shown (+3.6, -6.8 to +9.9).
-- **Three more cars are never found** at the one limit: 25 against 22. They have few sightings. T4b found 13 of 13 (end of s02), 6 of 13 and 1 of 9. I did not look for the reason.
+- **Three more cars are never found** at the one limit: 25 against 22. They have few sightings. T4b found 13 of 13 (end of s02), 6 of 13 and 1 of 9. **It is the limit, not a fault:** the sightings that T4b found have the same boxes in version 11, with scores that differ by at most 0.002. But the one limit rose from 0.376 to 0.391, because version 11 has more weak boxes without a label, and these three cars score 0.376 to 0.385. At one and the same limit both versions miss the same number of cars (23 at 0.376, 25 at 0.391).
 
 ## Another verdict depends on the scorer: the second camera
 
