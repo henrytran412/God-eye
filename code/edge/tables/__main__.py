@@ -18,6 +18,8 @@ STEPS = [("V2XFusion unchanged, south LiDAR", "r0_baseline"), ("V2XFusion unchan
          ("Ours: 2D boxes and south LiDAR", "k01_no_seeds"), ("Ours: + north LiDAR", "t1_both"), ("Ours: + PointPillars proposals", "t4b")]
 # Steps that failed, each with the version it started from.
 FAILED = [("Positions averaged with PointPillars", "t4_combo", "k01_no_seeds"), ("+ second camera", "t2_south2", "t1_both"), ("+ uncut points", "v7a", "t4b"), ("+ second camera", "v8_cut", "t4b"), ("+ beam score", "v9_beams", "t4b")]
+# Published methods without training, each with our version that uses the same LiDARs (see ../baselines).
+PUBLISHED = [("CPD, label generation only (no training), both LiDARs", "cpd_both", "t4b"), ("CPD, label generation only (no training), south LiDAR", "cpd_south", "k01_no_seeds")]
 TITLE = dict(strict3d="Strict 3D", bev="BEV", centre="Centre distance", found="Cars found, one limit", equal="Every car equal", never="Cars never found")
 SCORER = dict(checked="Checked scoring", common="Common evaluator")
 NORTH = {True: "north-only cars excused", False: "without that rule"}
@@ -119,7 +121,7 @@ def main():
     p.add_argument("--draws", type=int, default=10000, help="random choices per block length")
     a = p.parse_args()
     steps = STEPS+[("Ours: final, offline", a.final), ("Ours: final, live", a.live)]
-    names = [n for _, n in steps if n]+[x for r in FAILED for x in r[1:] if x not in [n for _, n in steps]]
+    names = [n for _, n in steps if n]+[x for r in FAILED+PUBLISHED for x in r[1:] if x not in [n for _, n in steps]]
     missing = [n for n in names if not (Path(os.environ["CHECKED_DATA"])/"pkl"/(n+".pkl")).is_file()]
     if missing:
         sys.exit("Missing prediction files: "+", ".join(n+".pkl" for n in missing))
@@ -134,7 +136,8 @@ def main():
     unchanged = steps[0]
     bases = {n: l for l, n in steps}
     failed = [(f"{bases[ref]} {label}" if label[0] == "+" else label, name, [("unchanged", unchanged[1]), (f"its start, {ref}", ref)]) for label, name, ref in FAILED]
-    tables = [("Steps", rows), ("Steps that failed", failed)]
+    published = [(label, name, [("unchanged", unchanged[1]), (f"ours, {ref}", ref)]) for label, name, ref in PUBLISHED]
+    tables = [("Steps", rows), ("Steps that failed", failed), ("Published method without labels", published)]
     (a.out/"comparison.md").write_text(markdown(done, tables), encoding="utf-8", newline="\n")
     each = [(t, l, n, r) for t, rs in tables for l, n, r in rs if n]
     write_csv(a.out/"values.csv", ["table", "row", "run", "scorer", "north_rule", "set", "measure", "value"],
