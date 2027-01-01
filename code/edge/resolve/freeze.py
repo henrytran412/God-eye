@@ -77,7 +77,7 @@ def main():
     # --- the list, the blanks, the copy of the protocol
     there = all(h for _, h in F); text = "".join(f"{h or 'MISSING'.ljust(64)}  {n}\n" for n, h in F) + f"{f['size']:064d}  labels, only the size of the file\n"; (out / "FROZEN.sha256").write_bytes(text.encode()); P = PROTOCOL.read_text(encoding="utf-8")
     value = dict(commit=head, version=(re.search(r"Name of the frozen version: ____ \(candidate[^:]*: ([^)]*)\)", P) or [0, None])[1], frozen=hashlib.sha256(text.encode()).hexdigest() if there else None); blanks = [(b, value.get(k), w) for b, k, w in BLANKS]
-    shown, later = [], ["the set-up is rebuilt from the raw files with the frozen code, and every hash of the groups set-up and maps must come out the same"]
+    shown, later = [], ["the set-up is rebuilt from the raw files with the frozen code (protocol, section 8), and its hashes are compared with the groups set-up and maps: every difference is named"]
     for b, v, w in blanks:
         name = b.replace("____", "").strip(" -:"); shown.append((name, v or f"open: {w}"))
         if P.count(b) != 1: missing.append(f"the protocol has no blank '{b}' any more, look at freeze.py")
