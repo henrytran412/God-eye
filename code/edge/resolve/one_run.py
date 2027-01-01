@@ -135,10 +135,19 @@ def checked(D, C, run):
     return X, "".join(f"{sha(p)}  {p.relative_to(run).as_posix()}\n" for k in CAMERAS for p in X[k][2]), commit.pop()
 
 
+def note(run, t, show=True):
+    """A line in RUN.log. Whoever finishes a file writes its line at once, so that nobody can put the file away unseen"""
+    with open(run / "RUN.log", "a") as f: f.write(f"{time.strftime('%F %T')}|{t}\n")
+    if show: print(t, flush=True)
+
+
+def finish(path, data): put(path, data); note(path.parents[1], f"finished {path.name} {sha(path)}", False)
+
+
 def draw(job):
     """In a process of its own: one combination's tables to its result file"""
     tables, out, days = job; R, T = pickle.load(open(tables, "rb"))
-    with warnings.catch_warnings(record=True) as said: warnings.simplefilter("always"); put(pathlib.Path(out), json.dumps(S.drawn(R, T, days, DRAWS)))
+    with warnings.catch_warnings(record=True) as said: warnings.simplefilter("always"); finish(pathlib.Path(out), json.dumps(S.drawn(R, T, days, DRAWS)))
     return [str(w.message) for w in said]                                # fast.py says here if it had to draw the slow way
 
 
@@ -183,7 +192,7 @@ def history(run, J):
     put(run / "DIFFERENCES.txt", "\n".join(D) + "\n"); L = ["### The scorer was REPAIRED after the labels were opened", "", "What and why, and who agreed (REPAIR.md):", "", *(f"> {l}" for l in (run / "REPAIR.md").read_text(encoding="utf-8").splitlines()), "", *(f"- {l}" for l in (run / "RUN.log").read_text().splitlines() if "|REPAIRED" in l), ""]
     L += [f"Everything was worked out again. Finished before the repair and kept: {n} combinations, {same} of them the same to the last digit. Differences: {len(D)}, all in DIFFERENCES.txt."]
     if main_: L += ["", "| Camera, by day | System | Centre distance before | after | Strict 3D before | after |", "|---|---|---:|---:|---:|---:|", *main_]
-    L += ["", *(f"- {d}" for d in D[:20])]; return L + (["", f"**{len(gone)} files that were finished are no longer there,** so nobody can compare them:", *(f"- {l}" for l in gone)] if gone else ["", "Nothing that was finished is missing."]) + [""]
+    L += ["", *(f"- {d}" for d in D[:20])]; return L + (["", f"**{len(gone)} files that were finished are no longer there, and what was made in their place is not the same:**", *(f"- {l}" for l in gone)] if gone else ["", "Nothing that was finished is missing, or it was made again to the last digit."]) + [""]
 
 
 def text(res):
@@ -210,9 +219,7 @@ def main(root, run, mode, *more):
     D = at(root); run = pathlib.Path(run).resolve(); C = json.load(open(D.work / "catalogue.json")); light, day = ({c["name"]: c[x] for c in C} for x in ("light", "day")); mark, out, tables, parts = run / "SCORING_STARTED", run / "RESULT.md", run / "tables", run / "results"
     if mode == "frozen": print(frozen(D), end=""); return
     assert mode in ("check", "score") and set(more) <= {"--repaired"} and not (more and mode == "check"), "see the top of this file"; fixed = bool(more)
-    def log(t, show=True):
-        with open(run / "RUN.log", "a") as f: f.write(f"{time.strftime('%F %T')}|{t}\n")
-        if show: print(t, flush=True)
+    log = lambda t: note(run, t)
     if mode == "check":
         if mark.exists(): die("the scoring has started, no boxes are checked in any more")
         X, H, commit = checked(D, C, run); import fast; fast.test(); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
@@ -240,12 +247,12 @@ def main(root, run, mode, *more):
         site.read(tuple(chosen(C, "test")))
         for i, (key, args) in enumerate(S.combinations(chosen(C, "test"), light)):
             T, O = tables / f"cam{k}_{i:02d}.pkl", parts / f"cam{k}_{i:02d}.json"; J.append((k, key, T, O, {r: day[r] for r in args["recs"]}))
-            if not T.exists(): put(T, pickle.dumps(S.measured(site, runs, args))); log(f"finished {T.name} {sha(T)}", False)
+            if not T.exists(): finish(T, pickle.dumps(S.measured(site, runs, args)))
         site.boxes.clear(); site.inside.clear(); runs.clear()               # room for the draws
     log("all tables are made, now the draws"); todo = [(str(T), str(O), days) for _, _, T, O, days in J if not O.exists()]; put(run / "HEAD.md", "\n".join(head(D, C, X)))
-    for j in [j for j in todo if pickle.load(open(j[0], "rb")) is None]: put(pathlib.Path(j[1]), "null"); todo.remove(j); log(f"finished {pathlib.Path(j[1]).name} {sha(j[1])}", False)
+    for j in [j for j in todo if pickle.load(open(j[0], "rb")) is None]: finish(pathlib.Path(j[1]), "null"); todo.remove(j)
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex:
-        for j, said in zip(todo, ex.map(draw, todo)): log(f"finished {pathlib.Path(j[1]).name} {sha(j[1])}", False); [log("warning: " + w) for w in said]
+        for w in sorted({w for said in ex.map(draw, todo) for w in said}): log("warning: " + w)
     res = {k: {key: json.load(open(O)) for q, key, _, O, _ in J if q == k} for k in CAMERAS}; res = {k: {n: v for n, v in R.items() if v} for k, R in res.items()}; put(run / "RESULT.json", json.dumps(res, indent=1))
     put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *history(run, J), *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
 
