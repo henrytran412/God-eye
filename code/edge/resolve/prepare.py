@@ -3,8 +3,8 @@ paint, cameras; the second step also needs tracks and empty. No labels.
 
   python prepare.py <RESOLVE folder> calibration    -> work/calibration.json: per recording the four cameras (fused frame of that
                                                      recording to picture), the repair of ouster128, LiDAR positions, road height
-  python prepare.py <RESOLVE folder> pipeline        -> work/pipeline_cam<k>/: road.pkl and bg.pkl in the camera's view frame, as
-                                                     final/propose.py (--roadmap) and final/final.sh (live) read them
+  python prepare.py <RESOLVE folder> pipeline        -> work/pipeline_cam<k>/: road.pkl and bg.npz in the camera's view frame, for
+                                                     convert.py (npz, because the board's older NumPy cannot unpickle a newer array)
 """
 import json
 import pickle
@@ -47,7 +47,7 @@ def pipeline(root):
         for a, b, h in zip(*np.floor(r[:, :2]).astype(int).T, r[:, 2]): cells.setdefault((int(a), int(b)), []).append(float(h))
         cells = {c: float(np.median(h)) for c, h in cells.items()}; pickle.dump(dict(cell=1.0, maps={"any": cells}), open(out / "road.pkl", "wb"))
         d = np.array([(x, y, w) for x in (-.06, .06) for y in (-.06, .06) for w in (-.06, .06)]); q = np.floor(mv((v[:, None] + d).reshape(-1, 3)) / V).astype(np.int64) + 4096          # a turned voxel touches several
-        pickle.dump({"any": dict(size=V, keys=np.unique((q[:, 0] << 26) | (q[:, 1] << 13) | q[:, 2]))}, open(out / "bg.pkl", "wb")); print(f"camera {k}: {len(cells)} road cells, heights {np.percentile(list(cells.values()), [5, 50, 95]).round(2)}, {len(np.unique(q, axis=0))} background voxels")
+        np.savez(out / "bg.npz", size=V, keys=np.unique((q[:, 0] << 26) | (q[:, 1] << 13) | q[:, 2])); print(f"camera {k}: {len(cells)} road cells, heights {np.percentile(list(cells.values()), [5, 50, 95]).round(2)}, {len(np.unique(q, axis=0))} background voxels")
 
 
 if __name__ == "__main__":

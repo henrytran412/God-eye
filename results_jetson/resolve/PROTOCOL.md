@@ -1,0 +1,177 @@
+# RESOLVE, the one test at a second intersection: protocol
+
+Draft of 31 December 2026. It becomes final on 17 January 2027 with the freeze, once the blanks at the end are filled. The labels are opened after that, and only with the user's yes. Until then the user and Prof. Liu may change any decision here.
+
+**The question.** Does our frozen method, with no label from the new place, beat a pretrained roadside detector at an intersection that none of our choices was made on?
+
+## Read this first: what may go wrong
+
+**1. The unchanged detector may be nearly as good as ours here.** At TUMTraf it finds few cars. At RESOLVE it finds many, once the brightness of the LiDAR points is brought to the level it was trained with. Counted on the one open recording, without labels: it has 78% of our cars, against 20% at TUMTraf ([SITE.md](SITE.md), section 4).
+
+**2. Our method loses points in short recordings.** A car's score is the average over its visit. At TUMTraf, by day, recordings cut to 27 s cost T4b 7 points in centre distance (58.8 to 52.0) and 7 in strict 3D (29.5 to 22.3). RESOLVE's recordings last about 10 s, so the loss may be larger (pull request #34).
+
+**3. Only a large gain can be shown.** With 200 cars it takes about 9 points in centre distance and 10 in strict 3D. The real gain may be smaller.
+
+**So the honest answer may be: "not shown better at the second intersection".** That is a valid result. We would report it as it is.
+
+**What does not change because of this:**
+
+- The mark. Ours must beat the best run of the unchanged detector, brightness matched included. We do not make it easier.
+- The method. Nothing in it is changed after this finding.
+- Until the freeze, nobody counts our boxes against the unchanged detector's on any other RESOLVE recording, not even without labels. That would be a look at the answer.
+
+## 1. What is tested
+
+| | Main test | Second view |
+|---|---|---|
+| Camera | 4 | 2 |
+| LiDARs | both with 128 beams | the same |
+| Role | decides | always reported, decides nothing |
+
+Camera 2 looks down another road, so it is a separate test of the same method.
+
+**Recordings,** chosen by time of day, length and weather only:
+
+- **Day, the main set:** every day recording of 10 s or more, except two. 48 recordings, 12 minutes, 26 days.
+- **Dusk and night:** all 15, whatever their length, 1.8 minutes. Shown apart. **No claim about night.**
+- **Left out:** `rosbag2_2025_10_17-09_29_02`, whose labels were opened for the entry check, and `rosbag2_2025_10_17-09_29_32`. It starts 18 s later at the same red light and shows the same cars.
+
+## 2. The systems
+
+All get the same converted frames: our calibration, our clock and the repaired second LiDAR. This can only help the detectors we compare with.
+
+| Name | What it is |
+|---|---|
+| **Ours** | The version frozen on 17 January |
+| **The detector as it comes** | V2XFusion, INT8, as trained on DAIR. The camera's own LiDAR, brightness as shipped. This is what "deployed unchanged" means, so it is always reported |
+| **Unchanged weights, brightness matched** | The same weights, but the brightness is brought to DAIR's level. Two runs: own LiDAR, both LiDARs |
+| **Both LiDARs, brightness as shipped** | The fourth run, for completeness |
+| **LiDAR detector alone** | The published PointPillars, trained on DAIR, made as `t4_alone_both` on TUMTraf |
+
+"The unchanged detector" below means all four runs. **Ours must beat the best of the four, in each measure.**
+
+**Brightness is a result of its own:** the detector with and without the match, at both intersections, by the same rule ([SITE.md](SITE.md), section 2).
+
+## 3. What "frozen" means
+
+The same code and the same constants as on TUMTraf: sizes, limits, weights, the confidence formula. All of it is fixed by the commit and the file hashes at the end.
+
+Only the **automatic set-up** differs. It is learned from unlabelled recordings of the place by the scripts of [SETUP.md](SETUP.md): camera calibration, clock, LiDAR repair, road height, empty road and one factor for brightness. It uses all 202 recordings, also those of the test. That is allowed, because no label is read, and it must be said in the paper.
+
+One difference in use: our offline version normally learns the empty road from the recording itself. In 10 s a waiting car looks like a part of the road, so here it takes the shared map of the place.
+
+**Brightness.** At RESOLVE the factor is a step of the set-up, for our method and for the detectors we compare with alike. At TUMTraf our method used the brightness as shipped, also for its LiDAR detector. The frozen method is not changed there. The rule was corrected once, after the dry run and before any label of the test was opened: from 0.053 to 0.060, because the first version mixed two kinds of median.
+
+## 4. What counts
+
+**The measure** is the common evaluator of pull request #24, through `code/edge/resolve/score.py`.
+
+- **Main measures:** centre distance (mean over 0.5, 1, 2 and 4 m) and strict 3D (overlap of at least half).
+- **Also shown:** BEV, both overlaps at a quarter, and the share of cars found with one false alarm per frame, per sighting and with every vehicle counted equally.
+- No confidence is cut away.
+
+| Rule | Main score | Also given |
+|---|---|---|
+| **Cars** | Labels "car" and "van" | Cars and pickups together |
+| **Trucks** | A box on a vehicle labelled truck, bus, trailer or construction vehicle counts neither for nor against | The same, for trucks longer than a pickup |
+| **Distance** | Up to 50 m from the middle of the junction, labels and boxes alike. A label beyond it counts neither for nor against | No limit |
+| **Picture** | A label or box counts if it touches the camera's picture, by the shipped calibration | |
+| **Frame** | Labels stay as they are. Our boxes are written back into the shipped frame of `ouster128` | The same in the frame of `ouster128b` |
+
+**Every score is given for all eight combinations** of cars, limit and frame. One is the main score, the others show how much hangs on the rules. If the sign of a gain changes in any of them, that is said in the same sentence as the gain.
+
+### Why these rules
+
+- **Pickup: a "truck" up to 7.0 m long and 2.6 m high.** The longest common pickups are about 6.8 m: Ford Super Duty 676 cm ([Ford, 2023](https://media.ford.com/content/dam/fordmedia/North%20America/CA/2022/01/2023%20Super%20Duty%20Specs%20FINAL%20CDN.pdf)) and Chevrolet Silverado 3500 HD 266 inches ([Capital One](https://capitalone.com/cars/learn/finding-the-right-car/these-are-the-longest-fullsize-pickup-trucks-available-today/2831)). A box truck with a 16-foot body is listed at 25 feet (7.6 m) long and 10 feet 8 inches (3.25 m) high ([one seller](https://sites.google.com/view/isuzu-16-ft-box-truck)). Short box trucks can be under 7 m, and I found no reliable list of their lengths, so the height separates them. Both numbers come from public facts, not from labels.
+- **Our box is too short for a pickup.** Its length is that of Chinese cars, 4.3 m, and the LiDAR detector may only add cars up to 5.0 m. So "cars and pickups" will look worse. We say so and do not repair it.
+- **50 m.** In the open recording, 203 of 206 sightings of our image detector up to 55 m from the middle have a label (cameras 4 and 2, distance from the lower edge of the 2D box). Beyond 55 m, 118 of 155 have none. The paper reports one of its results for 0-50 m, and states no distance up to which vehicles were labelled.
+- **Frame of `ouster128`.** In the open recording the sides of the labels fit its shipped points to 3 cm and those of `ouster128b` to 14 cm. Camera 4 and camera 2 look towards `ouster128`, so the vehicles they see stand near it. This rests on 12 vehicles of one recording.
+
+## 5. What counts as shown
+
+Time blocks of 2, 5 and 10 s do not fit recordings of 10 s. Instead:
+
+1. **Whole recordings** are drawn with replacement, 10,000 times, for both systems at once.
+2. **Whole days** in the same way. This is harder, because recordings of one day can share cars, light and mast bend.
+3. The gain must also stay above zero **without any one recording**.
+
+A gain is **shown** if the 95% interval is above zero in 1 and in 2, and point 3 holds.
+
+## 6. Pass marks
+
+Main score, day, camera 4.
+
+| | Passes if |
+|---|---|
+| **1. The method carries over** | Ours minus the unchanged detector (the best of its four runs) is shown in **both** centre distance and strict 3D |
+| **2. It is worth more than its helper** | Ours minus the LiDAR detector alone is shown in both. Only claimed if 1 passes |
+
+- If only one of the two measures is shown, the mark is missed, and we write which one held.
+- If 1 passes with camera 4 and not with camera 2, the paper says so next to the main result.
+- If 1 fails, we do not claim that the method carries over. That ends the plan for ITSC, as agreed in the [plan](../../notes/PLAN_TO_FEB_2027.md).
+- No absolute score is promised, and no ratio such as "ten times better" is a mark.
+
+**Considered and dropped:** whether camera 2 helps camera 4 (version 8, pull request #27). Dropped on 31 December 2026, before any label of the test was opened, because the two views share only 32% of the counted driving sightings.
+
+## 7. How large a gain can this show?
+
+**Large ones only.** With 200 cars, a gain over the unchanged detector must be about 9 points in centre distance and 10 in strict 3D. Small changes of our method cannot be compared.
+
+Counted from unlabelled tracks within 50 m (`vehicles.py`):
+
+| | Recordings | Different vehicles | of these cars, roughly |
+|---|---:|---:|---:|
+| Camera 4, day | 48 | 419 | 200-300 |
+| Camera 2, day | 48 | 323 | 150-250 |
+| Camera 4, dusk and night | 15 | 96 | 50-75 |
+| *TUMTraf development frames, labels* | *3* | | *79* |
+
+The share of cars is uncertain. Our image detector calls 80% of them cars, but it takes many pickups for cars. In the open recording 5 of 12 are labelled "car".
+
+True gain that would be shown in four of five tests, in points, estimated from our TUMTraf results (`power.py`). Our versions were made there from recordings cut to 27 s, because short recordings cost them points:
+
+| Ours minus | 50 cars | 100 cars | 200 cars | 300 cars | The gap at TUMTraf, recordings of 27 s, each car capped at 10 s |
+|---|---:|---:|---:|---:|---:|
+| Unchanged detector, centre distance | 16 | 12 | 9 | 8 | 42 |
+| Unchanged detector, strict 3D | 18 | 14 | 10 | 8 | 24 |
+| LiDAR detector alone, centre distance | 15 | 10 | 9 | 8 | 18 |
+| LiDAR detector alone, strict 3D | 14 | 10 | 8 | 7 | 19 |
+
+**Do not read the last column as a forecast.** The unchanged detector is much stronger at RESOLVE than at TUMTraf, and RESOLVE's recordings are shorter than 27 s. Both can make the gap smaller.
+
+Read with care: cars of one recording share light and calibration, which this estimate cannot know. So the true numbers are larger, above all when days are drawn. The estimate also assumes that our cars behave as at TUMTraf.
+
+## 8. Order of the one run
+
+1. 17 January: the version is frozen. Commit and hashes go into the blanks below.
+2. The set-up is rebuilt from the raw files with the frozen scripts.
+3. All systems run on all test recordings, both cameras. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
+4. The user says yes, in writing.
+5. `score.py run` is started once, with `RESOLVE_LABELS=approved`. Without this it refuses every recording but the open one.
+6. Everything it prints goes into the report, whatever it shows.
+
+A fault found **before** step 5 may be repaired and is listed. After step 5 nothing is changed. If the scoring itself turns out to be wrong, both results are reported.
+
+## 9. Checked so far, on the open recording only
+
+No system was scored. `score.py check` used made-up predictions.
+
+- The labels themselves, carried into our frame and back, score 100 in every measure. Moved by 0.7 m they score 0 at 0.5 m and 99.5 at 1 m. A few cross the limit or the picture's edge.
+- Boxes on trucks change nothing. With pickups counted, leaving them out costs as it should.
+- The evaluator's own RESOLVE adapter, so far tested on made-up data, gives the same value as ours in all eight measures on the same noisy predictions. It was fed with the same arithmetic as the dataset's public converter.
+- It has no picture rule, no truck rule and no limit, so the test uses `score.py`.
+- Boxes that are perfect in one label frame still score 100 in the other. So the 15 to 30 cm matter for boxes near the limit of an overlap, not for good ones.
+
+## 10. Blanks, filled at the freeze
+
+- Commit: ____ Name of the frozen version: ____ (candidate today: T4b)
+- Hashes of `final/`, `lidar_det/`, `code/edge/resolve/` and of the weights: ____
+- Brightness: **one factor for the place, 0.060,** for our method and for the detectors we compare with. Decided on 1 January 2027.
+- Car size: **fixed, 4.26 x 1.87 x 1.55 m.** Decided on 31 December 2026: the rule for measuring it at the place failed its check ([SITE.md](SITE.md), section 3).
+- The user's yes, date: ____
+
+## Not checked
+
+- Whether labels near `ouster128b` follow that LiDAR. Camera 2 and camera 4 see few vehicles there.
+- How long short box trucks really are, from a maker's list.
+- Whether the same car comes back on another day.

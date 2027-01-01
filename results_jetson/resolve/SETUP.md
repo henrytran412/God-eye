@@ -116,10 +116,10 @@ The beams are coarser sideways than at TUMTraf: 0.70 degrees instead of 0.18. Up
 `convert.py` writes the layout of `tumtraf_to_dair.py`. It was tested on three recordings: the open one, one at night, and one from mid-afternoon, when the masts bend most. In all, 289 of 290 scans found a picture within 60 ms.
 
 - Done on the laptop: our own `frames.py` reads the folder, every file is there, the road lies 1.2 cm from the map at the median, and moving vehicles fit by day and night to the eye.
-- **Still waiting in the Jetson queue:** job `zz_resolve_convert`, which converts from the zips there, builds the info file and loads frames with the pipeline's own dataset class. It runs no method.
+- Done on the Jetson: conversion from the zips, the info file, and loading with the pipeline's own dataset class. What it loads is what was written (largest difference 0).
 - Labels are written as empty lists.
 
-**What our pipeline still assumes about TUMTraf,** to be settled before the freeze:
+**What our pipeline still assumed about TUMTraf.** All five points are settled, see [SITE.md](SITE.md):
 
 1. `frames.py` has the path of TUMTraf's `frame_index.json` fixed inside.
 2. `final.sh` expects a calibration for s03 and s04. Here it is already in every frame, so `--calib` must be left out.
@@ -166,4 +166,4 @@ The beams are coarser sideways than at TUMTraf: 0.70 degrees instead of 0.18. Up
 
 ## Order of the scripts
 
-In `code/edge/resolve/`, all with the RESOLVE folder as first argument: `data.py`, `choose.py`, `still.py`, `moved.py`, `lidars.py`, `paint.py`, `cameras.py fit`, `cameras.py test`, `prepare.py calibration`, `tracks.py`, `boxes2d.py`, `clock.py pairs`, `clock.py fit`, `empty.py maps`, `empty.py pooling`, `prepare.py pipeline`, `returns.py`, `convert.py`. For the open recording: `entry_labels.py`, `entry_check.py`. On the Jetson: `infos.py` and `resolve.yaml`.
+In `code/edge/resolve/`, all with the RESOLVE folder as first argument: `data.py`, `choose.py`, `still.py`, `moved.py`, `lidars.py`, `paint.py`, `cameras.py fit`, `cameras.py test`, `prepare.py calibration`, `tracks.py`, `boxes2d.py`, `clock.py pairs`, `clock.py fit`, `empty.py maps`, `empty.py pooling`, `prepare.py pipeline`, `bright.py`, `returns.py`, `convert.py`. For the open recording: `entry_labels.py`, `entry_check.py`. On the Jetson: `infos.py` and `resolve.yaml`.
