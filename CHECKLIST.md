@@ -10,7 +10,7 @@
 |---|---:|---:|---:|---|
 | 23 December | 27.5 | 21.9 | 35 | About 250 ms per frame, as a batch job |
 | **31 December, reached** | **35.7** | **22.9**, below the goal | **66** offline, **57** live | New dataset passed its entry check |
-| **1 January, reached** | 35.7 | **28.4** | 66 offline, **62** live | **74 ms per frame live**, cars only. One program and one rehearsal for the one-time test |
+| **1 January, reached** | 35.6 | **28.4** | **69** offline, **62** live | **74 ms per frame live**, cars only. One program and one rehearsal for the one-time test |
 | 3 January | 30 | 25 | 35 | The two LiDARs agree within 10 cm |
 | 10 January | 32 | 27 | 45 | New dataset passed its entry check |
 | **17 January, freeze** | **34** | **29** | **50** | Views found per vehicle: 48 → 55 |
@@ -72,10 +72,11 @@ Of the night cars our camera never proposes, 84% are inside the second camera's 
 - [x] Try a newer image detector (T5). *RF-DETR finds 5 points more cars in darkened source pictures (#29), but here it adds only 4 usable night boxes, 100 were needed. Dropped. #48*
 - [x] Repair the road map, which was 0.3 m too high around the mast. *#42*
 - [x] Give waiting cars the direction in which others drove. *Median error by day 11.6 → 2.8 degrees in short recordings. #45*
-- [ ] Score the last offline version, number 11: the two repairs above together. The marks were fixed before (#47).
+- [x] Score the last offline version, number 11: the two repairs above together. *All marks met, so it is the offline version for the freeze. In the paper's scoring strict 3D falls in short recordings, see the [note](notes/UPDATE_2027-01-01.md). #49*
 - [x] Handle cars cut off by the image edge (T6). *Dropped before building: with both LiDARs it could bring at most 2.2 points. #26*
 - [ ] Rescue good boxes with a low score (T7). *A related idea, a better order of the boxes, failed three times (#20, #26). Ask again at the second intersection.*
-- [ ] By Sunday 17 January: choose the final version by a rule written down before the last scores, and freeze it.
+- [x] Choose the final versions by rules written down before the last scores. *Version 11 offline, version 12 live. All 12 allowed versions are used.*
+- [ ] By Sunday 17 January: freeze both, with the fingerprints of all files.
 
 ### 18–24 January: second intersection and speed
 
