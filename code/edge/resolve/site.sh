@@ -32,8 +32,11 @@ step "LiDAR detector"; python3 -W ignore "$L/detect.py" "$L/pointpillars.pth" --
 step "T4b"; site "$L/refit.py" "$W/lidar.pkl" --base "$W/both.pkl" --bg "$C/bg.pkl" --source "$L/source_score.json" --final "$F" --north "$NORTH" --out "$W/ours.pkl"
 fi
 [ -e "$W/lidar_alone.pkl" ] || python3 -W ignore "$L/combine.py" "$W/lidar.pkl" --base "$W/both.pkl" --final "$F" --alone --out "$W/lidar_alone.pkl"          # the second comparison of PROTOCOL.md, as t4_alone_both
-# Second question of PROTOCOL.md, off by default: UNCUT=folder of a detect.py that knows --uncut (pull request #17), with its pointpillars.py
+if [ ! -e "$W/lidar_alone_raw.pkl" ]; then step "LiDAR detector alone, brightness as shipped"          # a baseline without a claim
+python3 -W ignore "$H/as_shipped.py" "$UNDO" "$L/detect.py" "$L/pointpillars.pth" --root "$C" --frames "$FROM" "$TO" --lidars both --north "$NORTH" --road "$I/road_s03b.pkl" --out "$W/lidar_raw.pkl"
+python3 -W ignore "$L/combine.py" "$W/lidar_raw.pkl" --base "$W/both.pkl" --final "$F" --alone --out "$W/lidar_alone_raw.pkl"; fi
+# The dropped second question of PROTOCOL.md, off by default: UNCUT=folder of a detect.py that knows --uncut (pull request #17), with its pointpillars.py
 if [ -n "${UNCUT:-}" ]; then step "T4b, LiDAR detector on uncut points"
 python3 -W ignore "$UNCUT/detect.py" "$L/pointpillars.pth" --root "$C" --frames "$FROM" "$TO" --lidars both --north "$NORTH" --road "$I/road_s03b.pkl" --uncut --out "$W/lidar_uncut.pkl"
 site "$L/refit.py" "$W/lidar_uncut.pkl" --base "$W/both.pkl" --bg "$C/bg.pkl" --source "$L/source_score.json" --final "$F" --north "$NORTH" --out "$W/ours_uncut.pkl"; fi
-step done; (cd "$W" && sha256sum as_it_comes.pkl detector_own.pkl detector.pkl detector_raw.pkl lidar_alone.pkl both.pkl ours*.pkl)
+step done; (cd "$W" && sha256sum as_it_comes.pkl detector_own.pkl detector.pkl detector_raw.pkl lidar_alone.pkl lidar_alone_raw.pkl both.pkl ours*.pkl)

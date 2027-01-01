@@ -47,6 +47,7 @@ All get the same converted frames: our calibration, our clock and the repaired s
 | **Unchanged weights, brightness matched** | The same weights, but the brightness is brought to DAIR's level. Two runs: own LiDAR, both LiDARs |
 | **Both LiDARs, brightness as shipped** | The fourth run, for completeness |
 | **LiDAR detector alone** | The published PointPillars, trained on DAIR, made as `t4_alone_both` on TUMTraf |
+| **LiDAR detector alone, brightness as shipped** | The same without our brightness factor. A baseline without a claim |
 
 "The unchanged detector" below means all four runs. **Ours must beat the best of the four, in each measure.**
 
@@ -111,7 +112,17 @@ Main score, day, camera 4.
 - If 1 fails, we do not claim that the method carries over. That ends the plan for ITSC, as agreed in the [plan](../../notes/PLAN_TO_FEB_2027.md).
 - No absolute score is promised, and no ratio such as "ten times better" is a mark.
 
-**There is no second question.** Two were considered and dropped, both before any label of the test was opened:
+### A claim of its own: brightness
+
+**Does matching the LiDAR brightness make the unchanged detector better here?** This is about the detector, not about our method. It is asked whatever marks 1 and 2 show, and it changes neither. The user and Prof. Liu may strike it.
+
+- **Compared:** unchanged weights with matched brightness minus the detector as it comes, both with the camera's own LiDAR. Main score, day, camera 4.
+- **It holds** if the gain is shown by section 5 in both centre distance and strict 3D. If only one is shown, it does not hold, and we say which.
+- **Description only:** camera 2, the seven other ways of scoring, and the same pair with both LiDARs.
+- **Known before:** the count on the open recording, 1.83 to 5.53 sure cars a frame. So this is not a blind question.
+- **Prediction,** written after a test on DAIR and before any score here (branch `brightness-test`): ____ Date: ____
+
+**There is no second question about our method.** Two were considered and dropped, both before any label of the test was opened:
 
 - **Does camera 2 help camera 4?** (version 8, pull request #27). Dropped on 31 December 2026, because the two views share only 32% of the counted driving sightings.
 - **Does T4b find more if its LiDAR detector also gets the points outside the picture?** (version 7, same pull request; the idea came from development labels at TUMTraf). Dropped on 1 January 2027. The mark was written before the boxes were made: at least 5% added cars, counted without labels on the open recording. It was 0.8%: 6 added and 8 lost, of 785 ([SITE.md](SITE.md), section 5).
@@ -153,12 +164,14 @@ Read with care: cars of one recording share light and calibration, which this es
 
 1. 17 January: the version is frozen. Commit and hashes go into the blanks below.
 2. The set-up is rebuilt from the raw files with the frozen scripts.
-3. All systems run on all test recordings, both cameras: ours with `final/final_both.sh`, the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
+3. All systems run on all test recordings, both cameras, in the runs fixed in section 10: ours with `final/final_both.sh`, the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
 4. The user says yes, in writing.
 5. `score.py run` is started once, with `RESOLVE_LABELS=approved`. Without this it refuses every recording but the open one.
 6. Everything it prints goes into the report, whatever it shows.
 
-A fault found **before** step 5 may be repaired and is listed. After step 5 nothing is changed. If the scoring itself turns out to be wrong, both results are reported.
+A fault found **before** step 5 may be repaired and is listed. After step 5 nothing is changed, with one exception: **if the scoring crashes,** it may be repaired so that it runs through, on the same hashed files. No rule, limit or measure may change with it, and the change is published. If the scoring itself turns out to be wrong, both results are reported.
+
+`score.py run` refuses a missing, empty or incomplete prediction file before it opens a label. It writes its results after each of the 16 combinations. It prints the marks and the brightness claim itself, by the rules of sections 5 and 6.
 
 ## 9. Checked so far, on the open recording only
 
@@ -175,6 +188,7 @@ No system was scored. `score.py check` used made-up predictions.
 - Commit: ____ Name of the frozen version: ____ (candidate today: T4b)
 - Hashes of `final/`, `lidar_det/`, `code/edge/resolve/` and of the weights: ____
 - Brightness: **one factor for the place, 0.060,** for our method and for the detectors we compare with. Decided on 1 January 2027.
+- **Which recordings are made in one run:** ____ This must be fixed, because it changes our boxes. Our method learns the directions in which cars drive from all recordings of a run, and gives them to waiting cars. In the rehearsal at TUMTraf, 462 of 831 boxes of one recording got other hints when a second one was in the run. My proposal: all day recordings of a camera in one run, all of dusk and night in another. Not tried yet with so many.
 - Car size: **fixed, 4.26 x 1.87 x 1.55 m.** Decided on 31 December 2026: the rule for measuring it at the place failed its check ([SITE.md](SITE.md), section 3).
 - The user's yes, date: ____
 

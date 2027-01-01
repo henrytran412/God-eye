@@ -5,7 +5,7 @@ the camera's picture (shipped calibration, the rule of tumtraf_to_dair.py). Unti
 recording can be read, and it is never scored: for it this prints checks, not results.
 
   python score.py <RESOLVE folder> check <converted folder> <camera>                          on the open recording
-  python score.py <RESOLVE folder> run <converted folder> <camera> <out.json> name=pkl name=pkl ...     first name: ours
+  python score.py <RESOLVE folder> run <converted folder> <camera> <out.json> ours=pkl name=pkl ...     names: NAMES, the files of site.sh
 """
 import json
 import pathlib
@@ -21,6 +21,9 @@ from lidars import CENTRE
 LIMIT = 50.0                                       # metres from the middle of the junction
 PICKUP = (7.0, 2.6)                                # a "truck" up to this length and height is a pickup
 CAR, TRUCK = {"car", "van"}, {"truck", "bus", "trailer", "construction_vehicle"}
+UNCHANGED = ("as_it_comes", "detector_own", "detector", "detector_raw")          # the four runs of the unchanged detector; ours must beat the best
+BRIGHT = (("detector_own", "as_it_comes"), ("detector", "detector_raw"))          # brightness matched minus as shipped: own LiDAR (the claim), both (description)
+NAMES = ("ours", *UNCHANGED, "lidar_alone", "lidar_alone_raw"); DECIDE = ("centre", "3d@0.5")
 OWN_FRAME = {1: "ouster128b", 2: "ouster128", 3: "ouster128b", 4: "ouster128"}      # the LiDAR nearest to the vehicles this camera sees
 W, H = 1920, 1080
 
@@ -92,32 +95,58 @@ def groups(keys, of):
 
 
 def paired(a, b, g, draws=10000, seed=11):
-    """95% intervals of a minus b, whole groups (recordings or days) drawn with replacement."""
+    """95% intervals of a minus b, whole groups (recordings or days) drawn with replacement, and the smallest change without any one group."""
     from evaluate.bootstrap import bounds, draw
     rng = np.random.default_rng(seed); n = g.max() + 1; d = lambda w: (lambda x, y: [x[k] - y[k] for k in x])(draw(a, w), draw(b, w)); names = list(draw(a, np.ones(len(g), int))); R = np.array([d(np.bincount(rng.integers(n, size=n), minlength=n)[g]) for _ in range(draws)])
-    return {k: dict(change=p, **bounds(c)) for k, p, c in zip(names, d(np.ones(len(g), int)), R.T)}
+    L = np.array([d((g != i).astype(int)) for i in range(n)]).min(0) if n > 1 else np.full(len(names), np.nan)
+    return {k: dict(change=p, alone=float(l), **bounds(c)) for k, p, c, l in zip(names, d(np.ones(len(g), int)), R.T, L)}
+
+
+def shown(rec, day):
+    """PROTOCOL.md, section 5: both intervals above zero, and above zero without any one recording. A NaN is never above zero."""
+    return rec["low"] > 0 and day["low"] > 0 and rec["alone"] > 0
+
+
+def marks(res):
+    """Section 6, from one combination's results: what each pass mark and the brightness claim come to, per measure."""
+    test = lambda a, b, m: shown(*(res[f"{a} minus {b}, {g} drawn"][m] for g in ("recordings", "days"))); best = {m: max(UNCHANGED, key=lambda n: res[n]["ap"][m]) for m in DECIDE}; out = {}
+    for name, ref in (("1. ours against the best run of the unchanged detector", best), ("2. ours against the LiDAR detector alone", dict.fromkeys(DECIDE, "lidar_alone"))):
+        out[name] = {m: ("shown" if test("ours", ref[m], m) else "not shown") + f" against {ref[m]}" for m in DECIDE}
+    out["brightness, own LiDAR"] = {m: "shown" if test(*BRIGHT[0], m) else "not shown" for m in DECIDE}; return out
 
 
 def run(site, out, runs, draws=10000):
     from evaluate.matching import build
     from evaluate.metrics import report
-    C = {c["name"]: c for c in json.load(open(site.D.work / "catalogue.json"))}; site.read(tuple(site.recs)); res = {}; ours = next(iter(runs)); light = lambda day: {r for r in site.recs if (C[r]["light"] == "day") == day}
+    assert tuple(runs) == NAMES, f"needs exactly {NAMES}"                          # everything that can go wrong without labels goes wrong before they are read
+    for n, p in runs.items(): q = [len(p(x)) for x in site.index]; print(f"{n}: {sum(q) / len(q):.1f} cars a frame"); assert sum(q), f"{n} has no car at all"
+    C = {c["name"]: c for c in json.load(open(site.D.work / "catalogue.json"))}; site.read(tuple(site.recs)); res = {}; light = lambda day: {r for r in site.recs if (C[r]["light"] == "day") == day}
     for set_, recs in (("day", light(True)), ("dusk and night", light(False))):
         if not recs: continue
         for cars in ("cars", "cars and pickups"):
             for lim in (LIMIT, None):
                 for fr in ("ouster128", "ouster128b"):
                     key = f"{set_} | {cars} | {'50 m' if lim else 'no limit'} | labels follow {fr}"; F = {n: site.frames(p, limit=lim, pickups=cars != "cars", frame=fr, recs=recs) for n, p in runs.items()}; res[key] = {n: report(f) for n, f in F.items()}; T = {n: build(f, leave_one=False) for n, f in F.items()}
-                    for n in list(runs)[1:]:
-                        for name, of in (("recordings", {r: r for r in recs}), ("days", {r: C[r]["day"] for r in recs})): res[key][f"{ours} minus {n}, {name} drawn"] = paired(T[ours], T[n], groups(T[ours].keys, of), draws)
-                    print(key, {n: {m: round(v, 1) for m, v in res[key][n]["ap"].items() if m in ("centre", "3d@0.5", "bev@0.5")} for n in runs}, flush=True)
-    json.dump(res, open(out, "w"))
+                    for a, b in [("ours", n) for n in NAMES[1:]] + list(BRIGHT):
+                        for name, of in (("recordings", {r: r for r in recs}), ("days", {r: C[r]["day"] for r in recs})): res[key][f"{a} minus {b}, {name} drawn"] = paired(T[a], T[b], groups(T[a].keys, of), draws)
+                    res[key]["marks"] = marks(res[key]); json.dump(res, open(out, "w"))          # after every combination, so that a crash loses only the last
+                    print(key, {n: {m: round(v, 1) for m, v in res[key][n]["ap"].items() if m in ("centre", "3d@0.5", "bev@0.5")} for n in runs}, res[key]["marks"], flush=True)
+    print("decides:", res["day | cars | 50 m | labels follow ouster128"]["marks"] if "day | cars | 50 m | labels follow ouster128" in res else "no day recording")
 
 
 def check(site):
     """The adapter on the open recording. Made-up predictions only, so that nothing here is a score of a system."""
     from evaluate import records
     from evaluate.metrics import report
+    from evaluate.matching import build
+    def tables(hits):                                   # 8 recordings of 6 frames with 2 cars; hits(r): does the system find the cars of recording r?
+        car = lambda i: [20. + 9 * i, 0., 0., 4., 2., 1.5, 0.]
+        return build([dict(seq=f"r{r}", frame=f"{r}{f}", t=r * 100 + f * .1, objs=[[f"c{i}", "car", *car(i)] for i in range(2)], dets=[[.9, "car", *car(i)] for i in range(2) if hits(r)]) for r in range(8) for f in range(6)], leave_one=False)
+    for name, hits, want in (("finds more everywhere", lambda r: True, True), ("finds more in one recording only", lambda r: r == 3, False), ("the same", lambda r: False, False)):
+        A, B = tables(hits), tables(lambda r: False); q = [paired(A, B, groups(A.keys, of), 300)["centre"] for of in ({f"r{r}": f"r{r}" for r in range(8)}, {f"r{r}": r // 2 for r in range(8)})]; assert shown(*q) is want, (name, q)
+    d = lambda v: {m: dict(low=v, alone=v) for m in DECIDE}; res = {n: dict(ap=dict.fromkeys(DECIDE, v)) for n, v in zip(UNCHANGED, (1, 5, 4, 2))}          # ours beats three of the four runs, and not the best one
+    for n in NAMES[1:]: res.update({f"ours minus {n}, {g} drawn": d(-1 if n == "detector_own" else 1) for g in ("recordings", "days")})
+    res.update({f"{a} minus {b}, {g} drawn": d(1) for a, b in BRIGHT for g in ("recordings", "days")}); k = list(marks(res).values()); assert set(k[0].values()) == {"not shown against detector_own"} and set(k[1].values()) == {"shown against lidar_alone"} and set(k[2].values()) == {"shown"}
     site.read((ENTRY,)); rng = np.random.default_rng(0); scan = lambda x: "{}-{}.bin".format(*x["source"].rsplit("/", 1)[1].split("_")[:2])
     def perfect(frame, d=(0, 0, 0), turn=0., cars=CAR):
         """The labels themselves, carried into the converted frame as our boxes would be, then shifted."""

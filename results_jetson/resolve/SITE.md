@@ -10,6 +10,7 @@
 |---|---|
 | `convert.py` | Writes a complete folder for one camera: pictures, the camera's own LiDAR, the other LiDAR as a "north" file (as at TUMTraf), calibration per frame, road map, empty road, `site.json` |
 | `bright.py` | The factor for the LiDAR brightness (section 2) |
+| `as_shipped.py` | PointPillars without our brightness factor, as a baseline |
 | `run_site.py` | Starts one of our scripts at the new place. It replaces two values that are fixed inside them: the path of the frame index and the height of the picture |
 | `added.py` | What one version finds and another does not, without labels |
 | `site.sh` | The whole chain in order: unchanged detector (four runs), 2D boxes, our offline version with both LiDARs, LiDAR detector, T4b |
@@ -46,6 +47,8 @@ The last digits differ because the LiDAR detector adds on the GPU in no fixed or
 | RESOLVE, `ouster128` in camera 4 | 374 | 3,975 | 66% |
 
 **This is not only a matter for the unchanged detector.** Our own LiDAR detector cuts brightness at 255, as it learned at DAIR. Without a change, two thirds of the points of the second LiDAR would get the same value.
+
+**RESOLVE probably ships the raw signal.** In 12 recordings all values are whole numbers, up to about 11,500, and 16 to 68% of a cloud lie above 255. The maker's calibrated brightness has 8 bits and [ends at 255](https://docs.ouster.com/sensor-docs/docs/sensor-data/lidar-data). So our factor may only repair a file format.
 
 **The rule: one factor for the place** (`bright.py`). All brightness is multiplied by DAIR's median over the place's own median. Both are taken inside the picture, over both LiDARs together. No label is read. The factor is a step of the automatic set-up, for our method and for the detectors we compare with.
 
@@ -172,7 +175,8 @@ Version 7 is T4b with one change: its LiDAR detector also gets the points outsid
 ## Not checked
 
 - Camera 2 through the whole chain.
-- The full test set: about 8,300 scans for each camera. Estimated from the times above, with all four runs of the unchanged detector: **9 to 11 hours on the board and 16 GB for each camera.** Our version alone needs about 3.5 hours of that. It must be cut into jobs of about 300 scans, whole recordings each.
+- The full test set: about 8,300 scans for each camera. Estimated from the times above, with all four runs of the unchanged detector: **9 to 11 hours on the board and 16 GB for each camera.** Our version alone needs about 3.5 hours of that. The detectors can be cut into jobs of about 300 scans. Our version cannot be cut freely: its boxes depend on which recordings are in one run (protocol, section 10).
 - Whether the factor for brightness makes the scores better. It brings many more sure cars, but only labels can say whether they are right. It is fixed beforehand.
 - The chain with the corrected factor of 0.060. The conversion was checked with it: only the brightness changes.
+- PointPillars with the brightness as shipped (`as_shipped.py`), on the board. On the laptop the points that reach it were checked. About 31 minutes for each camera.
 - Which version will be frozen. This chain is T4b.
