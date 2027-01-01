@@ -52,7 +52,7 @@ A wrong camera matrix would look like a discovery. So the shrunk picture is test
 
 ---
 
-# Results (1 January 2027, 13:35 PST)
+# Results (1 January 2027, 13:33 PST)
 
 **By the fixed words: the place itself.** All three properties together cost 9.8 points of centre distance. That is **11%** of the way down to TUMTraf's 7.4 (95%: 11 to 13%), and below a quarter was the mark. So no property of the input that we tested explains why the unchanged detector fails there.
 
