@@ -18,6 +18,8 @@
 | `site.sh` | The systems we compare with: unchanged detector (four runs) and the LiDAR detector alone (two runs) |
 | `same_inputs.sh`, `card.py` | A work folder belongs to one set of inputs, and every finished box file gets a card that says where it comes from |
 | `one_run.py` | Everything after the boxes, for both cameras: checks, hash list, marker, labels, result (protocol, section 8) |
+| `freeze.py` | Dry run of the freeze, changes nothing: every file with its SHA-256, the blanks of the protocol, and what is still missing |
+| `check_directions.py` | Were the maps of driving directions made as planned? Recordings, hashes, drivers |
 | `score.py` | The scoring rules. Without `one_run.py` it only reads the open recording |
 
 The five points from [SETUP.md](SETUP.md#5-converter):
