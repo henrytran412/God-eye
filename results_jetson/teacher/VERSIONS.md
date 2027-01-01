@@ -3,7 +3,7 @@
 As of 1 January 2027. All scores are from development frames 540-2159 of TUMTraf, one intersection. Nothing here is a new score.
 
 - **86 versions until 23 December, and versions 1 to 10 since then.** One of the ten passed all its marks: version 5, called T4b.
-- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 41 such places.
+- **No version reads a target label when it makes boxes.** The first eight had car sizes set near the target's (row 7), which is a leak. And labels guided which parts stayed, which ideas came next and how we score. Section 3 lists 43 such places.
 - **So every number on these frames is a development result.** Written marks and single runs limit the damage, they do not remove it. Only data that guided nothing can test the method: frames 0-539 (with the limits in section 4) and the second intersection.
 - **Versions 11 and 12 are open.** At most 12 may be scored before the freeze on 17 January.
 
@@ -147,6 +147,13 @@ Reference for versions 1 to 3 is `k01_no_seeds`: 27.45 / 49.36 / 48.67, night ca
 | 39 | The second camera and the uncut points (versions 6 and 7) fail in the checked scorer and look good in the common evaluator | The verdicts stay, and the scorer that decides was not switched | Scoring |
 | 40 | The same scores | **Two extra questions for unseen data come from them:** T4b plus the second camera in the one-time test on frames 0-539, and T4b with uncut points at the second intersection, if that is possible there. Both ideas come from scores on development labels. Only the answers will be new, and both questions are written down before those labels are opened | Idea |
 | 41 | 687 of 690 of our day boxes without any label near stand on real cars | A tool to list such cars by hand (#23). No score uses the list, because it comes from our own boxes | Scoring |
+
+### 1 January: short recordings
+
+| | What was seen | What was decided because of it | Kind |
+|---:|---|---|---|
+| 42 | T4b made from 27 s alone, scored with labels on 11 development windows: by day it loses 7 points in strict 3D and 7 in centre distance, at night nothing (#34) | The chances in the protocol of the one-time test were estimated with such windows (#35). Centre distance against PointPillars alone moved from claim 3 to claim 5 | Idea |
+| 43 | The same loss, and a test with labels that the scores cause most of it | **A rule for cars that wait while a short recording cuts their visit** (#38). The rule itself was chosen without labels, by agreement with T4b from the long recordings. It failed its written gate, so it is not in T4b. It may become a row without a claim in both final tests. The work on headings in short recordings comes from the same loss | Idea |
 
 **Numbers whose origin nobody wrote down:** YOLO's limit of 0.30, the weight of 0.6 for road-plane boxes, and the limits for car size (length 3.6-5.6 m, width 1.6-2.2 m, height 1.35-2.4 m). The size limits stand next to the leak of row 7 in the code, so they may come from target labels. In v5 they touched at most 2.1% of the boxes. They are still in the code of our present versions.
 
