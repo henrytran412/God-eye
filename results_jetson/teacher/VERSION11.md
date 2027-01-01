@@ -1,6 +1,6 @@
-# Version 11: the repaired road map and the driving directions, prepared but not scored
+# Version 11: the repaired road map and the driving directions, made but not scored
 
-1 January 2027. Frames 540-2159. **Nothing here was scored.** The lead's word starts the one score.
+1 January 2027. Frames 540-2159. **Nothing here was scored.** All boxes are made and all proofs hold. The lead's word starts the one score.
 
 ## What is in it
 
@@ -39,7 +39,41 @@ OUT=v11 ROAD=road_s03c.pkl PLACES=places_s03s04.pkl bash final/alone.sh 540 564 
 - **`PLACES`** is the map of driving directions, made from s03 and s04 with the repaired road map. The end of s02 stays out, because it shows cars of the locked frames. The same file will serve the locked frames.
 - Steps that look at single frames and use neither switch (the unchanged detector, the 2D boxes) can be cut out of a stored run.
 
-RESULTS
+## The proofs
+
+| Question | Result |
+|---|---|
+| Both switches off, one run over all 1,620 frames: is it T4b as the program makes it? | **Yes, bit for bit,** all 18,028 boxes |
+| Two stored windows of T4b, made again with this recipe | bit for bit, 3,187 and 2,091 boxes |
+| Version 11 from raw points, without any step cut out of a stored run (100 day frames) | bit for bit as the shortened way, 1,406 boxes |
+
+- **The manifest** is [`version11_manifest.txt`](version11_manifest.txt): code, weights, maps, model, container, and the data of the three recordings. All runs used the same. Only the calibration differs between the long recordings and the windows: the windows use the one of the set-up check, for both versions.
+- **The LiDAR detector** ran again on all frames with the road plane of the repaired map.
+- **The map of directions** has 91 drivers, 86 from s03 and 5 from s04. Everyone seen in a run is left out. So 5 drivers remain for the long day recording, 86 for the night one, and 55 to 89 for the windows.
+
+## What changes, counted without labels
+
+**T4b with each recording alone is almost the stored T4b:** 10 day boxes turn by more than 5 degrees, 33 move by more than 10 cm, and nothing changes at night. In one run the recordings had lent each other driving directions. Since it is not equal, this T4b is scored too, as the reference.
+
+**Version 11 against that T4b:**
+
+| Cars | Long, day | Long, night | 8 day windows | 3 night windows |
+|---|---:|---:|---:|---:|
+| All, T4b / version 11 | 8,695 / 8,640 | 2,668 / 2,550 | 17,461 / 17,405 | 3,863 / 3,698 |
+| Above the cut of 0.45, T4b / version 11 | 4,809 / 4,817 | 650 / 682 | 7,821 / 7,845 | 930 / 972 |
+| **Pairs, one of them above the cut** | 4,794 | 675 | 7,784 | 956 |
+| Bottom moves by more than 10 cm | 8.5% | 13.5% | 10.4% | 14.0% |
+| Place moves by more than 10 cm | 8.2% | 13.5% | 14.5% | 14.9% |
+| Turned by more than 5 degrees | 1.6% | 4.9% | 11.2% | 20.8% |
+| Turned by more than 20 degrees | 0.1% | 2.1% | 0.8% | 0.8% |
+| Score changes by more than 0.05 | 1.1% | 7.3% | 3.8% | 5.0% |
+| Without a partner within 1 m, above the cut | 27 / 33 | 8 / 24 | 82 / 90 | 10 / 34 |
+
+- **The road map works everywhere:** nearly every box whose height changes goes down (one of 406 by day goes up).
+- **The directions work in short recordings,** as expected: 11% of the day boxes turn there, against 1.6% in the long one.
+- **Many weak boxes lie elsewhere.** By day 801 cars of T4b have no partner within 1 m, at night 878. Nearly all are below the cut. The LiDAR detector places its weak boxes a little differently with the new road plane, and the tracker then links them differently. Above the cut, night gains 32 boxes.
+
+Whether any of this is better, only the score can say.
 
 ## How it will be scored
 
