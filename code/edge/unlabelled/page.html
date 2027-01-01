@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cars without a label</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #f6f6f3; --ink: #1d1f21; --soft: #5b6068; --line: #d5d5cf; --card: #fff; --go: #1f6f43; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17191b; --ink: #ececea; --soft: #a4a9b0; --line: #34383d; --card: #202326; --go: #3d9a66; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1500px; margin: 0 auto; padding: 16px 20px 32px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  ol { margin: 0 0 12px; padding-left: 22px; max-width: 80ch; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
+  .top > div { flex: 1 1 420px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; }
+  .left { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 15ch; }
+  .state { color: var(--soft); flex: 1 0 100%; height: 1.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* fixed height: the picture must not move under the mouse */
+  .state.bad { color: #c0392b; font-weight: 600; }
+  button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+  button.go { background: var(--go); border-color: var(--go); color: #fff; font-weight: 600; }
+  button[aria-pressed="true"] { border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
+  canvas#shot { width: 100%; display: block; cursor: crosshair; background: #000; border-radius: 4px; touch-action: manipulation; }
+  #other { width: 100%; max-width: 1100px; display: block; border-radius: 4px; background: #000; }
+  #lens { width: 220px; height: 220px; display: block; border: 1px solid var(--line); border-radius: 4px; background: #000; }
+  figure { margin: 0; } #work figure { margin-top: 14px; } figcaption { color: var(--soft); font-size: 14px; margin-top: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div>
+  <h1>Which cars have no label?</h1>
+  <ol>
+    <li>Each picture shows the same junction, one second after the last.</li>
+    <li>A car with a yellow outline already has a label, even if the outline sits a little beside it.</li>
+    <li>Click every car or van on the road that has no outline, low in the middle, where it touches the road.</li>
+    <li>Leave out trucks, buses, motorbikes, bicycles and cars parked off the road.</li>
+    <li>Press Enter for the next picture; every click is saved at once, so you can stop and go on another day.</li>
+  </ol>
+  </div>
+  <figure id="glass" hidden><canvas id="lens" width="320" height="320"></canvas><figcaption>Larger, around the mouse</figcaption></figure></div>
+
+  <div id="who">
+    <button class="go" data-who="first">Start or go on: all pictures</button>
+    <button data-who="second">Second person: every fifth picture</button>
+  </div>
+
+  <div id="work" hidden>
+    <div class="bar">
+      <span class="left" id="left" aria-live="polite"></span>
+      <button id="back">← Back</button>
+      <button id="undo">Undo last click (Z)</button>
+      <button id="lines" aria-pressed="true">Outlines (L)</button>
+      <button id="light" aria-pressed="false">Brighter (B)</button>
+      <button class="go" id="next">Done, next picture (Enter)</button>
+      <span class="state" id="state"></span>
+    </div>
+    <canvas id="shot" width="1920" height="1200" aria-label="Picture of the junction. Click cars without an outline."></canvas>
+    <figure><img id="other" alt="The same moment from the second camera"><figcaption>The same moment from the second camera, only to look at. It shows the cars at the left edge from the front. It has no outlines.</figcaption></figure>
+  </div>
+  <p id="end" hidden><strong>All pictures are done. Thank you.</strong> You can close this page and the black window.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), shot = $("shot"), g = shot.getContext("2d"), lens = $("lens").getContext("2d");
+let who, shots = [], saved = {}, at = 0, img = new Image(), lines = true, light = false, mouse = [960, 600], waiting = 0;
+const now = () => saved[shots[at].frame] ||= { done: false, clicks: [] };
+
+function draw() {
+  g.filter = light ? "brightness(2.2)" : "none"; g.drawImage(img, 0, 0, 1920, 1200); g.filter = "none";
+  if (lines) {
+    g.lineWidth = 2; g.strokeStyle = "#ffd400"; g.beginPath();
+    for (const box of shots[at].lines) for (const [a, b, c, d] of box) { g.moveTo(a, b); g.lineTo(c, d); }
+    g.stroke();
+  }
+  now().clicks.forEach(([x, y], i) => {
+    g.beginPath(); g.arc(x, y, 9, 0, 7); g.lineWidth = 4; g.strokeStyle = "#fff"; g.stroke(); g.lineWidth = 2; g.strokeStyle = "#e4007c"; g.stroke();
+    g.font = "bold 22px Segoe UI, sans-serif"; g.lineWidth = 4; g.strokeStyle = "#fff"; g.strokeText(i + 1, x + 13, y + 8); g.fillStyle = "#e4007c"; g.fillText(i + 1, x + 13, y + 8);
+  });
+  zoom();
+  const left = shots.filter(s => !saved[s.frame]?.done).length;
+  $("left").textContent = `${left} of ${shots.length} pictures left`; $("back").disabled = at === 0; $("undo").disabled = !now().clicks.length;
+}
+function zoom() {
+  lens.fillStyle = "#000"; lens.fillRect(0, 0, 320, 320); lens.imageSmoothingEnabled = false;
+  lens.drawImage(shot, mouse[0] - 40, mouse[1] - 40, 80, 80, 0, 0, 320, 320);
+  lens.strokeStyle = "#fff"; lens.lineWidth = 1; lens.beginPath(); lens.moveTo(160, 145); lens.lineTo(160, 175); lens.moveTo(145, 160); lens.lineTo(175, 160); lens.stroke();
+}
+function show(i) {
+  at = i; const s = shots[at], n = String(s.frame).padStart(6, "0"); $("work").hidden = $("glass").hidden = false; $("end").hidden = true; light = s.night; $("light").setAttribute("aria-pressed", light);
+  const next = new Image(); next.onload = () => { if (shots[at] === s) { img = next; draw(); } }; next.onerror = () => say("This picture could not be loaded.", true);
+  next.src = `pictures/${n}_1.jpg`; $("other").src = `pictures/${n}_2.jpg`;
+  $("other").style.filter = light ? "brightness(2.2)" : ""; if (shots[at + 1]) new Image().src = `pictures/${String(shots[at + 1].frame).padStart(6, "0")}_1.jpg`;
+}
+function say(t, bad) { $("state").textContent = t; $("state").classList.toggle("bad", !!bad); }
+async function save(frame) {
+  waiting++; say("Saving…");
+  try {
+    const r = await fetch(`save/${who}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [frame]: saved[frame] }) });
+    if (!r.ok) throw 0;
+    waiting--; if (!waiting) say("Saved"); return true;
+  } catch { waiting--; say("NOT saved. Start START.bat again, then press Done once more.", true); return false; }
+}
+const place = e => { const r = shot.getBoundingClientRect(); return [(e.clientX - r.left) * 1920 / r.width, (e.clientY - r.top) * 1200 / r.height].map((v, i) => Math.min(Math.max(v, 0), i ? 1200 : 1920)); };
+shot.addEventListener("pointermove", e => { mouse = place(e); zoom(); });
+shot.addEventListener("click", e => {
+  const [x, y] = place(e), c = now().clicks, near = c.findIndex(([a, b]) => Math.hypot(a - x, b - y) < 10);
+  near >= 0 ? c.splice(near, 1) : c.push([x, y]); draw(); save(shots[at].frame);
+});
+async function next() {
+  now().done = true; if (!await save(shots[at].frame)) { now().done = false; return; }
+  const j = shots.findIndex((s, i) => i > at && !saved[s.frame]?.done), k = shots.findIndex(s => !saved[s.frame]?.done);
+  if (k < 0) { draw(); $("work").hidden = $("glass").hidden = true; $("end").hidden = false; } else show(j >= 0 ? j : k);
+}
+function undo() { if (now().clicks.pop()) { draw(); save(shots[at].frame); } }
+function toggle(id) { if (id === "lines") lines = !lines; else { light = !light; $("other").style.filter = light ? "brightness(2.2)" : ""; } $(id).setAttribute("aria-pressed", id === "lines" ? lines : light); draw(); }
+$("next").onclick = next; $("undo").onclick = undo; $("back").onclick = () => at && show(at - 1); $("lines").onclick = () => toggle("lines"); $("light").onclick = () => toggle("light");
+addEventListener("keydown", e => {
+  if ($("work").hidden || e.repeat || e.ctrlKey || e.metaKey) return;
+  const k = { Enter: next, ArrowRight: next, ArrowLeft: () => at && show(at - 1), z: undo, l: () => toggle("lines"), b: () => toggle("light") }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (k) { e.preventDefault(); k(); }
+});
+document.querySelectorAll("[data-who]").forEach(b => b.onclick = async () => {
+  who = b.dataset.who; const all = await (await fetch("pictures.json")).json(); saved = await (await fetch(`clicks_${who}.json`)).json();
+  shots = who === "second" ? all.filter((_, i) => i % 5 === 2) : all; $("who").hidden = true;
+  const k = shots.findIndex(s => !saved[s.frame]?.done); if (k < 0) $("end").hidden = false; else show(k);
+});
+</script>
+</body>
+</html>
