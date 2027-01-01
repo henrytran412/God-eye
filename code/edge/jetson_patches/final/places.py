@@ -4,8 +4,9 @@ A car that waits and was not seen driving gives no direction of travel, and its 
 direction in which others drove there. The idea and most constants are from the live version (live_closer.py, repair 1); how they were checked
 on driving cars is in results_jetson/teacher/DIRECTIONS.md. If no earlier driver passed near, or all of them went another way, nothing changes.
 
-  python3 places.py boxes.props [more.props] --index frame_index.json --out places.pkl       from finished runs of final_both.sh
-  python3 places.py                                                                          self-test
+  python3 places.py boxes.props [more.props] --index frame_index.json --out places.pkl [--only s03 s04]       from finished runs of final_both.sh
+  python3 places.py                                                                                           self-test
+--only names the recordings to learn from. For the locked frames that is s03 and s04: the end of s02 shows cars of the locked part.
 """
 import argparse
 import pickle
@@ -43,7 +44,7 @@ class Places:
     out, so that no car can confirm its own heading."""
     def __init__(self, drivers, frames=()):
         lo, hi = (min(frames), max(frames)) if len(frames) else (1, 0); use = [d for a, b, d in drivers if lo > hi or b < lo or a > hi]; self.n = len(use)
-        self.all = np.concatenate([np.c_[d, np.full(len(d), i)] for i, d in enumerate(use)]) if use else np.zeros((0, 4))
+        self.all = np.concatenate([np.c_[np.asarray(d), np.full(len(d), i)] for i, d in enumerate(use)]) if use else np.zeros((0, 4))
 
     def heading(self, x, y, own):
         """The common direction of the drivers here that is nearest to the car's own fitted heading, or None"""
@@ -64,16 +65,17 @@ def load(path, tokens):
     return Places(pickle.load(open(path, "rb")), frames.numbers(tokens)) if path else None
 
 
-def drivers(path, index):
-    """The driving cars of one finished run, tracked as in assemble.py"""
+def drivers(path, index, only=()):
+    """The driving cars of one finished run, tracked as in assemble.py. only: these recordings, or all"""
     import assemble
     import frames
     import geom
     d = pickle.load(open(path, "rb")); n, t, out = frames.numbers(d["tokens"]), frames.times(d["tokens"], index), []
-    for lo, hi in frames.recordings(d["tokens"], index).values():
+    for name, (lo, hi) in frames.recordings(d["tokens"], index).items():
+        if only and name not in only: continue
         for tr in geom.track(assemble.to_dets(d["props"][lo:hi], .6), t[lo:hi]):
             f = lo + tr["frames"]; xy = tr["state"][:, :2]; h = travel(t[f], xy); k = ~np.isnan(h)
-            if k.sum() >= VIEWS: out.append((n[f[0]], n[f[-1]], np.c_[xy, h][k]))
+            if k.sum() >= VIEWS: out.append((int(n[f[0]]), int(n[f[-1]]), np.c_[xy, h][k].tolist()))         # plain numbers: the file travels between NumPy versions
     return out
 
 
@@ -90,5 +92,5 @@ def self_test():
 
 if __name__ == "__main__":
     if len(sys.argv) == 1: self_test(); raise SystemExit
-    ap = argparse.ArgumentParser(); ap.add_argument("props", nargs="+"); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True); a = ap.parse_args()
-    D = [x for p in a.props for x in drivers(p, a.index)]; pickle.dump(D, open(a.out, "wb")); print(f"{a.out}: {len(D)} driving cars, {sum(len(x[2]) for x in D)} places")
+    ap = argparse.ArgumentParser(); ap.add_argument("props", nargs="+"); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True); ap.add_argument("--only", nargs="+", default=()); a = ap.parse_args()
+    D = [x for p in a.props for x in drivers(p, a.index, a.only)]; pickle.dump(D, open(a.out, "wb")); print(f"{a.out}: {len(D)} driving cars, {sum(len(x[2]) for x in D)} places")

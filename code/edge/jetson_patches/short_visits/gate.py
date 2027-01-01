@@ -2,6 +2,7 @@
 
   python gate.py SESSION_FOLDER first|second [seconds]     windows of that half; cars that the long recordings show in both halves are left out
 """
+import gc
 import pathlib
 import sys
 
@@ -47,7 +48,7 @@ def load(S, half):
     for (a, b), (end, begin) in HALVES.items():
         T = teacher(replay.Window(str(S / f"win/long/{a}_{b}.pkl"))); both = np.intersect1d(T[T[:, 0] < end, 9], T[T[:, 0] >= begin, 9])
         for p in sorted((S / "win" / half).glob("*.pkl")):
-            x, y = map(int, p.stem.split("_"))
+            x, y = map(int, p.stem.split("_")); gc.collect()
             if a <= x < b: assert y <= end if half == "first" else x >= begin, p; out[x, y] = Case(replay.Window(str(p)), T, both)
     return out
 

@@ -6,6 +6,7 @@ Judged are the cars in CARS: they wait in a window and are not seen driving ther
   python heading_gate.py SESSION_FOLDER --dry      which windows are needed, and how many drivers the map has for each car. Shows no heading
   python heading_gate.py SESSION_FOLDER            the gate; needs the windows made with PLACES in win/places
 """
+import gc
 import json
 import pathlib
 import pickle
@@ -36,7 +37,7 @@ def main(S, dry):
             k = np.flatnonzero(T[:, 9] == c); s = t[T[k, 0].astype(int)]; h = places.travel(s, T[k, 1:3]); d = np.flatnonzero(~np.isnan(h)); assert len(d) >= 10, c
             truth[k] = h[d[np.abs(s[:, None] - s[d]).argmin(1)]]
         for p in sorted((S / "win/first").glob("*.pkl")) + sorted((S / "win/second").glob("*.pkl")):
-            x, y = map(int, p.stem.split("_"))
+            x, y = map(int, p.stem.split("_")); gc.collect()      # the windows hold cycles of arrays: without this 6 GB
             if not a <= x < b: continue
             at = np.flatnonzero((T[:, 0] >= x - a) & (T[:, 0] < y - a)); L = T[at].copy(); L[:, 0] -= x - a; s = replay.Window(str(p)).score(replay.mean); q = pairs(L, s); q = q[(q[:, 2] >= 0) & (q[:, 3] >= 0)][:, 2:].astype(int); new = None
             for i in np.unique(s[:, 9]):
