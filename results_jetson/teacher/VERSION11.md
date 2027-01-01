@@ -22,7 +22,7 @@ Fixed by the lead on 1 January, 05:20, before any score, and written here before
 3. **Short recordings,** because both final tests are short: the 11 windows of 27 s, both versions made from each window alone. By day the mean strict 3D is higher, and it is higher in at least 5 of the 8 day windows. Centre distance is at most 0.5 lower. At night strict 3D is at most 1 lower. The map leaves out everybody who is seen in the window.
 4. **If 2 and 3 hold, version 11 is the offline version for the freeze.** Otherwise T4b stays, and no part goes in alone: no version is left to find out which one it was.
 
-**Open before the score:** mark 3 does not say which scorer decides, and in how many settings. That has to be fixed first, because the two scorers often disagree on single windows.
+**Who judges:** Hulk's program `judge_v11.py` (#47), so that nobody grades their own work. It reads mark 3 like mark 2: the checked scorer decides, in both settings of the north rule.
 
 ## The recipe
 
@@ -41,11 +41,4 @@ RESULTS
 
 ## How it will be scored
 
-| Mark | Program in `evaluate_checked/` |
-|---|---|
-| 2, scores and intervals | `score_fixed.py`, `compare_fixed.py NEW REF`, each with the list of north-only cars and with an empty one |
-| 2, night cars at one limit, and without each car | `one_limit.py NEW REF` |
-| 2, beside it | `python -m evaluate`, both settings |
-| 3 | `windows.py NEW REF`, all four settings in one call |
-
-`windows.py` is new. I tested it on two versions that were scored before (T4b and December's version). It gives the same numbers as my earlier windows.
+One call of `judge_v11.py` answers every mark with yes or no. It needs the two long files and the two versions of the 11 windows, which the next section names. It cannot see from the boxes whether the map left out the cars of a window. The manifest and the code say that: `places.py` leaves out every driver who was seen in the frames of the run, and its self-test checks it.
