@@ -29,6 +29,28 @@ Use yolo, df and rf for name. Copy sample.json and the three check archives back
 
 Use `python3 -B run.py train START STOP` to process ranges of the 600 training images. Each job stops starting new frames after 750 seconds. The output is one complete JSON file per frame. Resume at the first missing index. Copy the train directory back and run `python "$T5/score.py" . train` on the laptop. Freeze the resulting settings.json. Only then run the same sequence for val. Keep the validation image pass and scoring pass single-use. For the last job use the queue's zzz prefix and `python3 -B run.py time`.
 
+## RF-DETR timing follow-up
+
+Use the original ONNX export and completed training cache. Set `B` to a
+new output directory with empty `fast32` and `fast16` subdirectories.
+Run each line as a separate queued job. Run the Python commands from
+`$X` with `rebuild.py` beside `source.py` and `detect.py`. Keep the
+board free of other workloads for both timings.
+
+```sh
+timeout 1120 /opt/tensorrt/bin/trtexec --onnx="$X/rf.onnx" --saveEngine="$B/fast32/rf.engine" --iterations=200
+timeout 1120 /opt/tensorrt/bin/trtexec --onnx="$X/rf.onnx" --fp16 --saveEngine="$B/fast16/rf.engine" --iterations=200
+timeout 1120 python3 -Bu rebuild.py "$B" fast16
+timeout 1120 python3 -Bu rebuild.py "$B" fast32
+timeout 1120 python3 -Bu rebuild.py "$B" fast16 --time
+timeout 1120 python3 -Bu rebuild.py "$B" fast32 --time
+```
+
+The comparison uses all 600 original training pictures and their dark
+copies at raw cuts 0.05, 0.30 and the two frozen T5 thresholds in
+`settings.json`. It reads no validation data. The isolated timings use
+the same 25 original training pictures and synchronisation as before.
+
 ## Interpretation
 
 The equal-budget comparison reads a point on a ranked recall curve. The confidence cut that achieves exactly the same budget can change across samples. It is never used as a deployment setting. The secondary counts at the frozen train cut show how far false alarms drift. A threshold cannot always reproduce a prefix when scores tie. Ranking uses frame ID and box geometry to break ties without looking at hits.

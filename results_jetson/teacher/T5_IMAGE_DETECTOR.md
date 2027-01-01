@@ -71,6 +71,39 @@ The 468.9 ms RF-DETR and 113.3 ms YOLO measurements used builder optimisation le
 
 On an Orin Nano, each FP32 TensorRT 10.7 engine ran alone, batch one, TF32 off, builder optimisation level 0. After 10 warmups I timed 100 synchronised calls per model over 25 decoded training frames repeated four times. This includes resizing, normalisation, transfer, inference, decoding and return to CPU. It excludes JPEG I/O, darkening, union suppression and 3D fitting. No combined latency was measured.
 
+### RF-DETR with the default TensorRT builder
+
+Both engines fit on the 15 W Orin Nano. The same 576 × 576 ONNX export was built once per mode. The original comparison used level 0, disabled TF32 and capped workspace at 512 MiB. The new builds leave all three settings at their defaults, so the timing difference cannot be assigned to any one setting. FP16 allows TensorRT to select mixed precision.
+
+| Build | GPU alone, mean ms | Whole image step, mean ms | Image median ms | Image p95 ms |
+|---|---:|---:|---:|---:|
+| Original FP32, TF32 off | — | 468.90 | 469.43 | 471.60 |
+| Default FP32, TF32 allowed | 63.05 | 97.79 | 98.17 | 98.68 |
+| Default with FP16 | 25.01 | 55.10 | 55.29 | 55.82 |
+
+The last three columns use the isolated 100-call protocol above. GPU alone is the separate `trtexec` measure over 200 iterations. After a power interruption between experiments, a repeat of the one-LiDAR FP32 control on 1,620 frames produced identical boxes. Mean time was 63.9 versus 64.1 ms, p95 was 97.4 versus 97.2 ms. The image, box and overall means met their 5% limits and p95 met its 10% limit.
+
+#### How many detections changed?
+
+We compared each rebuild with the original RF engine on 600 DAIR training frames and the same 600 dark copies. We applied each raw confidence cut to both runs. Within each picture, we paired boxes one to one in ascending order of the largest absolute difference among the four edges, stopping above 20 pixels. The edge column counts pairs with a difference over 1 pixel. The score column counts differences over 0.01. Either counts a pair only once. The two unpaired columns include threshold crossings.
+
+| Cut | Exposure | Build | Original | Paired | Edge | Score | Either | Original only | Rebuild only |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| T5 train | Day | FP32 | 5674 | 5669 | 6 | 22 | 26 | 5 | 1 |
+| T5 train | Day | FP16 | 5674 | 5659 | 25 | 60 | 75 | 15 | 16 |
+| T5 train | Dark | FP32 | 5793 | 5789 | 8 | 17 | 21 | 4 | 7 |
+| T5 train | Dark | FP16 | 5793 | 5774 | 30 | 76 | 92 | 19 | 14 |
+| 0.30 | Day | FP32 | 7930 | 7921 | 29 | 59 | 79 | 9 | 12 |
+| 0.30 | Day | FP16 | 7930 | 7882 | 127 | 187 | 263 | 48 | 34 |
+| 0.30 | Dark | FP32 | 7203 | 7193 | 22 | 38 | 47 | 10 | 14 |
+| 0.30 | Dark | FP16 | 7203 | 7169 | 93 | 148 | 204 | 34 | 26 |
+| 0.05 | Day | FP32 | 34795 | 34187 | 4426 | 1007 | 4718 | 608 | 585 |
+| 0.05 | Day | FP16 | 34795 | 33438 | 11373 | 3044 | 12100 | 1357 | 1355 |
+| 0.05 | Dark | FP32 | 27589 | 27063 | 3436 | 862 | 3674 | 526 | 511 |
+| 0.05 | Dark | FP16 | 27589 | 26450 | 8312 | 2463 | 8983 | 1139 | 1140 |
+
+At the frozen T5 training cuts (day 0.47038, dark 0.41851), 47 of 11,458 pairs changed in FP32 (0.41%) and 167 of 11,433 in FP16 (1.46%). Both builds change many more low-confidence boxes. Neither was used to repeat validation, recalibrate the detector or run the target experiment. These counts cannot establish an accuracy change.
+
 ## Reproduction and limits
 
 See the [commands and input layout](../../code/edge/t5/README.md). RF-DETR Medium has 33.69M parameters and D-FINE Medium has 19.56M. RF-DETR Medium is the larger model here. The fixed inputs were 576 square for RF-DETR, 640 square for D-FINE and 384 by 640 after aspect-preserving YOLO resizing and padding.
