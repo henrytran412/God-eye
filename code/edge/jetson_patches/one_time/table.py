@@ -7,7 +7,7 @@ If the second camera's set-up check failed there is no t4b_cam.pkl: then its que
 At the top stands every label object that could not be used. The files are written before the checked scorer runs, because that one only
 describes: if it stops, the table says so and stays.
 CLOSED_ROWS names rows whose score nobody may see yet. In a rehearsal they go through every step, and their values are neither printed nor
-written. one_time.sh never sets it in the test.
+written. A claim about one of them is not asked. one_time.sh never sets it in the test.
 
   python3 table.py OUT          CHECKED_DATA, NORTH_ONLY, CHECKED_FRAMES as for the scorers; OUT gets TABLE.md and table.json
 """
@@ -35,7 +35,7 @@ CLAIMS = (("v11", "det_own", BOTH, ()), ("v11", "det_both", BOTH, ()), ("v11", "
           ("v11", "pillars", ("centre",), ()), ("v11", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
 MEASURES = {"3d@0.5": "Strict 3D", "bev@0.5": "BEV", "centre": "Centre distance", "recall": "Cars found"}
 BLOCKS, SEED = (2, 5, 10), 11
-CLOSED = set(os.environ.get("CLOSED_ROWS", "").split()); assert not CLOSED & {n for c in CLAIMS for n in c[:2]}, "a row with a claim cannot be closed"
+CLOSED = set(os.environ.get("CLOSED_ROWS", "").split())
 BRIGHT = ("det_bright", "det_own", BOTH, 5.)    # printed, not a claim: does matching the brightness change the unchanged detector here by less than 5 points?
 
 
@@ -52,11 +52,11 @@ def worse(highs):
 
 
 def judge(words):
-    """Fixed order: words[i] are the verdicts of claim i's measures, None if it is not asked. What may be said about each claim?"""
+    """Fixed order: words[i] are the verdicts of claim i's measures, None if it is not asked, "closed" if a row of it is. What may be said about each claim?"""
     out, open_ = [], True
     for w in words:
-        if w is None:
-            out.append("not asked, the second camera's set-up check failed"); continue
+        if w is None or w == "closed":
+            out.append("closed in this rehearsal" if w else "not asked, the second camera's set-up check failed"); continue
         ok = all(x in ("shown", "not worse") for x in w); out.append("**holds**" if ok and open_ else "description only" if not open_ else "**does not hold**"); open_ &= ok
     return out
 
@@ -118,8 +118,8 @@ def main(out, draws=10000):
         L += ["", f"Main scoring, recording {q}:", "", "| | " + " | ".join(MEASURES.values()) + " |", "|---" + "|---:" * 4 + "|"] + [f"| {label} |" + " closed |" * 4 if n in CLOSED else f"| {label} | " + " | ".join(f"{x:.2f}" for x in R[n, True][0]["recordings"][q]) + " |" for n, label in ROWS]
     words, parts = [], []
     for i, (a, b, claim, guard) in enumerate(CLAIMS):
-        if (a, True) not in R:
-            words.append(None); continue
+        if (a, True) not in R or CLOSED & {a, b}:
+            words.append("closed" if CLOSED & {a, b} else None); continue
         w = []
         for m in printed(i):
             j = M.index(m); cells, lows, highs, change, alone = [], [], [], [], []
@@ -151,7 +151,7 @@ if __name__ == "__main__":
     else:
         assert verdict([2, 1], [.1, .2], [1, 1]) == "shown" and verdict([2, 1], [.1, 0], [1, 1]) == verdict([2, 1], [.1, .2], [1, 0]) == "not shown" and verdict([2, 0], [1, 1], [1, 1]) == "failed"
         assert judge([["shown"], ["shown", "shown"], ["shown", "not shown"], ["shown"]]) == ["**holds**", "**holds**", "**does not hold**", "description only"] and judge([["failed"], ["shown"]])[1] == "description only"
-        assert judge([["shown"], None, ["shown"]])[2] == "**holds**" and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
+        assert judge([["shown"], None, ["shown"]])[2] == judge([["shown"], "closed", ["shown"]])[2] == "**holds**" and judge(["closed"]) == ["closed in this rehearsal"] and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
         assert stays([-4.9, 1], 5) == "stays within 5 points" and stays([-5.1, 1], 5) == "does not stay within 5 points, the largest end is -5.1"
         assert printed(2) == ["3d@0.5", "bev@0.5", "recall"] and printed(4) == ["centre"] and printed(0) == list(MEASURES)
         assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"
