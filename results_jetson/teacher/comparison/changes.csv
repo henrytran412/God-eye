@@ -1,0 +1,1009 @@
+table,row,run,against,scorer,north_rule,set,measure,change,low_2s,high_2s,low_5s,high_5s,low_10s,high_10s
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,all,strict3d,-1.4455,-2.9438,-0.6795,-3.4843,-0.3359,-4.1302,-0.1225
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,all,bev,-2.3666,-4.4769,-0.7326,-5.1702,-0.2744,-6.1990,0.6363
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,all,centre,3.6656,2.2663,5.1339,1.8287,5.5948,1.5297,6.1252
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,all,found,6.6965,4.7795,8.7092,4.0977,9.4227,3.5132,10.2186
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,day,strict3d,-2.1202,-3.2117,-0.9021,-4.0439,-0.3888,-5.1244,-0.1142
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,day,bev,-2.6616,-4.9560,-0.7144,-6.1401,-0.1593,-7.3724,0.8831
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,day,centre,3.0849,1.3979,4.8408,0.8250,5.4752,0.4792,6.1301
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,day,found,5.3920,3.3127,7.6102,2.4984,8.4781,1.8696,9.4063
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,night,bev,0.2778,-0.6026,0.6250,-0.5556,0.6668,-0.5833,0.6250
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,night,centre,1.4454,0.0000,3.9338,0.0000,4.7234,0.0000,4.9695
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,on,night,found,9.4153,4.3660,14.4302,3.0419,16.0598,1.2908,16.2289
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,all,strict3d,-1.0832,-2.1964,-0.6502,-2.5907,-0.3105,-3.1232,-0.1543
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,all,bev,-1.6916,-3.7448,-0.6948,-4.5744,-0.1896,-5.3879,0.4695
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,all,centre,3.6656,2.2663,5.1339,1.8287,5.5948,1.5297,6.1252
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,all,found,6.6965,4.7795,8.7092,4.0977,9.4227,3.5132,10.2186
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,day,strict3d,-1.7188,-2.9140,-0.7806,-3.4912,-0.5622,-4.1558,-0.1883
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,day,bev,-2.7630,-5.0011,-0.8889,-5.8849,-0.3499,-6.9275,0.4113
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,day,centre,3.0849,1.3979,4.8408,0.8250,5.4752,0.4792,6.1301
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,day,found,5.3920,3.3127,7.6102,2.4984,8.4781,1.8696,9.4063
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,night,bev,0.0000,0.0000,0.8242,0.0000,0.8909,0.0000,0.9167
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,night,centre,1.4454,0.0000,3.9339,0.0000,4.7234,0.0000,4.9695
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,on,night,found,9.4153,4.3660,14.4302,3.0419,16.0598,1.2908,16.2289
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,all,strict3d,-1.4443,-2.9321,-0.6785,-3.4718,-0.3435,-4.1092,-0.1347
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,all,bev,-2.0435,-3.9615,-0.6583,-4.6770,-0.3057,-5.7753,0.4896
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,all,centre,3.1129,1.8302,4.4513,1.4572,4.8815,1.1612,5.3587
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,all,found,6.6965,4.7795,8.7092,4.0977,9.4227,3.5132,10.2186
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,day,strict3d,-2.1152,-3.2050,-0.9055,-4.0279,-0.4030,-5.0964,-0.1333
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,day,bev,-2.2827,-4.4160,-0.6821,-5.5672,-0.2581,-6.8218,0.6437
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,day,centre,2.4784,0.9432,4.0568,0.4146,4.6379,0.1092,5.2076
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,day,found,5.3920,3.3127,7.6102,2.4984,8.4781,1.8696,9.4063
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,night,bev,0.2778,-0.6026,0.6250,-0.5556,0.6668,-0.5833,0.6250
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,night,centre,1.4265,0.0000,3.8907,0.0000,4.6954,0.0000,4.9014
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,checked,off,night,found,9.4153,4.3660,14.4302,3.0419,16.0598,1.2908,16.2289
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,all,strict3d,-1.0767,-2.1776,-0.6518,-2.5729,-0.3163,-3.1115,-0.1603
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,all,bev,-1.5190,-3.4493,-0.7013,-4.2787,-0.2736,-5.1149,0.3279
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,all,centre,3.1129,1.8302,4.4513,1.4572,4.8815,1.1612,5.3587
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,all,found,6.6965,4.7795,8.7092,4.0977,9.4227,3.5132,10.2186
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,day,strict3d,-1.7093,-2.8995,-0.7797,-3.4568,-0.5666,-4.1366,-0.2056
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,day,bev,-2.5451,-4.6158,-0.9265,-5.4929,-0.4695,-6.5675,0.1463
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,day,centre,2.4784,0.9432,4.0568,0.4146,4.6379,0.1092,5.2076
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,day,found,5.3920,3.3127,7.6102,2.4984,8.4781,1.8696,9.4063
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,night,bev,0.0000,0.0000,0.8242,0.0000,0.8909,0.0000,0.9167
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,night,centre,1.4265,0.0000,3.8907,0.0000,4.6954,0.0000,4.9014
+Steps,"V2XFusion unchanged, north LiDAR",det_north,r0_baseline,common,off,night,found,9.4153,4.3660,14.4302,3.0419,16.0598,1.2908,16.2289
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,all,strict3d,-0.4421,-1.0098,0.2792,-1.5056,0.3561,-1.7994,0.4240
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,all,bev,2.1112,0.5127,2.9115,0.3091,3.3257,-0.0537,4.0111
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,all,centre,8.3476,6.9486,9.8132,6.4547,10.3812,6.0034,10.9752
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,all,found,12.4799,10.6512,14.4016,10.0415,14.9838,9.5693,15.6119
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,day,strict3d,-0.5186,-1.2736,0.3719,-1.5547,0.4574,-2.0317,0.5427
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,day,bev,2.5522,0.8558,4.0632,0.5886,4.5931,0.3115,5.1165
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,day,centre,8.3782,6.6437,10.0291,6.0862,10.7595,5.6073,11.5523
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,day,found,11.3458,9.4937,13.2723,8.8718,13.9203,8.3876,14.6481
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,night,strict3d,0.0000,0.0000,2.5000,0.0000,2.5000,0.0000,2.5000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,night,bev,0.1961,-0.7874,0.4688,-0.7008,0.4386,-0.6875,0.4762
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,night,centre,4.1687,1.4122,7.2383,0.5574,8.4278,0.0000,8.6840
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,on,night,found,15.3617,9.4402,21.3803,7.2543,23.4489,4.2105,24.3712
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,strict3d,-0.2511,-0.7325,0.3514,-0.9946,0.4131,-1.2980,0.4834
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,bev,2.2844,1.1175,3.5224,1.0769,3.6664,0.9278,3.9410
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,centre,8.3476,6.9486,9.8133,6.4547,10.3812,6.0034,10.9752
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,found,12.4799,10.6512,14.4016,10.0415,14.9838,9.5693,15.6119
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,strict3d,-0.2907,-0.8630,0.4736,-1.1686,0.5525,-1.5659,0.6523
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,bev,3.7147,1.7091,4.3376,1.5426,4.5332,1.2775,4.8348
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,centre,8.3782,6.6437,10.0291,6.0862,10.7595,5.6073,11.5523
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,found,11.3458,9.4937,13.2723,8.8718,13.9203,8.3876,14.6481
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,night,bev,0.3111,0.0000,0.9948,0.0000,1.2512,0.0000,1.3194
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,night,centre,4.1687,1.4122,7.2383,0.5574,8.4278,0.0000,8.6840
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,night,found,15.3617,9.4402,21.3803,7.2543,23.4489,4.2105,24.3712
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,all,strict3d,-0.4747,-1.0567,0.2319,-1.5386,0.3111,-1.8405,0.3730
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,all,bev,1.8418,0.4583,2.3932,0.2853,2.6575,-0.0373,3.3227
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,all,centre,7.3439,5.9685,8.8312,5.4102,9.5169,4.9108,10.2594
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,all,found,12.4799,10.6512,14.4016,10.0415,14.9838,9.5693,15.6119
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,day,strict3d,-0.5637,-1.3157,0.3076,-1.6119,0.3912,-2.0927,0.4689
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,day,bev,2.1927,0.7152,3.3972,0.5259,3.7181,0.2919,4.1418
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,day,centre,7.2214,5.5694,8.8989,4.9655,9.7101,4.4256,10.6686
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,day,found,11.3458,9.4937,13.2723,8.8718,13.9203,8.3876,14.6481
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,night,strict3d,0.0000,0.0000,2.5000,0.0000,2.5000,0.0000,2.5000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,night,bev,0.1961,-0.7874,0.4688,-0.7008,0.4386,-0.6875,0.4762
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,night,centre,4.1293,1.4034,7.1797,0.5556,8.3499,0.0000,8.6056
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,checked,off,night,found,15.3617,9.4402,21.3803,7.2543,23.4489,4.2105,24.3712
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,all,strict3d,-0.2750,-0.7635,0.3090,-1.0145,0.3666,-1.3140,0.4352
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,all,bev,2.0386,0.9276,3.1655,0.8909,3.2541,0.7746,3.4678
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,all,centre,7.3439,5.9685,8.8312,5.4102,9.5169,4.9108,10.2594
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,all,found,12.4799,10.6512,14.4016,10.0415,14.9838,9.5693,15.6119
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,day,strict3d,-0.3317,-0.9039,0.3970,-1.2016,0.4784,-1.6054,0.5731
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,day,bev,3.2856,1.3465,3.7678,1.2158,3.8932,1.0137,4.1088
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,day,centre,7.2214,5.5694,8.8989,4.9655,9.7101,4.4256,10.6686
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,day,found,11.3458,9.4937,13.2723,8.8718,13.9203,8.3876,14.6481
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,night,bev,0.3111,0.0000,0.9948,0.0000,1.2512,0.0000,1.3194
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,night,centre,4.1293,1.4034,7.1797,0.5556,8.3499,0.0000,8.6056
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,off,night,found,15.3617,9.4402,21.3803,7.2543,23.4489,4.2105,24.3712
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,all,strict3d,1.0035,0.6078,2.0021,0.4591,2.3314,0.2067,2.7189
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,all,bev,4.4778,2.6405,5.7896,1.9720,6.5518,1.4661,7.3548
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,all,centre,4.6820,3.3027,6.1335,2.8331,6.7107,2.4179,7.0597
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,all,found,5.7833,4.1230,7.4429,3.6927,8.0410,3.2005,8.3963
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,day,strict3d,1.6016,0.7527,2.4430,0.5714,2.8745,0.3741,3.3382
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,day,bev,5.2138,3.2262,7.3634,2.6861,8.1269,1.8882,8.9973
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,day,centre,5.2933,3.4839,7.0344,2.9149,7.7178,2.4051,8.1833
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,day,found,5.9537,3.9506,7.9908,3.3741,8.6909,2.8214,9.1566
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,night,strict3d,0.0000,0.0000,2.5000,0.0000,2.5000,0.0000,2.5000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,night,bev,-0.0817,-0.4583,0.3221,-0.4554,0.2632,-0.3649,0.2778
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,night,centre,2.7234,1.2000,4.0615,0.5427,4.2955,0.0000,4.6192
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,on,night,found,5.9465,3.5555,8.4292,3.0706,8.6596,2.5639,9.4277
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,all,strict3d,0.8320,0.6086,1.6395,0.4024,1.8620,0.2873,2.1145
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,all,bev,3.9760,2.9761,5.9975,2.4337,6.8660,1.7541,7.6722
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,all,centre,4.6820,3.3027,6.1335,2.8331,6.7107,2.4179,7.0597
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,all,found,5.7833,4.1230,7.4429,3.6927,8.0410,3.2005,8.3963
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,day,strict3d,1.4281,0.7156,2.3173,0.6141,2.6309,0.4602,2.9769
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,day,bev,6.4777,3.7281,7.8708,3.0987,8.8158,2.3445,9.8219
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,day,centre,5.2933,3.4839,7.0344,2.9149,7.7178,2.4051,8.1833
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,day,found,5.9537,3.9506,7.9908,3.3741,8.6909,2.8214,9.1566
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,night,bev,0.3111,-0.1478,0.5612,-0.2068,0.6608,-0.3571,0.6631
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,night,centre,2.7234,1.2000,4.0615,0.5427,4.2955,0.0000,4.6192
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,on,night,found,5.9465,3.5555,8.4292,3.0706,8.6596,2.5639,9.4277
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,all,strict3d,0.9697,0.5866,1.9314,0.4436,2.2484,0.1938,2.6422
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,all,bev,3.8852,2.2733,4.9913,1.6434,5.8076,1.1984,6.6338
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,all,centre,4.2310,2.9014,5.6620,2.4402,6.2577,2.0133,6.7412
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,all,found,5.7833,4.1230,7.4429,3.6927,8.0410,3.2005,8.3963
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,day,strict3d,1.5515,0.7208,2.3508,0.5476,2.7762,0.3566,3.2406
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,day,bev,4.4753,2.7342,6.3906,2.2391,7.1462,1.5118,8.0947
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,day,centre,4.7430,3.0094,6.4396,2.4623,7.1957,1.9659,7.8048
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,day,found,5.9537,3.9506,7.9908,3.3741,8.6909,2.8214,9.1566
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,night,strict3d,0.0000,0.0000,2.5000,0.0000,2.5000,0.0000,2.5000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,night,bev,-0.0817,-0.4583,0.3221,-0.4554,0.2632,-0.3649,0.2778
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,night,centre,2.7027,1.1911,4.0251,0.5427,4.2525,0.0000,4.5431
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,checked,off,night,found,5.9465,3.5555,8.4292,3.0706,8.6596,2.5639,9.4277
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,all,strict3d,0.8016,0.5854,1.5836,0.3837,1.8028,0.2717,2.0457
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,all,bev,3.5576,2.6610,5.4348,2.1249,6.3211,1.5047,7.1424
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,all,centre,4.2310,2.9014,5.6620,2.4402,6.2577,2.0133,6.7412
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,all,found,5.7833,4.1230,7.4429,3.6927,8.0410,3.2005,8.3963
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,day,strict3d,1.3776,0.6851,2.2317,0.5892,2.5280,0.4338,2.8751
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,day,bev,5.8307,3.2779,7.1344,2.7159,8.0521,2.0450,9.1215
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,day,centre,4.7430,3.0094,6.4396,2.4623,7.1957,1.9659,7.8048
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,day,found,5.9537,3.9506,7.9908,3.3741,8.6909,2.8214,9.1566
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,night,bev,0.3111,-0.1478,0.5612,-0.2068,0.6608,-0.3571,0.6631
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,night,centre,2.7027,1.1911,4.0251,0.5427,4.2525,0.0000,4.5431
+Steps,"V2XFusion unchanged, both LiDARs",det_both,det_north,common,off,night,found,5.9465,3.5555,8.4292,3.0706,8.6596,2.5639,9.4277
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,all,strict3d,-1.6127,-3.0718,-0.6267,-3.5218,-0.4584,-4.1238,-0.2993
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,all,bev,22.3114,17.8283,28.2122,16.0435,30.1863,15.1741,30.7247
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,all,centre,23.5064,20.9954,26.2182,20.1142,27.1074,19.2632,27.9088
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,all,found,25.6043,22.2320,29.1604,21.0630,30.3818,19.8137,31.5623
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,day,strict3d,-2.3145,-3.3388,-1.0883,-4.3173,-0.5695,-5.1417,-0.3212
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,day,bev,24.8301,18.9082,30.6055,16.9838,32.6815,15.8234,33.3377
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,day,centre,24.1128,21.2301,26.9609,20.2635,28.0036,19.5116,28.9611
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,day,found,20.6695,17.4616,24.0973,16.2878,25.3613,15.0529,26.4416
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,strict3d,0.2190,0.0183,1.4180,0.0000,1.9570,0.0000,2.4759
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,bev,24.1561,13.2915,35.1823,10.5293,37.7329,11.7550,38.7537
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,centre,24.6771,17.6274,30.8448,15.3738,32.2936,13.4273,33.4462
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9137
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,strict3d,-0.7847,-1.9782,-0.2991,-2.3508,0.0297,-2.8245,0.1407
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,bev,11.0600,7.5130,13.8193,6.7663,14.6144,6.1743,15.0813
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,centre,23.5064,20.9954,26.2182,20.1142,27.1074,19.2632,27.9088
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,found,25.6043,22.2320,29.1604,21.0630,30.3818,19.8137,31.5623
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,day,strict3d,-1.4166,-2.7815,-0.4228,-3.2950,-0.2729,-3.9209,-0.0615
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,day,bev,12.8411,8.7431,16.0770,7.7275,16.7885,7.0090,17.1053
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,day,centre,24.1128,21.2301,26.9609,20.2635,28.0036,19.5116,28.9611
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,day,found,20.6695,17.4616,24.0973,16.2878,25.3613,15.0529,26.4416
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,strict3d,0.5396,0.2038,1.2284,0.1669,1.2817,0.1258,1.4685
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,bev,6.9782,3.4226,12.6474,3.0158,13.6256,2.8907,15.0866
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,centre,24.6771,17.6275,30.8448,15.3739,32.2937,13.4274,33.4462
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9137
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,strict3d,-1.6012,-3.0461,-0.6232,-3.4972,-0.4544,-4.0949,-0.2968
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,bev,21.9020,17.6068,27.6333,15.8583,29.6205,14.8279,30.1085
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,centre,22.6168,20.1624,25.3429,19.2198,26.3543,18.4018,27.1626
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,found,24.6732,21.4007,28.0211,20.2963,29.2773,19.0557,30.4618
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,day,strict3d,-2.2966,-3.3132,-1.0792,-4.2870,-0.5657,-5.1106,-0.3197
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,day,bev,24.3774,18.5730,29.9204,16.6591,31.9353,15.2989,32.5802
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,day,centre,22.9111,20.1142,25.8179,19.0745,27.0334,18.2613,27.9978
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,day,found,19.9955,16.7856,23.1783,15.6075,24.3702,14.4117,25.3663
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,night,strict3d,0.2190,0.0183,1.4180,0.0000,1.9570,0.0000,2.4759
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,night,bev,24.1561,13.2915,35.1823,10.5293,37.7329,11.7550,38.7537
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,night,centre,24.6468,17.6039,30.8051,15.3571,32.2719,13.4210,33.3894
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,night,found,46.8781,39.8940,54.5785,39.0484,55.1818,37.5000,55.2325
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,all,strict3d,-0.7758,-1.9608,-0.2966,-2.3302,0.0322,-2.8037,0.1402
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,all,bev,11.2935,7.7993,13.9399,7.0123,14.7059,6.3856,15.1350
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,all,centre,22.6168,20.1624,25.3429,19.2198,26.3543,18.4018,27.1626
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,all,found,24.6732,21.4007,28.0211,20.2963,29.2773,19.0557,30.4618
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,day,strict3d,-1.4029,-2.7472,-0.4179,-3.2681,-0.2719,-3.8987,-0.0594
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,day,bev,13.0643,9.0753,16.2148,8.0144,16.8306,7.2619,17.1979
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,day,centre,22.9111,20.1142,25.8179,19.0745,27.0334,18.2613,27.9978
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,day,found,19.9955,16.7856,23.1783,15.6075,24.3702,14.4117,25.3663
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,night,strict3d,0.5395,0.2038,1.2280,0.1668,1.2817,0.1258,1.4684
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,night,bev,6.9776,3.4220,12.6467,3.0155,13.6249,2.8907,15.0866
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,night,centre,24.6468,17.6039,30.8051,15.3571,32.2719,13.4211,33.3894
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,off,night,found,46.8781,39.8940,54.5785,39.0484,55.1818,37.5000,55.2325
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,all,strict3d,-1.1706,-2.2468,-0.6196,-2.5159,-0.3276,-2.8931,-0.2430
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,all,bev,20.2001,16.3732,26.2873,14.7672,27.9698,14.1200,28.2331
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,all,centre,15.1587,12.6523,17.8422,11.8495,18.5817,11.0833,19.1309
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,all,found,13.1244,10.0106,16.4230,9.1380,17.4267,8.2099,18.3792
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,day,strict3d,-1.7959,-2.7755,-0.8555,-3.2519,-0.6769,-3.6811,-0.3062
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,day,bev,22.2780,16.8356,28.0282,14.9960,29.8171,14.2497,30.1375
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,day,centre,15.7346,13.0030,18.6501,12.2366,19.3093,11.8040,20.0393
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,day,found,9.3237,6.3458,12.5661,5.5233,13.4776,4.7148,14.3958
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,night,strict3d,0.2190,-2.4703,1.3404,-2.4823,1.9570,-2.5000,2.4759
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,night,bev,23.9600,13.1786,35.1716,10.4860,37.5471,11.6765,38.9285
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,night,centre,20.5083,13.9696,26.6598,11.9651,27.9533,11.0540,29.1369
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,on,night,found,33.1021,25.3565,41.8130,23.8197,43.1036,22.4344,44.1862
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,all,strict3d,-0.5335,-1.4766,-0.2010,-1.7455,-0.0097,-2.0188,0.1142
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,all,bev,8.7756,5.3341,11.3517,4.5270,12.0703,4.1169,12.3767
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,all,centre,15.1587,12.6523,17.8422,11.8495,18.5817,11.0833,19.1309
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,all,found,13.1244,10.0106,16.4230,9.1380,17.4267,8.2099,18.3792
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,day,strict3d,-1.1259,-2.2843,-0.3540,-2.6140,-0.2105,-2.9805,-0.1305
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,day,bev,9.1264,5.8920,13.0572,4.8198,13.7414,4.3271,14.0305
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,day,centre,15.7346,13.0030,18.6501,12.2366,19.3093,11.8040,20.0393
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,day,found,9.3237,6.3458,12.5661,5.5233,13.4776,4.7148,14.3958
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,night,strict3d,0.5396,0.2038,1.2284,0.1669,1.2817,0.1258,1.4685
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,night,bev,6.6671,3.1605,12.1548,2.7498,13.1963,2.6567,14.7365
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,night,centre,20.5083,13.9696,26.6599,11.9652,27.9533,11.0540,29.1369
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,on,night,found,33.1021,25.3565,41.8130,23.8197,43.1036,22.4344,44.1862
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,all,strict3d,-1.1266,-2.1619,-0.5980,-2.4183,-0.3093,-2.8066,-0.2238
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,all,bev,20.0602,16.3048,25.9894,14.7625,27.7334,14.0036,28.0762
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,all,centre,15.2729,12.9076,17.8053,12.1317,18.5888,11.3699,19.1273
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,all,found,12.1934,9.1909,15.2574,8.4420,16.1481,7.5467,17.0342
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,day,strict3d,-1.7328,-2.6655,-0.8144,-3.1335,-0.6384,-3.5549,-0.2860
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,day,bev,22.1848,16.8469,27.7112,15.0040,29.5133,13.9748,29.9428
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,day,centre,15.6897,13.1257,18.4164,12.3137,19.1937,11.9762,19.8628
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,day,found,8.6497,5.6924,11.5699,4.9458,12.4297,4.1751,13.1055
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,night,strict3d,0.2190,-2.4703,1.3404,-2.4823,1.9570,-2.5000,2.4759
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,night,bev,23.9600,13.1786,35.1716,10.4860,37.5471,11.6765,38.9285
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,night,centre,20.5176,13.9993,26.6805,11.9945,27.9355,11.1241,29.0798
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,checked,off,night,found,31.5164,23.8804,40.3078,22.3793,41.8644,21.2487,42.6500
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,all,strict3d,-0.5008,-1.4186,-0.1773,-1.6725,0.0084,-1.9507,0.1300
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,all,bev,9.2549,5.8830,11.7616,5.0268,12.4655,4.5720,12.8254
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,all,centre,15.2729,12.9076,17.8053,12.1317,18.5888,11.3699,19.1273
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,all,found,12.1934,9.1909,15.2574,8.4420,16.1481,7.5467,17.0342
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,day,strict3d,-1.0712,-2.1903,-0.3208,-2.5167,-0.1795,-2.8679,-0.0953
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,day,bev,9.7787,6.6190,13.6279,5.5800,14.2672,4.9738,14.6049
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,day,centre,15.6897,13.1257,18.4164,12.3137,19.1937,11.9762,19.8628
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,day,found,8.6497,5.6924,11.5699,4.9458,12.4297,4.1751,13.1055
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,night,strict3d,0.5395,0.2038,1.2280,0.1668,1.2817,0.1258,1.4684
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,night,bev,6.6665,3.1602,12.1548,2.7498,13.1963,2.6567,14.7365
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,night,centre,20.5176,13.9993,26.6805,11.9946,27.9355,11.1241,29.0798
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,det_both,common,off,night,found,31.5164,23.8804,40.3078,22.3793,41.8644,21.2487,42.6500
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,all,strict3d,-0.3946,-1.8862,2.0466,-2.6695,2.9370,-3.4577,3.3892
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,all,bev,17.5592,12.1385,23.5659,9.6786,25.9698,7.7595,28.1079
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,all,centre,19.6982,16.9489,22.6772,15.7453,23.8493,14.6324,24.8150
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,all,found,23.4915,19.9171,27.3479,18.2261,29.0657,16.6478,30.5184
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,day,strict3d,-0.9538,-2.6889,1.9410,-3.3736,3.1385,-4.5777,3.7260
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,day,bev,13.3735,7.0396,19.8739,4.4999,22.7318,2.4894,25.0798
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,day,centre,20.0883,17.0797,23.1313,15.8951,24.3673,15.0464,25.9531
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,day,found,21.7479,17.7862,26.0587,15.9756,28.0424,14.3768,29.8053
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,night,strict3d,3.5993,1.5307,6.6248,1.4281,6.7829,1.0465,6.7035
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,night,bev,43.9730,32.2781,56.4926,27.8388,57.7943,21.3226,58.3976
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,night,centre,20.9608,13.5138,27.6699,10.1751,30.0571,6.8475,31.4797
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,on,night,found,31.4172,24.0633,38.6139,21.0404,40.2960,16.9949,41.4161
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,all,strict3d,1.7368,-0.1157,3.8856,-0.7638,4.9359,-1.5705,5.6594
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,all,bev,6.5974,2.7861,10.0887,1.2191,11.4611,-0.2137,12.6744
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,all,centre,19.6982,16.9489,22.6772,15.7453,23.8493,14.6324,24.8150
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,all,found,23.4915,19.9171,27.3479,18.2261,29.0657,16.6478,30.5184
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,day,strict3d,0.2016,-1.7761,2.8677,-2.5550,4.0495,-3.4380,4.9216
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,day,bev,5.0253,0.2246,8.9853,-1.8107,10.7941,-3.8158,12.1483
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,day,centre,20.0883,17.0797,23.1313,15.8951,24.3672,15.0464,25.9531
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,day,found,21.7479,17.7862,26.0587,15.9756,28.0424,14.3768,29.8053
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,night,strict3d,8.9884,5.5330,14.0004,4.3695,15.2779,2.9863,16.8899
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,night,bev,16.6630,11.4789,22.2244,10.1227,23.1741,8.4210,24.5347
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,night,centre,20.9608,13.5138,27.6699,10.1751,30.0572,6.8475,31.4797
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,on,night,found,31.4172,24.0633,38.6139,21.0404,40.2960,16.9949,41.4161
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,all,strict3d,-0.3895,-1.8757,2.0426,-2.6572,2.9254,-3.4498,3.3786
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,all,bev,16.2907,11.2401,22.0480,8.9039,24.1645,7.1592,26.3141
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,all,centre,17.6401,15.1048,20.4546,14.0330,21.4983,13.0752,22.3889
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,all,found,21.6652,17.7335,25.3681,16.0384,27.1077,14.5191,28.6790
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,day,strict3d,-0.9467,-2.6729,1.9352,-3.3666,3.1163,-4.5625,3.7078
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,day,bev,12.0534,6.2360,17.9719,4.0524,20.5408,2.1730,22.7886
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,day,centre,17.3642,14.6281,20.1525,13.6088,21.2515,12.8919,22.3993
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,day,found,19.7034,15.5102,23.8077,13.6135,25.9156,12.1090,27.7438
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,night,strict3d,3.5993,1.5307,6.6248,1.4281,6.7829,1.0465,6.7035
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,night,bev,43.9354,32.2703,56.4119,27.8027,57.7141,21.3211,58.3053
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,night,centre,20.8556,13.4083,27.5637,10.0928,29.9389,6.7625,31.3949
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,checked,off,night,found,30.6244,22.6927,37.7476,19.5120,39.4582,15.2316,40.6631
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,all,strict3d,1.6708,-0.1436,3.7513,-0.7839,4.7885,-1.5682,5.4203
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,all,bev,6.4860,2.8980,9.8047,1.3703,11.0593,-0.0338,12.2075
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,all,centre,17.6401,15.1048,20.4546,14.0330,21.4983,13.0752,22.3889
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,all,found,21.6652,17.7335,25.3681,16.0384,27.1077,14.5191,28.6790
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,day,strict3d,0.1417,-1.7803,2.7225,-2.5614,3.8403,-3.4363,4.6531
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,day,bev,4.8505,0.3794,8.5490,-1.5977,10.2385,-3.5449,11.5602
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,day,centre,17.3642,14.6281,20.1525,13.6088,21.2515,12.8919,22.3993
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,day,found,19.7034,15.5102,23.8077,13.6135,25.9156,12.1090,27.7438
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,night,strict3d,8.9884,5.5330,14.0004,4.3695,15.2779,2.9863,16.8899
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,night,bev,16.6409,11.4623,22.1713,10.1177,23.1274,8.4114,24.5085
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,night,centre,20.8556,13.4083,27.5637,10.0928,29.9389,6.7626,31.3949
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,r0_baseline,common,off,night,found,30.6244,22.6927,37.7476,19.5120,39.4582,15.2316,40.6631
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,all,strict3d,1.2181,0.4406,3.6546,0.2437,4.4530,0.1951,4.8646
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,all,bev,-4.7522,-9.6900,-0.3661,-11.6293,1.1059,-13.5091,2.8093
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,all,centre,-3.8081,-5.9742,-1.6166,-6.6995,-0.9048,-7.2999,-0.2374
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,all,found,-2.1128,-4.8427,0.5520,-5.5189,1.2383,-5.9742,1.7336
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,day,strict3d,1.3607,0.1756,3.9475,0.0637,5.0560,-0.0002,5.6163
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,day,bev,-11.4567,-15.6752,-6.6065,-17.8432,-4.8797,-19.8700,-2.9550
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,day,centre,-4.0246,-6.4515,-1.6206,-7.3251,-0.7353,-8.1472,0.1255
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,day,found,1.0784,-1.9557,4.0303,-2.7386,4.9018,-3.1813,5.4946
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,strict3d,3.3802,1.1215,6.3333,0.7284,6.5103,-0.0155,6.5434
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,bev,19.8169,6.8306,33.8729,2.4069,37.3445,-3.4380,39.0878
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,centre,-3.7163,-8.6744,1.5620,-10.0283,3.4626,-11.1409,4.0115
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,found,-17.0466,-23.7893,-11.2959,-25.8862,-9.4922,-27.3020,-8.0905
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,strict3d,2.5214,1.1739,4.7791,0.7289,5.8527,0.4558,6.5758
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,bev,-4.4626,-7.3181,-1.1044,-8.6782,-0.1115,-10.0154,1.0322
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,centre,-3.8081,-5.9742,-1.6166,-6.6995,-0.9048,-7.2999,-0.2374
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,found,-2.1128,-4.8427,0.5520,-5.5189,1.2383,-5.9742,1.7336
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,day,strict3d,1.6183,0.2398,4.2305,0.0214,5.3458,-0.1409,6.1940
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,day,bev,-7.8158,-11.2058,-4.5123,-12.6725,-3.2864,-14.3329,-1.9756
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,day,centre,-4.0246,-6.4515,-1.6206,-7.3251,-0.7353,-8.1472,0.1255
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,day,found,1.0784,-1.9557,4.0303,-2.7386,4.9018,-3.1813,5.4946
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,night,strict3d,8.4488,4.8316,13.4692,3.5330,14.7392,1.8861,16.6485
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,night,bev,9.6848,1.8112,16.2473,-1.3023,17.9335,-5.6781,20.6872
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,night,centre,-3.7163,-8.6745,1.5619,-10.0283,3.4625,-11.1409,4.0115
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,night,found,-17.0466,-23.7893,-11.2959,-25.8862,-9.4922,-27.3020,-8.0905
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,all,strict3d,1.2117,0.4395,3.6310,0.2424,4.4209,0.1928,4.8347
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,all,bev,-5.6112,-10.3820,-1.4902,-12.2703,-0.0331,-14.0051,1.5008
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,all,centre,-4.9767,-7.0987,-2.8304,-7.6873,-2.2198,-8.1899,-1.7355
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,all,found,-3.0081,-6.0027,-0.3982,-6.8533,0.3913,-7.4806,0.9106
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,day,strict3d,1.3499,0.1734,3.9155,0.0626,5.0060,-0.0004,5.5733
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,day,bev,-12.3241,-16.5414,-7.6786,-18.3966,-5.9948,-20.3077,-4.2216
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,day,centre,-5.5470,-7.8909,-3.1754,-8.6052,-2.4418,-9.2412,-1.8058
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,day,found,-0.2921,-3.4582,2.7378,-4.4237,3.7758,-5.1148,4.5052
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,night,strict3d,3.3802,1.1215,6.3333,0.7284,6.5103,-0.0155,6.5434
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,night,bev,19.7793,6.8111,33.8290,2.4057,37.2588,-3.4387,38.8564
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,night,centre,-3.7912,-8.7343,1.4484,-10.0484,3.3058,-11.1273,3.8801
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,off,night,found,-16.2537,-23.9020,-10.6013,-26.3051,-9.0285,-27.9731,-7.6208
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,all,strict3d,2.4467,1.1310,4.6547,0.7060,5.6824,0.4347,6.3530
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,all,bev,-4.8075,-7.5485,-1.5592,-8.8606,-0.5594,-10.1764,0.4869
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,all,centre,-4.9767,-7.0987,-2.8304,-7.6873,-2.2198,-8.1899,-1.7355
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,all,found,-3.0081,-6.0027,-0.3982,-6.8533,0.3913,-7.4806,0.9106
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,strict3d,1.5446,0.2152,4.0643,0.0095,5.1566,-0.1481,5.8753
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,bev,-8.2138,-11.4495,-5.0083,-12.8154,-3.8896,-14.4349,-2.6296
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,centre,-5.5470,-7.8909,-3.1754,-8.6052,-2.4418,-9.2412,-1.8058
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,found,-0.2921,-3.4582,2.7378,-4.4237,3.7758,-5.1148,4.5052
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,strict3d,8.4489,4.8318,13.4693,3.5330,14.7393,1.8861,16.6486
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,bev,9.6633,1.7998,16.2215,-1.3217,17.9113,-5.6823,20.6510
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,centre,-3.7912,-8.7343,1.4484,-10.0485,3.3057,-11.1273,3.8801
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,found,-16.2537,-23.9020,-10.6013,-26.3051,-9.0285,-27.9731,-7.6208
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,all,strict3d,1.0722,-1.1320,4.0306,-2.0609,5.6229,-3.0744,6.7152
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,all,bev,41.3903,34.9707,45.9968,33.2724,47.5601,32.0198,48.2911
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,all,centre,31.0372,28.0396,34.1969,26.7642,35.4421,25.6507,36.5490
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,all,found,32.9096,28.9076,37.0030,27.0403,38.9752,25.3661,40.7420
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,day,strict3d,0.2874,-2.1285,4.0575,-3.0597,6.0214,-4.1347,7.4384
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,day,bev,37.6463,31.9767,44.2027,30.0281,46.0900,28.4155,46.6786
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,day,centre,30.1407,26.7528,33.5702,25.4857,34.9261,24.3777,36.5309
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,day,found,29.2519,24.8411,33.7913,22.7046,36.0283,20.5905,38.3004
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,night,strict3d,5.9527,2.7795,11.2192,2.2500,12.0608,1.7089,12.3356
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,night,bev,54.2832,40.9979,65.7389,36.2621,67.6965,29.7243,68.5018
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,night,centre,33.9621,25.9829,41.2714,23.3784,43.0789,19.7452,44.7231
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,night,found,50.5451,42.3076,59.0215,40.4506,60.4169,38.4241,60.8419
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,all,strict3d,4.0856,1.4976,6.8768,0.5541,8.4492,-0.3420,10.0049
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,all,bev,21.7805,17.7323,25.3725,16.6336,26.5442,15.9067,27.0598
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,all,centre,31.0372,28.0396,34.1969,26.7642,35.4421,25.6507,36.5490
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,all,found,32.9096,28.9076,37.0030,27.0403,38.9752,25.3661,40.7420
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,day,strict3d,1.8429,-0.8287,5.1313,-1.7806,7.0251,-2.7486,8.8161
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,day,bev,19.2664,14.5608,23.6440,13.2562,24.9680,12.2886,25.6888
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,day,centre,30.1407,26.7528,33.5702,25.4857,34.9261,24.3777,36.5309
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,day,found,29.2519,24.8411,33.7913,22.7046,36.0283,20.5905,38.3004
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,strict3d,16.3523,11.5141,22.4446,9.9425,24.0721,8.6691,24.9547
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,bev,33.6240,26.7644,40.1812,25.6466,41.0849,25.0420,41.4108
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,centre,33.9621,25.9829,41.2714,23.3788,43.0789,19.7452,44.7231
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,found,50.5451,42.3076,59.0215,40.4506,60.4169,38.4241,60.8419
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,strict3d,1.0483,-1.1377,3.9519,-2.0571,5.5233,-3.0754,6.5992
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,bev,38.7104,32.5696,43.0970,30.8160,44.6104,29.2358,45.4617
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,centre,28.6779,25.6615,31.8783,24.4223,33.2197,23.1256,34.3390
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,found,31.6562,27.6704,35.6871,25.7323,37.6251,24.0319,39.4089
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,day,strict3d,0.2682,-2.1282,3.9918,-3.0543,5.9208,-4.1282,7.2999
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,day,bev,34.5731,29.2231,40.7126,27.3719,42.3893,25.3597,43.2684
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,day,centre,27.2297,23.9160,30.6865,22.6185,32.1028,21.5083,33.4669
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,day,found,28.1734,23.6986,32.6549,21.5801,34.9227,19.4328,37.1352
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,night,strict3d,5.9527,2.7795,11.2192,2.2500,12.0608,1.7089,12.3356
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,night,bev,54.2432,40.9464,65.6867,36.2014,67.6384,29.5623,68.4550
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,night,centre,33.7020,25.7549,40.9915,23.1798,42.7771,19.5344,44.5522
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,night,found,48.3647,40.5076,56.6508,38.7387,57.9243,36.4495,58.3482
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,all,strict3d,3.9422,1.4486,6.6012,0.5199,8.1233,-0.3632,9.5155
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,all,bev,20.9109,17.1288,24.2877,16.0313,25.3163,15.3171,25.8824
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,all,centre,28.6779,25.6615,31.8783,24.4223,33.2197,23.1256,34.3390
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,all,found,31.6562,27.6704,35.6871,25.7323,37.6251,24.0319,39.4089
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,strict3d,1.7258,-0.8489,4.8773,-1.7810,6.6572,-2.7428,8.3673
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,bev,18.2794,13.9261,22.3241,12.6150,23.6101,11.6982,24.2370
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,centre,27.2297,23.9160,30.6865,22.6185,32.1028,21.5083,33.4669
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,found,28.1734,23.6986,32.6549,21.5801,34.9227,19.4328,37.1352
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,strict3d,16.3520,11.5139,22.4433,9.9425,24.0711,8.6691,24.9532
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,bev,33.5628,26.7177,40.0882,25.6061,40.9871,25.0323,41.3447
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,centre,33.7020,25.7549,40.9915,23.1798,42.7772,19.5345,44.5522
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,found,48.3647,40.5076,56.6508,38.7387,57.9243,36.4495,58.3482
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,all,strict3d,1.4668,0.3826,2.3874,0.2419,3.0836,0.1548,3.7218
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,all,bev,23.8312,18.3861,27.2373,16.5525,28.7642,14.5651,30.6564
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,all,centre,11.3390,9.4475,13.1890,8.8931,13.7166,8.2888,14.3545
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,all,found,9.4181,7.4416,11.3532,7.1428,11.5969,6.8280,11.8465
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,day,strict3d,1.2411,0.2222,2.6238,0.0376,3.3859,-0.0431,4.2581
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,day,bev,24.2728,19.2894,29.9003,17.2938,31.7763,14.8067,34.1632
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,day,centre,10.0524,8.0808,12.1387,7.4289,12.7168,6.7196,13.3600
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,day,found,7.5039,5.4582,9.5156,5.1185,9.8297,4.6830,9.9816
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,night,strict3d,2.3534,0.8336,5.1935,0.6223,5.8068,0.4859,5.9871
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,night,bev,10.3102,5.0996,13.3321,4.8479,12.9644,5.3572,12.5021
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,night,centre,13.0014,9.2474,17.3332,8.2549,18.6699,7.3738,19.5560
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,night,found,19.1278,13.7927,25.1694,12.9548,27.0411,11.6747,27.5863
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,all,strict3d,2.3489,1.1338,3.7677,0.9122,4.2414,0.7542,4.8369
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,all,bev,15.1831,12.5247,17.7448,11.8165,18.4681,10.8994,19.4369
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,all,centre,11.3390,9.4475,13.1890,8.8931,13.7166,8.2888,14.3545
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,all,found,9.4181,7.4416,11.3532,7.1428,11.5969,6.8280,11.8465
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,day,strict3d,1.6413,0.4711,3.1230,0.2917,3.7372,0.2175,4.4214
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,day,bev,14.2412,11.4128,17.5025,10.5104,18.4626,9.4143,19.5359
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,day,centre,10.0524,8.0808,12.1387,7.4289,12.7168,6.7196,13.3600
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,day,found,7.5039,5.4582,9.5156,5.1185,9.8297,4.6830,9.9816
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,night,strict3d,7.3639,3.9732,11.1562,3.8908,11.9685,3.8094,11.7892
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,night,bev,16.9610,11.9987,22.3857,10.8597,23.9316,9.5846,25.3736
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,night,centre,13.0014,9.2474,17.3332,8.2549,18.6700,7.3738,19.5561
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,on,night,found,19.1278,13.7927,25.1694,12.9548,27.0411,11.6747,27.5863
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,all,strict3d,1.4378,0.3719,2.3247,0.2384,2.9898,0.1507,3.6230
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,all,bev,22.4197,16.9986,25.9443,15.1858,27.6692,13.3017,29.7364
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,all,centre,11.0378,9.2123,12.8644,8.6800,13.4110,8.0313,14.1166
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,all,found,9.9910,8.2338,12.0391,7.8683,12.2990,7.5896,12.5101
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,day,strict3d,1.2149,0.2160,2.5587,0.0346,3.3069,-0.0453,4.1497
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,day,bev,22.5197,17.6790,28.2848,15.5996,30.5873,13.2805,33.1087
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,day,centre,9.8655,8.0558,11.7958,7.4991,12.4295,6.8303,13.0528
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,day,found,8.4700,6.5914,10.5512,6.2387,10.7511,5.8017,10.8330
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,night,strict3d,2.3534,0.8336,5.1935,0.6223,5.8068,0.4859,5.9871
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,night,bev,10.3078,5.1283,13.3236,4.8762,12.9620,5.3962,12.5263
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,night,centre,12.8464,9.1299,17.1918,8.1415,18.4857,7.2398,19.3994
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,off,night,found,17.7403,12.8949,24.4174,12.1546,26.5448,10.9228,27.4049
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,strict3d,2.2714,1.1100,3.6196,0.9067,4.0485,0.7577,4.5755
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,bev,14.4249,11.8287,17.0088,11.0777,17.8529,10.1615,18.8613
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,centre,11.0378,9.2123,12.8644,8.6800,13.4110,8.0313,14.1166
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,found,9.9910,8.2338,12.0391,7.8683,12.2990,7.5896,12.5101
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,strict3d,1.5842,0.4704,2.9972,0.2898,3.5528,0.2209,4.1928
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,bev,13.4289,10.6500,16.6654,9.7074,17.7018,8.6669,18.9035
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,centre,9.8655,8.0558,11.7958,7.4991,12.4295,6.8303,13.0528
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,found,8.4700,6.5914,10.5512,6.2387,10.7511,5.8017,10.8330
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,night,strict3d,7.3637,3.9732,11.1562,3.8907,11.9673,3.8094,11.7892
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,night,bev,16.9218,11.9450,22.3495,10.8011,23.8857,9.5312,25.3356
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,night,centre,12.8464,9.1299,17.1918,8.1415,18.4858,7.2398,19.3994
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,night,found,17.7403,12.8949,24.4174,12.1546,26.5448,10.9228,27.4049
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,all,strict3d,25.5517,19.0655,33.4698,16.0316,36.7962,13.5342,40.0221
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,all,bev,45.0168,37.1177,51.3698,34.1041,54.0509,32.3275,55.4023
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,all,centre,41.2925,37.0504,45.7320,35.4845,47.2074,34.2990,48.7706
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,all,found,42.3635,37.4455,48.1088,34.9488,50.5848,32.3853,53.5114
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,day,strict3d,20.2149,13.2780,28.9442,10.3862,32.9832,8.5001,36.5711
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,day,bev,41.8833,33.4780,49.7430,30.1730,52.8993,28.2964,54.7125
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,day,centre,42.7801,37.8374,48.0295,36.1713,49.8219,35.1977,51.7709
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,day,found,46.0121,40.1300,52.6837,37.2508,55.7354,34.3833,59.3229
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,night,strict3d,54.6018,39.9609,69.7962,32.9953,74.7482,23.1853,76.8551
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,night,bev,57.3817,44.7957,72.3173,39.4021,75.0000,32.5000,76.5341
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,night,centre,26.7699,17.2038,35.4228,13.0122,38.3392,8.6111,40.0379
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,on,night,found,29.8315,21.2244,37.7068,17.3948,39.9452,12.5000,41.5979
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,all,strict3d,23.9980,18.7035,28.3624,16.7822,30.2816,15.5682,31.6484
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,all,bev,35.0497,29.3888,40.0492,27.6111,41.7673,26.8626,42.5935
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,all,centre,41.2305,37.0012,45.6769,35.4284,47.1482,34.2530,48.7044
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,all,found,42.3635,37.3215,47.9148,34.7980,50.3834,32.3006,53.2931
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,strict3d,21.1730,15.6726,26.6191,13.5118,28.8567,12.5966,30.5214
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,bev,33.8914,27.5324,40.1597,25.5747,42.2569,24.9997,43.0322
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,centre,42.7322,37.7830,47.9803,36.1098,49.7688,35.1698,51.7243
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,found,46.0121,40.0984,52.5260,37.1778,55.5182,34.2629,59.1607
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,strict3d,32.1886,22.3062,39.7642,17.4282,42.3324,12.3965,44.7528
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,bev,32.4320,24.8885,42.0989,20.0000,44.6470,17.3750,44.9051
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,centre,26.7699,17.2038,35.4228,13.0122,38.3392,8.6111,40.0379
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,found,29.8315,21.2021,37.6389,17.3174,39.8796,12.4832,41.4894
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,all,strict3d,24.5945,18.3844,32.2157,15.4587,35.3642,13.1331,38.3737
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,all,bev,41.7302,34.1635,47.9362,31.3558,50.8423,29.2273,52.2646
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,all,centre,36.0590,31.6227,41.0127,29.9833,42.8853,28.8890,44.3789
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,all,found,41.0027,35.7652,46.7380,33.2372,49.1698,30.8041,51.9402
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,day,strict3d,19.0887,12.6213,27.3245,9.9512,31.2332,8.0991,34.3400
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,day,bev,38.2253,30.4527,45.6678,27.2500,48.8779,25.2004,50.7581
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,day,centre,36.2315,30.9780,41.9779,29.3814,44.2997,28.6127,46.1613
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,day,found,45.4729,39.1436,51.7337,36.1019,54.6518,33.1157,57.9628
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,strict3d,54.6018,39.9609,69.7962,32.9953,74.7482,23.1853,76.8551
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,bev,57.3817,44.7957,72.3173,39.4021,75.0000,32.5000,76.5341
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,centre,26.7081,17.1699,35.3360,12.9549,38.2006,8.6107,39.9906
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,found,28.3449,20.2423,35.8823,16.6663,38.0702,11.9950,40.1425
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,strict3d,23.1023,18.1092,27.2773,16.2755,29.1034,15.1557,30.2371
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,bev,32.5106,27.0638,37.4703,25.3742,39.3782,24.5042,40.2541
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,centre,36.0067,31.5836,40.9540,29.9321,42.8381,28.8598,44.3232
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,found,40.4655,35.6877,46.4000,33.2037,48.9126,30.7633,51.6505
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,strict3d,20.1643,14.9896,25.2083,12.9759,27.2593,12.2111,28.7292
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,bev,31.0390,24.8771,37.0840,23.0760,39.2694,22.3469,40.0910
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,centre,36.1909,30.9343,41.9278,29.3516,44.2523,28.5912,46.1095
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,found,44.7989,39.1231,51.5601,36.0769,54.4129,33.1033,57.7132
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,night,strict3d,32.1199,22.2940,39.7146,17.4282,42.2981,12.3965,44.7035
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,night,bev,32.4320,24.8723,41.9516,20.0000,44.4062,17.2586,44.8800
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,night,centre,26.7081,17.1699,35.3361,12.9549,38.2006,8.6107,39.9906
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,night,found,28.3449,20.1342,35.5888,16.5724,37.9578,11.9386,39.8060
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,all,strict3d,24.4795,19.0469,31.2415,16.5013,33.8191,14.5041,35.6367
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,all,bev,3.6265,-1.6310,9.4337,-3.1244,11.0192,-3.7661,11.7916
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,all,centre,10.2553,6.7950,13.7475,6.0325,14.5602,5.6531,15.1174
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,all,found,9.4539,5.4996,14.0697,4.1512,15.6775,2.5468,17.7515
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,day,strict3d,19.9275,14.0632,27.1039,11.5981,29.8169,10.4299,31.6037
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,day,bev,4.2370,-2.6746,10.2443,-4.5325,12.2803,-4.9568,13.2668
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,day,centre,12.6395,8.9408,16.4842,8.4083,17.1216,8.4921,17.3508
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,day,found,16.7603,12.1023,21.8563,10.6112,23.8547,8.7758,26.2048
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,night,strict3d,48.6491,34.1386,63.3522,26.4511,68.5418,17.2916,70.9381
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,night,bev,3.0985,-1.6507,11.6093,-2.3759,12.8648,-2.5619,12.4932
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,night,centre,-7.1922,-12.9506,-2.1551,-15.1415,-0.3174,-17.0043,1.6133
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,on,night,found,-20.7136,-28.0533,-14.6974,-30.7952,-13.1969,-32.1958,-11.2982
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,all,strict3d,19.9123,15.6955,23.6614,14.4445,24.9570,13.8586,25.5048
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,all,bev,13.2692,8.5704,18.0267,7.0957,19.7869,6.6105,20.5644
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,all,centre,10.1933,6.7339,13.6795,5.9703,14.5005,5.5984,15.0610
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,all,found,9.4539,5.3470,13.8473,4.0192,15.4851,2.4316,17.4868
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,day,strict3d,19.3300,14.9333,23.8164,13.6058,25.2073,13.3076,25.7063
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,day,bev,14.6250,9.4277,20.4015,8.0064,22.4328,7.7017,23.2045
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,day,centre,12.5915,8.8827,16.4364,8.3619,17.0650,8.4562,17.2934
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,day,found,16.7603,12.0612,21.7705,10.5509,23.7055,8.7127,25.9900
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,night,strict3d,15.8363,4.9689,23.9905,1.2943,27.0808,-0.9563,28.7887
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,night,bev,-1.1919,-8.9576,8.0744,-12.0085,10.9778,-14.3991,11.8982
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,night,centre,-7.1922,-12.9506,-2.1551,-15.1415,-0.3174,-17.0044,1.6133
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,on,night,found,-20.7136,-28.0983,-14.7242,-30.8763,-13.2849,-32.2856,-11.5451
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,all,strict3d,23.5462,18.3582,30.1102,15.9076,32.4827,14.0469,34.0431
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,all,bev,3.0198,-1.9195,8.5708,-3.2129,10.0271,-3.8433,10.5840
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,all,centre,7.3811,3.9657,11.0815,3.2668,12.0170,2.9762,12.5191
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,all,found,9.3465,5.1952,13.8471,3.8575,15.4242,2.3722,17.3915
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,day,strict3d,18.8205,13.3798,25.6439,11.1292,28.0696,9.9891,29.6201
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,day,bev,3.6522,-2.7658,9.0881,-4.5157,11.0532,-4.8406,11.7214
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,day,centre,9.0018,5.2256,13.1762,4.7401,14.1508,4.8820,14.2968
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,day,found,17.2995,12.3560,22.1719,10.6916,24.1485,8.8560,26.3752
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,night,strict3d,48.6491,34.1386,63.3522,26.4511,68.5418,17.2916,70.9381
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,night,bev,3.1385,-1.5739,11.6522,-2.3132,12.8854,-2.4812,12.4932
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,night,centre,-6.9939,-12.7932,-1.9837,-14.9886,-0.1908,-16.8575,1.6835
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,checked,off,night,found,-20.0198,-27.0240,-14.5654,-29.2360,-13.6325,-30.4577,-12.2509
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,all,strict3d,19.1600,15.0986,22.8170,13.8949,24.1090,13.3976,24.5696
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,all,bev,11.5997,7.1324,16.3452,5.8605,18.0624,5.4872,18.8810
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,all,centre,7.3287,3.9203,11.0213,3.2173,11.9522,2.9270,12.4690
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,all,found,8.8093,5.1060,13.6196,3.8166,15.2048,2.2799,17.1726
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,day,strict3d,18.4385,14.2058,22.6772,13.0767,23.9554,12.8331,24.3588
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,day,bev,12.7596,7.7520,18.3745,6.4728,20.3334,6.3102,21.2987
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,day,centre,8.9612,5.1886,13.1279,4.7117,14.1014,4.8507,14.2531
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,day,found,16.6255,12.2909,21.9586,10.6391,23.9802,8.7997,26.2900
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,night,strict3d,15.7679,4.9499,23.9387,1.2287,27.0611,-0.9823,28.7674
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,night,bev,-1.1308,-8.9044,8.0633,-11.9706,10.9593,-14.3685,11.8905
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,night,centre,-6.9939,-12.7932,-1.9837,-14.9886,-0.1908,-16.8576,1.6835
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,t4_alone_both,common,off,night,found,-20.0198,-27.1499,-14.8017,-29.3467,-13.9006,-30.5318,-12.5785
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,all,strict3d,33.6573,26.3724,39.9348,23.2587,43.0790,21.3819,45.6277
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,all,bev,56.2263,48.7752,62.1974,45.7467,64.9022,43.2983,66.9455
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,all,centre,42.3979,37.7220,47.0899,35.6488,48.9359,34.2302,50.6278
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,all,found,44.3330,39.4767,49.9826,37.0852,52.4906,34.6101,55.2472
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,day,strict3d,30.2069,24.1090,38.3414,21.1673,41.7334,19.1758,44.3408
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,day,bev,56.1687,49.3170,63.4028,46.1854,66.5112,43.7219,68.3357
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,day,centre,45.0389,39.3841,50.3430,37.0172,52.5691,35.5605,54.6851
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,day,found,48.4610,42.5826,54.8684,39.7207,57.8779,36.9429,61.2882
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,night,strict3d,57.2656,41.7857,72.0611,34.2052,77.3466,24.2995,77.5000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,night,bev,59.9531,44.8785,72.5000,39.4643,77.4545,32.1177,77.5000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,night,centre,26.8943,17.1984,35.5479,12.9477,38.5580,8.5229,40.2097
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,on,night,found,29.8315,21.2581,37.7447,17.4358,40.0493,12.5339,41.7889
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,all,strict3d,28.3441,23.0405,33.0835,20.8722,34.9988,19.5364,36.6977
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,all,bev,42.8232,37.2954,47.8156,35.1684,49.7899,33.5897,51.4634
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,all,centre,42.3677,37.6958,47.0669,35.6202,48.9098,34.1974,50.5998
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,all,found,44.2972,39.4577,49.9030,37.0455,52.4020,34.5547,55.1162
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,strict3d,28.1377,22.5603,33.8479,20.2851,35.8719,18.9980,37.6292
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,bev,44.9692,38.7727,50.6553,36.4982,52.9245,34.7305,54.9652
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,centre,45.0149,39.3627,50.3161,36.9969,52.5418,35.5424,54.6693
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,found,48.4161,42.5803,54.8560,39.6915,57.7919,36.8740,61.1826
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,strict3d,32.3169,22.3489,39.9577,17.3623,42.5000,12.0452,45.0000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,bev,32.4926,24.9532,42.0560,19.9836,44.7344,17.3080,45.0000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,centre,26.8943,17.1984,35.5479,12.9478,38.5580,8.5229,40.2097
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,found,29.8315,21.2581,37.7447,17.4358,40.0493,12.5339,41.7733
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,strict3d,31.5843,24.9984,37.1561,22.2267,39.7677,20.6062,41.5894
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,bev,50.3321,42.1314,57.4617,38.7860,60.6647,35.7209,63.2481
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,centre,36.5963,30.8264,42.5318,28.2467,44.9832,26.2861,46.9443
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,found,43.5989,38.4887,49.1096,35.7516,51.5125,33.0838,54.1663
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,strict3d,28.2451,22.8771,35.7929,20.1762,38.3481,18.4786,40.1608
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,bev,50.3428,42.4888,58.3601,38.7567,61.9309,35.7973,64.4256
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,centre,38.2723,31.4443,44.9642,28.4771,47.9159,26.3321,50.3615
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,found,47.8319,41.8630,54.3293,38.6227,57.2389,35.3926,60.3458
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,strict3d,57.2656,41.7857,72.0611,34.2052,77.3466,24.2995,77.5000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,bev,59.9531,44.8785,72.5000,39.4643,77.4545,32.1177,77.5000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,centre,26.8306,17.1660,35.5039,12.8907,38.5187,8.5069,40.1666
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,found,29.8315,21.1196,37.5211,17.2557,39.6502,12.4242,41.3378
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,all,strict3d,26.5866,21.6158,31.1543,19.7330,32.7976,18.5234,34.0901
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,all,bev,38.7050,32.8484,44.5465,30.2649,46.9302,28.3812,49.2163
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,all,centre,36.5712,30.8032,42.5066,28.2203,44.9411,26.2680,46.9160
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,all,found,43.5452,38.4799,49.0588,35.7502,51.4307,33.0838,54.0424
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,day,strict3d,26.2587,21.1194,31.6109,19.0784,33.3865,17.8472,34.8097
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,day,bev,40.8451,33.8476,47.0322,31.1524,49.7156,28.9768,52.2785
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,day,centre,38.2523,31.4174,44.9470,28.4528,47.9082,26.3218,50.3364
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,day,found,47.7645,41.8403,54.2543,38.6154,57.1495,35.3926,60.3255
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,night,strict3d,32.2473,22.2955,39.9097,17.3623,42.5000,11.8553,45.0000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,night,bev,32.4926,24.9367,41.9958,19.9824,44.4728,17.1768,45.0000
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,night,centre,26.8306,17.1660,35.5039,12.8907,38.5187,8.5069,40.1666
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,off,night,found,29.8315,21.1196,37.4871,17.2557,39.6259,12.4242,41.3371
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,all,strict3d,8.1056,1.7506,12.1771,-0.5219,14.7195,-2.2951,17.0073
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,all,bev,11.2095,6.0253,16.9698,3.9167,19.8618,2.2985,22.3942
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,all,centre,1.1054,-0.6898,2.7934,-1.1912,3.2679,-1.6001,3.6570
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,all,found,1.9696,0.8535,3.2750,0.7912,3.3483,0.7621,3.4233
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,day,strict3d,9.9920,4.6224,16.1314,1.9319,19.0227,-0.1590,21.4145
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,day,bev,14.2854,8.7992,21.5392,6.2079,24.7402,4.4314,27.5796
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,day,centre,2.2588,0.0366,4.1825,-0.5775,4.7992,-0.9664,5.2553
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,day,found,2.4489,1.0306,3.7396,0.9431,3.7473,0.8602,3.7046
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,night,strict3d,2.6638,-0.0566,2.9187,-0.0383,2.9439,-0.0188,3.0435
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,night,bev,2.5714,-0.1657,2.7353,-0.2976,2.7815,-0.4973,2.8455
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,night,centre,0.1243,-0.2731,0.4311,-0.2969,0.4378,-0.3142,0.4918
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,on,night,found,0.0000,0.0000,0.0000,0.0000,1.9737,0.0000,2.4514
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,all,strict3d,4.3461,0.8624,8.4149,-0.6493,10.0721,-1.5707,11.4803
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,all,bev,7.7735,3.9429,11.9530,2.6400,13.8889,1.6821,15.8927
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,all,centre,1.1372,-0.6555,2.8267,-1.1614,3.2969,-1.5749,3.6898
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,all,found,1.9338,0.9338,3.3431,0.8528,3.5099,0.8114,3.5585
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,day,strict3d,6.9648,2.8320,11.4727,1.0858,13.5596,-0.2170,15.4076
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,day,bev,11.0778,6.0896,16.0208,4.4993,18.4339,3.4116,20.9434
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,day,centre,2.2827,0.0622,4.2087,-0.5574,4.8305,-0.9427,5.2836
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,day,found,2.4040,1.1091,3.7802,1.0109,3.8320,0.9045,3.7561
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,night,strict3d,0.1283,-2.4062,2.5538,-2.4379,2.5895,-2.5049,2.6564
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,night,bev,0.0606,-2.2944,0.2669,-2.2952,0.2804,-2.2792,0.3083
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,night,centre,0.1243,-0.2731,0.4311,-0.2969,0.4378,-0.3142,0.4918
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,on,night,found,0.0000,0.0000,1.7032,0.0000,2.7872,0.0000,2.9185
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,all,strict3d,6.9898,0.5292,11.2885,-1.9939,13.9805,-3.8931,16.2258
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,all,bev,8.6019,2.9016,14.9895,0.2182,18.1806,-2.0117,20.7757
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,all,centre,0.5373,-2.2756,3.2672,-3.3879,4.3705,-4.2246,5.2626
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,all,found,2.5962,1.1490,4.1390,0.9594,4.2859,0.6917,4.2722
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,day,strict3d,9.1564,3.6770,15.4035,0.6868,18.3336,-1.7026,20.7101
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,day,bev,12.1175,6.2386,19.4574,3.0571,22.7831,0.7121,25.5999
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,day,centre,2.0409,-1.1796,5.0194,-2.5954,6.4340,-3.6385,7.4365
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,day,found,2.3590,1.2024,4.2157,1.0137,4.4099,0.6315,4.4380
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,night,strict3d,2.6638,-0.0566,2.9187,-0.0383,2.9439,-0.0188,3.0435
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,night,bev,2.5714,-0.1657,2.7353,-0.2976,2.7815,-0.4973,2.8455
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,night,centre,0.1225,-0.2699,0.4224,-0.2950,0.4305,-0.3083,0.4862
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,checked,off,night,found,1.4866,0.0000,4.3621,0.0000,4.2236,0.0000,4.0036
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,all,strict3d,3.4843,-0.0493,7.6543,-1.7057,9.3599,-2.7419,10.9205
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,all,bev,6.1944,2.0624,10.8245,0.4392,13.0016,-0.9093,15.0792
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,all,centre,0.5646,-2.2449,3.2950,-3.3637,4.4041,-4.1967,5.2940
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,all,found,3.0797,1.2546,4.1840,1.0541,4.3424,0.7455,4.3403
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,day,strict3d,6.0944,1.9602,10.8443,0.0130,12.9882,-1.5335,14.7931
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,day,bev,9.8060,4.3967,14.8646,2.3374,17.4486,0.7632,19.9191
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,day,centre,2.0614,-1.1625,5.0475,-2.5822,6.4500,-3.6240,7.4688
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,day,found,2.9656,1.2847,4.2572,1.0778,4.4830,0.6716,4.4925
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,night,strict3d,0.1274,-2.3861,2.5019,-2.4229,2.5600,-2.5035,2.6179
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,night,bev,0.0606,-2.2225,0.2611,-2.2152,0.2788,-2.2233,0.3073
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,night,centre,0.1225,-0.2699,0.4224,-0.2950,0.4305,-0.3083,0.4862
+Steps,Ours: + north LiDAR,t1_both,k01_no_seeds,common,off,night,found,1.4866,0.0000,4.4793,0.0000,4.3012,0.0000,4.0911
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,all,strict3d,33.8042,26.7842,40.6427,23.8444,43.9656,21.8604,46.6621
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,all,bev,58.5072,51.6455,65.1655,48.6098,67.6434,46.2147,69.5734
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,all,centre,48.3848,43.5736,53.3540,41.4337,55.3809,39.8630,57.2316
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,all,found,51.6741,46.4157,57.0694,43.9126,59.6140,41.2660,62.4025
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,strict3d,31.0424,24.8261,39.5149,21.8560,42.9795,19.7292,45.8912
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,bev,57.7995,51.4263,65.6981,48.1314,68.7053,45.8940,70.5213
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,centre,46.6141,41.0548,52.1718,38.5701,54.5695,37.1023,56.8893
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,found,50.6852,44.6179,57.1142,41.6906,60.1481,38.5119,63.6527
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9063
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,found,60.6541,52.5423,69.6488,50.6286,71.1740,49.0217,71.8861
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,all,strict3d,28.8086,23.8633,34.0936,21.7282,36.0692,20.4929,37.6829
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,all,bev,48.0446,42.4422,53.8027,40.1058,55.9327,38.4263,57.9854
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,all,centre,48.3549,43.5510,53.3197,41.4082,55.3590,39.8190,57.2084
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,all,found,51.6562,46.3396,57.0081,43.8760,59.5660,41.1856,62.3605
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,strict3d,26.9158,22.0950,33.1538,20.0184,35.3214,18.7467,37.0314
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,bev,46.9042,40.4051,52.6510,37.8941,55.0541,36.2587,57.1884
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,centre,46.5901,41.0287,52.1345,38.5285,54.5348,37.0788,56.8740
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,found,50.6628,44.5846,57.1109,41.5590,60.1290,38.5119,63.6422
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,strict3d,42.7302,30.0872,55.8993,23.3919,59.7845,16.2802,61.6445
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,bev,60.7072,49.8674,71.8539,46.2841,74.8264,43.2398,76.6956
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9064
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,found,60.6541,52.5338,69.6414,50.6153,71.1712,48.9933,71.8797
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,all,strict3d,31.7238,25.4892,37.9926,22.7601,40.7582,21.0296,42.7669
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,all,bev,52.5688,45.0670,60.2797,41.6163,63.3830,38.7774,65.8596
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,all,centre,42.1999,36.2074,48.4437,33.5198,51.1496,31.2619,53.4544
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,all,found,50.5282,43.8386,56.1577,39.6748,58.5656,36.1783,61.4576
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,strict3d,29.1793,23.5337,36.8552,20.8527,39.6308,18.9718,41.8198
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,bev,52.0821,44.6634,60.6124,40.9158,64.0233,37.9042,66.5834
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,centre,39.9020,33.1178,46.8741,30.0815,49.8818,27.7760,52.6530
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,found,49.9438,43.7838,56.3958,40.4709,59.4672,36.9234,62.8612
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,centre,58.0526,47.7873,68.1938,44.6075,71.0120,40.9602,72.8791
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,found,58.8702,38.6514,68.6922,32.2617,70.4616,29.9905,70.9837
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,all,strict3d,27.0018,22.5283,32.0590,20.6194,33.7237,19.5218,35.1763
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,all,bev,43.7838,37.6570,50.1653,34.9658,52.8768,32.9436,55.3780
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,all,centre,42.1744,36.1845,48.4166,33.5039,51.1235,31.2289,53.4093
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,all,found,50.5282,43.8386,56.0943,39.6748,58.5113,36.1783,61.3581
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,day,strict3d,25.2070,20.6635,30.9221,18.8809,32.7653,17.7873,34.1358
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,day,bev,42.5070,35.4696,48.9601,32.8275,51.7687,30.4998,54.5776
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,day,centre,39.8820,33.0981,46.8355,30.0573,49.8572,27.7601,52.6303
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,day,found,49.9438,43.7703,56.3676,40.4709,59.4326,36.9234,62.8167
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,night,strict3d,42.7195,30.0736,55.8666,23.3518,59.7470,16.2341,61.6252
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,night,bev,60.6451,49.8007,71.7985,46.1602,74.7775,43.1312,76.6880
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,night,centre,58.0526,47.7873,68.1938,44.6075,71.0120,40.9602,72.8791
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,night,found,58.8702,38.6514,68.5905,32.2617,70.4242,29.9905,70.9760
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,all,strict3d,0.1470,-0.8680,2.0375,-0.8580,2.2118,-0.9279,2.4776
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,all,bev,2.2809,1.1968,4.7596,0.3945,5.4171,0.1302,5.5650
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,all,centre,5.9869,4.4137,7.7295,3.9892,8.1670,3.3114,8.6924
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,all,found,7.3411,5.1600,8.9958,4.4733,9.5946,3.6668,10.1066
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,day,strict3d,0.8355,-0.5964,2.3906,-0.5775,2.6311,-0.6126,2.9419
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,day,bev,1.6308,-0.1280,4.2947,-0.1161,4.2020,-0.1220,4.3478
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,day,centre,1.5751,0.6258,3.0457,0.6989,2.8993,0.6575,2.8845
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,day,found,2.2242,0.9023,3.7205,0.6186,3.9665,0.3673,4.1606
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,night,strict3d,-2.7527,-8.0716,3.5269,-8.7314,4.3663,-8.8809,5.7052
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,night,bev,6.4843,2.1603,14.7867,1.5952,16.4182,0.0000,17.3873
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,night,centre,31.2759,24.2552,39.0844,21.7656,41.5292,18.7575,42.0617
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,on,night,found,30.8226,23.5487,39.0301,20.9582,41.8833,17.8849,43.4043
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,all,strict3d,0.4645,-0.5960,2.1896,-0.7474,2.4969,-0.8177,2.8085
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,all,bev,5.2214,3.5844,7.2559,3.4299,7.4858,3.1276,7.8783
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,all,centre,5.9872,4.4143,7.7237,3.9890,8.1582,3.3086,8.6835
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,all,found,7.3590,5.1614,9.0206,4.4835,9.6010,3.7493,10.1415
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,day,strict3d,-1.2219,-2.1097,0.7950,-2.1946,0.8980,-2.1383,0.9636
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,day,bev,1.9350,0.3244,3.4873,0.2566,3.4207,0.2304,3.4472
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,day,centre,1.5751,0.6232,3.0393,0.6965,2.8973,0.6565,2.8803
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,day,found,2.2467,0.8903,3.7185,0.5956,3.9625,0.3876,4.1676
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,night,strict3d,10.4133,4.9011,20.5497,2.5326,23.0475,0.9975,23.2945
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,night,bev,28.2146,20.3586,35.7026,18.3118,38.0970,15.7250,38.0236
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,night,centre,31.2759,24.2552,39.0844,21.7656,41.5292,18.7575,42.0617
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,on,night,found,30.8226,23.5481,38.9883,20.9655,41.8814,17.8659,43.4043
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,all,strict3d,0.1396,-0.7778,2.0232,-0.7607,2.1596,-0.8070,2.4033
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,all,bev,2.2367,1.2270,4.9212,0.4467,5.4178,0.1800,5.5377
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,all,centre,5.6036,4.1393,7.3021,3.6895,7.6858,3.0951,8.2240
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,all,found,6.9293,3.3692,8.7112,1.8644,9.3312,1.3597,9.9008
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,day,strict3d,0.9342,-0.5910,2.2798,-0.5605,2.4621,-0.5788,2.7699
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,day,bev,1.7392,-0.0877,4.4301,-0.1125,4.4769,-0.1259,4.6575
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,day,centre,1.6297,0.6517,3.1765,0.6328,3.1119,0.5284,3.1116
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,day,found,2.1119,0.6531,3.5572,0.4557,3.8905,0.2923,4.1259
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,night,strict3d,-2.7527,-8.0716,3.5269,-8.7314,4.3663,-8.8809,5.7052
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,night,bev,6.4843,2.1603,14.7867,1.5952,16.4182,0.0000,17.3873
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,night,centre,31.2221,24.2130,39.0183,21.7216,41.5252,18.8182,42.0352
+Steps,Ours: + PointPillars proposals,t4b,t1_both,checked,off,night,found,29.0387,9.5878,37.6291,3.1553,40.4570,1.4044,41.3999
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,all,strict3d,0.4153,-0.5088,2.0741,-0.6332,2.3648,-0.7227,2.6650
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,all,bev,5.0788,3.3608,6.9980,3.1984,7.2207,2.8996,7.5807
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,all,centre,5.6032,4.1397,7.2970,3.6877,7.6799,3.0946,8.2135
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,all,found,6.9830,3.3692,8.7224,1.8644,9.3418,1.3565,9.9072
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,day,strict3d,-1.0517,-1.9216,0.7491,-1.9922,0.8079,-1.9437,0.8696
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,day,bev,1.6619,0.2529,3.5165,0.1952,3.4754,0.1842,3.5127
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,day,centre,1.6297,0.6511,3.1748,0.6318,3.1086,0.5276,3.1094
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,day,found,2.1793,0.6735,3.5634,0.4692,3.8904,0.2976,4.1292
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,strict3d,10.4722,4.9117,20.5296,2.5589,23.0771,1.0468,23.2918
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,bev,28.1525,20.3645,35.6881,18.3657,38.1022,15.8017,38.0236
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,centre,31.2221,24.2130,39.0183,21.7216,41.5253,18.8182,42.0352
+Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,found,29.0387,9.5878,37.5420,3.1553,40.3574,1.4044,41.3092
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,strict3d,16.9747,10.7626,24.2348,7.6996,28.2980,4.8498,31.8085
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,bev,63.9622,56.8104,69.1270,54.3883,71.0297,52.6790,72.2092
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,centre,50.8062,47.0493,54.8083,45.4249,56.4003,43.8908,58.0689
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,found,50.9400,45.9794,56.0309,43.6048,58.4419,41.1667,61.3005
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,day,strict3d,10.5855,3.9828,18.4769,1.0899,23.0046,-0.8144,27.2851
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,day,bev,61.5902,54.7325,69.1574,51.8159,71.4478,49.3307,72.8191
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,day,centre,49.6187,45.3135,53.9767,43.4547,55.7827,41.9486,57.9954
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,day,found,49.0452,43.1884,55.1509,40.3379,58.0701,37.3034,61.6221
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,night,strict3d,54.5997,39.8581,69.1514,33.1487,72.9132,24.3226,74.2505
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,night,bev,64.4945,51.1490,78.7478,47.0417,81.3551,43.2753,80.6543
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,night,centre,52.9656,42.6296,63.1329,39.0954,65.8712,35.4737,67.9168
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,night,found,61.5461,52.5689,71.3878,50.5570,73.6245,48.6715,73.8001
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,all,strict3d,16.9159,12.1116,22.5496,9.7087,25.2531,7.5083,28.0209
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,all,bev,44.4967,39.0214,49.1066,37.3230,50.6417,35.9148,52.0133
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,all,centre,50.7840,47.0247,54.7883,45.3986,56.3678,43.8665,58.0485
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,all,found,50.9400,45.9785,56.0309,43.6048,58.4419,41.1667,61.3005
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,day,strict3d,12.0183,6.1399,17.6452,3.8321,20.9002,1.7401,24.4843
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,day,bev,41.9051,35.4283,47.3278,33.4326,49.1083,31.9361,50.9336
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,day,centre,49.5908,45.2880,53.9565,43.4155,55.7552,41.9152,57.9827
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,day,found,49.0452,43.1884,55.1509,40.3379,58.0615,37.3034,61.6221
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,night,strict3d,38.5656,29.1874,47.5688,24.7882,50.5966,19.7330,53.0502
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,night,bev,52.5942,42.5283,62.7294,40.3792,64.2417,38.1803,64.7405
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,night,centre,52.9656,42.6296,63.1329,39.0954,65.8713,35.4737,67.9168
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,on,night,found,61.5461,52.5689,71.3878,50.5570,73.6245,48.6715,73.8001
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,all,strict3d,16.6539,10.5621,23.6950,7.5425,27.6355,4.7507,30.9528
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,all,bev,61.0226,53.9938,66.2664,51.6783,68.1664,49.1649,69.4559
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,all,centre,47.5702,43.7966,51.5000,42.1757,52.8944,40.5358,54.2236
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,all,found,49.1674,44.1000,54.9351,41.0031,57.4329,38.0607,60.0614
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,day,strict3d,10.1755,3.7786,17.8027,0.9528,22.1600,-0.9702,26.1100
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,day,bev,57.9681,50.9471,65.4237,47.9192,67.7512,44.9202,69.1295
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,day,centre,45.9372,41.7918,49.9813,40.0424,51.4931,38.3647,53.0735
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,day,found,47.7645,41.9196,54.1095,38.8560,57.1157,35.7731,60.5634
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,night,strict3d,54.5110,39.7619,68.9176,33.0947,72.7004,24.2587,73.9853
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,night,bev,64.1793,50.9484,78.2012,46.8794,80.9202,42.6804,80.3585
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,night,centre,52.0054,41.5681,62.3805,38.0555,65.3162,34.0319,67.5702
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,off,night,found,58.5728,48.3364,70.5519,39.4025,73.1036,35.6470,73.2377
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,all,strict3d,16.5024,11.8105,21.8084,9.5089,24.3514,7.3534,26.9635
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,all,bev,42.6064,37.3393,47.0342,35.6998,48.4173,34.2376,49.5089
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,all,centre,47.5506,43.7743,51.4751,42.1579,52.8813,40.5144,54.2110
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,all,found,49.1674,44.0989,54.9179,40.9974,57.4329,38.0607,60.0491
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,day,strict3d,11.5745,5.8488,16.8051,3.6274,19.8716,1.6231,23.1400
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,day,bev,39.6007,33.5629,44.7611,31.6994,46.3772,30.0745,47.7306
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,day,centre,45.9131,41.7653,49.9606,40.0195,51.4781,38.3457,53.0601
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,day,found,47.7645,41.9148,54.0933,38.8322,57.1144,35.7665,60.5634
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,night,strict3d,38.3733,29.0765,47.2777,24.6504,50.2114,19.6005,52.7281
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,night,bev,52.0880,42.0691,62.1266,39.8483,63.8700,37.5857,64.4322
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,night,centre,52.0054,41.5681,62.3805,38.0555,65.3162,34.0319,67.5702
+Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,common,off,night,found,58.5728,48.3364,70.5519,39.4025,73.1036,35.6470,73.2377
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,all,strict3d,-8.5771,-13.0986,-4.9659,-14.5463,-3.6149,-15.8862,-2.6657
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,all,bev,18.9454,14.8771,23.0088,13.2807,24.5070,11.7019,25.5919
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,all,centre,9.5137,7.1403,11.8538,6.4864,12.5515,5.8164,12.7803
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,all,found,8.5765,6.2201,10.4737,5.5688,11.0436,4.8313,11.7189
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,day,strict3d,-9.6293,-14.7075,-5.8417,-16.3626,-4.4272,-17.8373,-3.5166
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,day,bev,19.7069,15.7702,25.1869,13.9037,26.6995,11.9487,28.1708
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,day,centre,6.8386,4.0718,9.3595,3.3243,9.8712,2.9785,9.6670
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,day,found,3.0330,1.1443,4.8139,0.8590,4.9749,0.8262,5.0659
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,night,strict3d,-0.0021,-5.8076,4.4439,-5.6716,4.9255,-5.4425,5.3215
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,night,bev,7.1128,2.3153,12.9579,1.5657,13.7605,1.2525,13.8723
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,night,centre,26.1956,19.5450,34.1558,16.8655,37.8527,14.0245,40.0387
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,on,night,found,31.7146,23.7954,41.0399,21.1467,45.2916,18.4289,46.6776
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,strict3d,-7.0820,-9.8820,-3.1438,-11.1546,-1.8432,-12.3835,-0.8807
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,bev,9.4471,6.3053,12.3536,5.5842,13.0192,5.1160,13.2608
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,centre,9.5535,7.1751,11.8893,6.5224,12.5886,5.8633,12.8241
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,found,8.5765,6.3621,10.5960,5.7578,11.1941,4.9763,11.9100
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,strict3d,-9.1547,-13.3355,-5.8080,-14.6988,-4.6016,-16.0286,-3.4603
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,bev,8.0137,4.0698,10.9897,3.3195,11.6089,2.8733,11.7254
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,centre,6.8586,4.0981,9.3877,3.3536,9.8844,3.0065,9.6858
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,found,3.0330,1.2106,4.8540,0.9452,5.0357,0.8832,5.1756
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,night,strict3d,6.3770,1.5629,14.5616,-0.0614,18.3314,-0.8857,21.0744
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,night,bev,20.1622,11.8920,28.3971,10.2171,31.6107,9.9957,33.0691
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,night,centre,26.1956,19.5450,34.1558,16.8655,37.8527,14.0245,40.0387
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,night,found,31.7146,23.8515,41.0878,21.3474,45.2916,18.6154,46.7108
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,all,strict3d,-7.9406,-12.3464,-4.5067,-13.9143,-3.2339,-15.1658,-2.3930
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,all,bev,19.2924,15.4294,23.2631,13.8901,24.5055,12.4195,25.5009
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,all,centre,11.5111,8.7452,13.8528,7.8835,14.4121,7.1439,14.5443
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,all,found,8.1647,5.8768,10.8172,4.6865,11.4379,3.9279,12.0422
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,day,strict3d,-8.9132,-13.8252,-5.3607,-15.5033,-4.0531,-16.9228,-3.2515
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,day,bev,19.7428,15.8871,24.9672,14.1407,26.2474,12.4348,27.4711
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,day,centre,9.7057,6.5146,12.3561,5.3557,12.8141,4.7277,12.5219
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,day,found,2.2916,0.8522,4.5116,0.7578,4.8113,0.6800,5.1881
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,night,strict3d,-0.0908,-5.8290,4.1414,-5.6919,4.4161,-5.4503,4.7500
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,night,bev,6.7976,2.2521,12.3142,1.5131,12.7985,1.2303,12.6784
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,night,centre,25.2974,18.4906,33.6490,15.6297,37.2732,12.7204,39.5276
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,checked,off,night,found,30.2279,22.5156,40.8627,12.1486,44.5891,7.0453,45.3144
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,all,strict3d,-6.5999,-9.4192,-2.8321,-10.7138,-1.6711,-11.8981,-0.8001
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,all,bev,10.0957,7.0108,12.8017,6.2586,13.3105,5.7508,13.3734
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,all,centre,11.5439,8.7819,13.8779,7.9320,14.4399,7.1946,14.5745
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,all,found,8.7019,6.0825,10.9553,4.8316,11.5918,4.0398,12.2057
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,day,strict3d,-8.5898,-12.6515,-5.4242,-14.0248,-4.2922,-15.3700,-3.3047
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,day,bev,8.5617,4.9176,11.4541,4.1063,11.8517,3.7269,11.7497
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,day,centre,9.7222,6.5379,12.3702,5.3860,12.8306,4.7415,12.5340
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,day,found,2.9656,0.9628,4.5753,0.8635,4.8842,0.7493,5.2930
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,night,strict3d,6.2534,1.4706,14.3109,-0.1280,18.0379,-0.8887,20.6210
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,night,bev,19.6559,11.4666,27.8991,9.7139,31.2800,9.3910,32.5742
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,night,centre,25.2974,18.4906,33.6490,15.6297,37.2732,12.7204,39.5276
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,off,night,found,30.2279,22.6711,40.9391,12.1486,44.6659,7.0453,45.3729
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,strict3d,33.4583,26.3740,40.0089,23.3427,43.1251,21.5381,45.7247
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,bev,55.9388,49.0530,62.8375,46.0098,65.6232,43.2668,67.7831
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,centre,51.3675,46.9280,55.9570,44.9353,57.5873,43.5554,59.0857
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,found,48.6124,43.3269,53.9853,40.5335,57.1219,37.7268,63.0007
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,strict3d,30.0143,24.0305,38.2753,21.1250,41.6644,19.0425,44.2600
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,bev,57.3056,49.3474,63.8169,46.0273,66.9268,43.4974,69.0606
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,centre,51.3782,46.3076,56.3867,44.0396,58.2229,42.6017,59.7190
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,found,52.7747,46.5230,59.0413,43.0027,62.2714,39.6109,65.7334
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,night,strict3d,57.1779,44.0444,72.3322,36.7851,77.4123,27.8724,77.5000
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,night,bev,59.9547,49.1667,74.1667,44.6103,77.5000,39.3102,79.0000
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,night,centre,59.7811,50.3451,69.2776,47.3398,72.1551,43.7079,73.3385
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,night,found,34.4896,27.5689,41.0074,25.3256,43.1400,24.4778,59.4656
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,all,strict3d,30.6502,25.2660,35.7695,23.0731,37.7544,21.7197,39.2791
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,all,bev,51.4319,44.9430,56.6379,42.2975,58.7842,40.2909,60.6915
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,all,centre,51.2791,46.8544,55.8716,44.8308,57.5038,43.4664,58.9862
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,all,found,48.6124,43.1822,53.8719,40.4074,56.6510,37.6525,61.7720
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,day,strict3d,29.1214,23.3954,34.7627,21.1797,36.8517,19.8614,38.5055
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,day,bev,50.5357,44.2773,57.2603,41.6073,59.6998,39.2484,61.8591
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,day,centre,51.3129,46.2381,56.3374,43.9843,58.1463,42.5334,59.6658
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,day,found,52.7747,46.3905,58.9872,42.8629,62.1304,39.5360,65.4501
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,strict3d,51.6969,39.8387,62.9614,35.2985,66.5508,30.2842,68.3286
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,bev,60.5998,51.4855,69.9737,49.6862,71.7192,47.5354,73.1943
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,centre,59.7811,50.3451,69.2776,47.3398,72.1551,43.7079,73.3386
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,found,34.4896,27.5614,40.9804,25.2983,42.6320,24.4443,55.5170
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,strict3d,31.1026,24.8435,36.9116,22.0473,39.5312,20.3441,41.3788
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,bev,48.9683,41.5222,56.6307,38.0957,60.0481,34.9465,62.6764
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,centre,43.0405,37.2951,49.1514,34.6068,51.7247,32.2999,54.0350
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,found,46.3563,40.6012,51.6779,33.7987,54.2561,28.3426,56.8921
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,day,strict3d,27.7683,22.5067,35.3063,19.8800,37.8343,18.0584,39.7688
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,day,bev,49.9278,41.2478,57.1807,37.4749,60.7445,34.4748,63.4250
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,day,centre,42.0470,35.4043,48.6778,32.4103,51.5913,29.9878,54.0343
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,day,found,50.6178,43.6432,56.8164,34.9342,59.8730,28.6035,63.2444
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,strict3d,57.1779,44.0444,72.3322,36.7851,77.4123,27.8724,77.5000
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,bev,59.9547,49.1667,74.1667,44.6103,77.5000,39.3102,79.0000
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,centre,58.6755,49.0868,68.4138,45.9380,71.6737,42.3652,72.8468
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,found,32.8048,26.6665,39.8908,24.4774,40.9640,23.2248,41.4520
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,strict3d,28.4090,23.4968,33.2542,21.5816,34.9733,20.4941,36.3172
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,bev,45.9645,39.1021,51.7522,36.2215,54.3594,33.8390,57.0375
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,centre,42.9701,37.2170,49.0713,34.5139,51.6480,32.2156,53.9635
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,found,46.3563,40.6012,51.6208,33.7530,54.1681,28.3426,56.7804
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,day,strict3d,26.8418,21.7110,32.1111,19.6908,33.8715,18.5925,35.1241
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,day,bev,44.9592,38.0821,52.0028,35.1196,54.8652,32.4346,57.7818
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,day,centre,41.9956,35.3606,48.6170,32.3665,51.5462,29.9403,53.9906
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,day,found,50.6178,43.6432,56.7712,34.9342,59.7773,28.6035,63.1400
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,night,strict3d,51.3055,39.5736,62.5198,34.9782,66.1171,30.0150,68.0162
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,night,bev,60.1112,50.9774,69.3579,49.1320,71.5813,46.8861,72.6975
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,night,centre,58.6755,49.0868,68.4138,45.9380,71.6737,42.3652,72.8468
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,night,found,32.8048,26.6364,39.8515,24.4705,40.8716,23.2248,41.3972
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,all,strict3d,-0.1990,-0.3657,1.1863,-0.3856,1.2391,-0.3707,1.2762
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,all,bev,-0.2875,-0.7157,1.7566,-0.8143,1.8716,-0.8512,1.9757
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,all,centre,8.9696,7.3998,10.8661,6.7415,11.4181,6.1846,11.9298
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,all,found,4.2793,2.0787,6.2174,1.3748,7.6324,0.9772,10.3605
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,day,strict3d,-0.1926,-0.4698,0.9995,-0.4862,1.0321,-0.4673,1.0797
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,day,bev,1.1370,-0.9416,1.6226,-1.0862,1.7646,-1.1337,1.8751
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,day,centre,6.3392,4.7331,8.2542,4.1498,8.7930,3.3522,9.4266
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,day,found,4.3136,2.1439,6.5600,1.3164,7.7658,0.6851,8.6702
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,night,strict3d,-0.0877,-0.1258,4.7548,-0.0973,4.6986,-0.0858,4.7155
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,night,bev,0.0016,0.0000,5.0204,0.0000,7.4915,0.0000,7.5458
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,night,centre,32.8868,25.1436,41.0271,22.4727,44.5020,20.7520,45.5733
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,on,night,found,4.6581,0.0987,10.7906,0.0000,14.8555,0.0000,30.1648
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,all,strict3d,2.3061,1.1782,3.7437,0.9364,4.2489,0.8405,4.4568
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,all,bev,8.6087,6.1574,10.4208,5.4676,10.9263,4.8064,11.5851
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,all,centre,8.9114,7.3410,10.7904,6.7053,11.3388,6.1257,11.8526
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,all,found,4.3151,2.0215,6.1815,1.3214,7.3608,0.8983,9.6135
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,day,strict3d,0.9837,-0.2046,2.2524,-0.2197,2.4604,-0.2226,2.6122
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,day,bev,5.5665,3.9237,8.2718,3.4219,8.9287,2.4398,9.6950
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,day,centre,6.2979,4.6983,8.2050,4.1106,8.7499,3.3273,9.3686
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,day,found,4.3586,1.9913,6.5151,1.2191,7.6549,0.6651,8.5369
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,night,strict3d,19.3800,12.4774,28.3090,10.2684,31.1907,9.0628,31.0161
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,night,bev,28.1072,18.5894,35.9362,16.2488,38.9945,15.7330,40.3756
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,night,centre,32.8868,25.1436,41.0271,22.4727,44.5020,20.7520,45.5733
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,on,night,found,4.6581,0.0000,10.7843,0.0000,14.1011,0.0000,27.6931
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,all,strict3d,-0.4816,-0.7543,0.7842,-0.8595,0.8517,-0.9577,0.9206
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,all,bev,-1.3638,-2.0690,0.7299,-2.3865,0.9930,-2.7667,1.2382
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,all,centre,6.4442,4.8118,8.3502,4.0626,9.0763,3.3996,9.8642
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,all,found,2.7574,0.6138,4.6564,-6.1338,5.5290,-8.4688,6.5081
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,day,strict3d,-0.4768,-0.8643,0.6004,-1.0034,0.6424,-1.1166,0.7028
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,day,bev,-0.4151,-2.6655,0.4111,-3.0750,0.7261,-3.4706,1.0674
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,day,centre,3.7747,2.0459,5.7774,1.2448,6.5023,0.2981,7.3656
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,day,found,2.7859,0.3289,4.7421,-8.6599,5.8192,-11.1986,7.0937
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,night,strict3d,-0.0877,-0.1258,4.7548,-0.0973,4.6986,-0.0858,4.7155
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,night,bev,0.0016,0.0000,5.0204,0.0000,7.4915,0.0000,7.5458
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,night,centre,31.8449,23.7453,40.3655,20.9950,43.9890,18.8169,45.1298
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,checked,off,night,found,2.9732,-1.5332,9.9676,-1.9876,12.3874,-2.3131,13.8918
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,all,strict3d,1.8225,0.8297,3.1491,0.6295,3.6056,0.5426,3.7781
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,all,bev,7.2595,4.8519,8.9159,4.0816,9.4809,3.4942,10.1814
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,all,centre,6.3989,4.7765,8.3056,4.0197,9.0131,3.3567,9.8054
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,all,found,2.8111,0.6562,4.6895,-6.1177,5.4983,-8.4688,6.4579
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,day,strict3d,0.5831,-0.5155,1.7544,-0.5878,1.9393,-0.6330,2.1146
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,day,bev,4.1141,2.5559,6.7803,1.9195,7.4801,1.0713,8.3286
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,day,centre,3.7433,2.0140,5.7348,1.2270,6.4646,0.2826,7.3252
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,day,found,2.8533,0.3662,4.7459,-8.6672,5.7592,-11.2475,7.0785
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,night,strict3d,19.0583,12.2147,27.9917,9.9419,31.0296,8.8888,30.8129
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,night,bev,27.6186,18.1793,35.6163,15.8633,38.8247,14.9851,40.1285
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,night,centre,31.8449,23.7453,40.3655,20.9950,43.9890,18.8169,45.1298
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,off,night,found,2.9732,-1.5408,9.9625,-1.9820,12.4033,-2.3256,13.8758
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,strict3d,31.0686,23.5640,38.8179,20.1999,42.6133,18.1229,45.7775
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,bev,58.4805,51.1620,65.9489,47.6102,68.5747,44.5475,70.8996
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,centre,49.2597,44.3703,54.5015,42.1470,56.7875,40.3513,59.0624
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,found,48.6124,42.8219,54.9074,40.3580,57.6902,37.9198,61.0852
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,strict3d,27.6312,20.3768,36.7460,16.9940,40.8865,15.0058,44.2784
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,bev,58.4118,50.3480,66.5863,46.4869,69.7335,43.1336,72.2636
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,centre,46.9465,41.0961,52.9471,38.6152,55.5557,36.8920,58.2999
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,found,46.7760,40.5310,53.7411,37.4047,57.1203,34.4580,61.0281
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,strict3d,54.5773,36.3806,70.9233,27.3452,76.5498,16.9046,79.0144
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,bev,66.5186,53.6018,79.7295,49.7482,81.6559,46.8407,81.2675
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,centre,58.7330,48.5393,69.0717,45.2086,72.0561,41.4983,73.9743
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,found,61.1497,53.0880,70.5264,51.2640,72.4529,49.7126,73.1856
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,all,strict3d,27.5355,22.3313,33.2135,19.9248,35.4539,18.8082,37.6612
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,all,bev,49.1439,42.9353,54.9983,40.0745,57.3864,38.2377,59.6486
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,all,centre,49.1900,44.3029,54.4329,42.0847,56.6920,40.2771,58.9915
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,all,found,48.6124,42.7051,54.5062,40.2969,57.3177,37.8825,60.5568
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,day,strict3d,25.0016,19.6229,31.3843,17.3584,33.8461,16.1073,36.0175
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,day,bev,47.6562,40.1738,53.8364,37.3566,56.3874,35.0975,59.0424
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,day,centre,46.8750,41.0180,52.8908,38.5418,55.5042,36.8179,58.2517
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,day,found,46.7760,40.5073,53.4991,37.3900,56.6981,34.4354,60.6252
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,night,strict3d,43.0193,30.2317,56.3671,23.4690,60.2530,16.3835,62.0196
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,night,bev,61.1577,50.1184,72.3806,46.5178,75.4828,43.2261,77.3255
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,night,centre,58.7330,48.5393,69.0717,45.2086,72.0561,41.4984,73.9743
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,on,night,found,61.1497,52.9411,70.1424,51.0297,72.0772,49.5494,73.0141
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,all,strict3d,27.5129,21.2190,34.4545,18.3846,37.5170,16.8403,39.8659
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,all,bev,51.2133,43.6187,59.9169,40.0549,63.2862,37.0102,66.3808
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,all,centre,41.9612,35.9972,48.3719,33.2540,51.3173,30.9783,53.8539
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,all,found,47.3590,42.1553,53.0545,39.9251,55.6956,37.4976,58.9561
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,strict3d,24.2533,17.9563,32.0552,15.4247,35.2487,13.7805,37.8831
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,bev,51.2649,42.5863,60.2036,38.6463,64.0530,35.2382,67.0745
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,centre,38.5065,31.5931,45.7608,28.5741,48.9617,26.2145,51.8754
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,found,45.8773,39.8702,52.6625,36.9890,55.8176,34.1161,59.4943
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,strict3d,54.5773,36.3806,70.9233,27.3452,76.5498,16.9046,79.0144
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,bev,66.5186,53.6018,79.7295,49.7482,81.6559,46.8407,81.2675
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,centre,58.5980,48.3107,68.9912,44.9207,71.9677,41.1111,73.9581
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,found,60.5550,52.3964,69.5258,50.4036,71.2512,48.6654,72.1376
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,strict3d,24.8826,20.1079,29.9335,18.2523,31.8716,17.3711,33.3848
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,bev,43.9540,37.5117,50.6617,34.8292,53.5297,32.5546,56.2867
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,centre,41.9023,35.9468,48.3148,33.2139,51.2378,30.9207,53.7851
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,found,47.3590,42.1384,52.9686,39.8796,55.6225,37.4644,58.7664
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,day,strict3d,21.9792,17.3308,27.7001,15.4869,29.5845,14.7753,30.9950
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,day,bev,42.2694,34.8581,49.1634,31.9332,52.3652,29.5473,55.3942
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,day,centre,38.4472,31.5498,45.7057,28.5210,48.9056,26.1605,51.8318
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,day,found,45.8773,39.8623,52.5973,36.9700,55.6832,34.1084,59.3753
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,night,strict3d,43.0067,30.2064,56.3119,23.4574,60.2388,16.3315,61.9991
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,night,bev,61.0909,50.0514,72.3368,46.3556,75.4494,43.0722,77.3030
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,night,centre,58.5980,48.3107,68.9912,44.9207,71.9677,41.1112,73.9581
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,night,found,60.5550,52.3964,69.5230,50.3603,71.1740,48.5555,72.0341
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,all,strict3d,-2.7357,-4.4343,-0.6241,-4.9257,-0.1014,-5.2153,0.3129
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,all,bev,-0.0268,-2.1442,2.7064,-2.5035,2.9952,-3.0260,3.2576
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,all,centre,0.8750,-0.2460,2.1462,-0.4552,2.4236,-0.7588,2.6320
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,all,found,-3.0618,-4.8869,-0.9081,-5.3121,-0.4025,-5.4427,0.0529
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,day,strict3d,-3.4111,-5.6588,-1.5121,-6.1999,-0.9146,-6.6755,-0.2915
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,day,bev,0.6122,-2.5947,2.7965,-3.2582,3.3681,-4.2421,3.7879
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,day,centre,0.3324,-1.1079,1.9349,-1.3794,2.3250,-1.8426,2.7372
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,day,found,-3.9092,-5.9950,-1.7763,-6.5688,-1.1616,-6.7982,-0.5855
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,night,strict3d,0.0644,0.0000,0.1755,0.0000,0.1793,0.0000,0.1584
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,night,bev,0.0811,0.0000,0.2536,0.0000,0.2675,0.0000,0.2244
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,night,centre,0.5628,0.1231,1.3958,0.0706,1.5565,0.0062,1.3917
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,on,night,found,0.4955,-0.3387,3.6072,-0.3115,4.3057,-0.3058,5.0000
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,all,strict3d,-1.2731,-2.4270,0.0021,-2.7891,0.4141,-3.0416,0.6715
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,all,bev,1.0993,-0.2718,1.9496,-0.6186,2.2521,-0.9873,2.4869
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,all,centre,0.8351,-0.2929,2.1060,-0.5064,2.3917,-0.8160,2.6019
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,all,found,-3.0439,-4.9320,-1.3513,-5.4226,-0.7819,-5.5697,-0.3428
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,day,strict3d,-1.9142,-3.4536,-0.7312,-3.8543,-0.3100,-4.0411,0.0299
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,day,bev,0.7520,-0.9223,1.8941,-1.4217,2.3050,-2.0019,2.6626
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,day,centre,0.2849,-1.1617,1.8943,-1.4424,2.2855,-1.9092,2.6977
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,day,found,-3.8868,-6.0162,-1.9172,-6.6679,-1.3444,-6.8721,-0.9644
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,night,strict3d,0.2892,0.0449,0.6730,0.0318,0.7416,0.0326,0.6776
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,night,bev,0.4505,-0.1744,0.9448,-0.1958,1.0525,-0.2681,0.9446
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,night,centre,0.5628,0.1231,1.3958,0.0706,1.5565,0.0062,1.3917
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,on,night,found,0.4955,-0.3442,2.8857,-0.3247,3.8324,-0.3135,4.6306
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,all,strict3d,-4.2110,-5.8762,-1.9894,-6.3123,-1.3918,-6.4149,-0.8543
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,all,bev,-1.3555,-3.0040,1.3305,-3.1936,1.6840,-3.3401,1.9162
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,all,centre,-0.2387,-1.2221,0.8137,-1.4715,1.0945,-1.6924,1.3197
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,all,found,-3.1692,-4.9478,0.9882,-5.3781,3.4587,-5.5103,4.9230
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,day,strict3d,-4.9260,-7.3633,-3.0954,-7.8107,-2.3592,-8.0711,-1.7079
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,day,bev,-0.8172,-3.5874,1.1034,-3.9963,1.7173,-4.3913,2.1402
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,day,centre,-1.3955,-2.6381,-0.0160,-3.0457,0.3660,-3.3828,0.8278
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,day,found,-4.0665,-6.0412,-2.0133,-6.5779,-1.3083,-6.8067,-0.3960
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,night,strict3d,0.0644,0.0000,0.1755,0.0000,0.1793,0.0000,0.1584
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,night,bev,0.0811,0.0000,0.2536,0.0000,0.2675,0.0000,0.2244
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,night,centre,0.5454,0.1131,1.3800,0.0604,1.5534,-0.0045,1.3854
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,checked,off,night,found,1.6848,-0.2714,22.0868,-0.2705,28.6540,-0.2693,30.2184
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,all,strict3d,-2.1192,-3.5148,-0.9905,-3.9048,-0.5734,-4.0950,-0.3041
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,all,bev,0.1702,-1.0871,1.3274,-1.3793,1.5816,-1.5508,1.7323
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,all,centre,-0.2721,-1.2616,0.7785,-1.5128,1.0635,-1.7290,1.2855
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,all,found,-3.1692,-4.9312,0.9882,-5.3803,3.4251,-5.5118,4.8759
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,day,strict3d,-3.2278,-4.8328,-1.9066,-5.2285,-1.4639,-5.3590,-1.1344
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,day,bev,-0.2376,-1.6900,1.1716,-2.1520,1.5387,-2.4937,1.7820
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,day,centre,-1.4348,-2.6815,-0.0495,-3.0803,0.3274,-3.4199,0.7805
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,day,found,-4.0665,-6.0170,-2.0215,-6.5823,-1.3326,-6.8221,-0.4609
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,night,strict3d,0.2873,0.0518,0.6701,0.0347,0.7380,0.0372,0.6745
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,night,bev,0.4458,-0.1727,0.9394,-0.2003,1.0490,-0.2778,0.9444
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,night,centre,0.5454,0.1131,1.3800,0.0604,1.5534,-0.0045,1.3854
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,t4b,common,off,night,found,1.6848,-0.2667,22.0868,-0.2705,28.6100,-0.2732,30.1592
