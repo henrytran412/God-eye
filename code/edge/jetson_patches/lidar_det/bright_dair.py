@@ -49,25 +49,27 @@ def save(path, rows):
     print(path, sum(len(s) for _, _, s in rows), "boxes", flush=True)
 
 
-def pillars(dair, out, weights):
+def pillars(dair, out, weights, factors=FACTORS, change=None, name="pillars"):
     import detect
     from pointpillars import PointPillars
     net, use = PointPillars(weights), list(json.loads((out/"labels.json").read_text())["labels"])
-    rows = {k: [] for k in FACTORS}
+    rows = {k: [] for k in factors}
     for f in use:
         raw = detect.pypcd.PointCloud.from_path(f"{dair}/velodyne/{f}.pcd").pc_data
         P = np.stack([raw["x"], raw["y"], raw["z"], raw["intensity"]], 1).astype(np.float32)
         P = P[detect.in_image(P, *detect.calib(dair, f))]
-        for k in FACTORS:
+        if change:
+            P = change(P, f)
+        for k in factors:
             Q = P.copy()
             Q[:, 3] = np.minimum(Q[:, 3]*k, 255)/255      # as detect.cloud
             b, s, c = net(Q)
             rows[k].append((f, b[c == 2], s[c == 2]))
-    for k in FACTORS:
-        save(out/f"pillars_{k:g}.npz", rows[k])
+    for k in factors:
+        save(out/f"{name}_{k:g}.npz", rows[k])
 
 
-def v2x(out, config, weights, factor):
+def v2x(out, config, weights, factor, change=None, name=None):
     from functools import partial
 
     import mmcv
@@ -86,6 +88,8 @@ def v2x(out, config, weights, factor):
     use = list(json.loads((out/"labels.json").read_text())["labels"])
     assert len(data) == len(use)
     patch_points(data, scale=factor)
+    if change:
+        change(data)                                      # reason_dair.py: fewer points, smaller picture
     loader = build_dataloader(data, samples_per_gpu=1, workers_per_gpu=2, dist=False, shuffle=False)
     loader.collate_fn = partial(collate_fn, is_return_depth=False)
     model = MMDataParallel(torch.load(weights, map_location="cuda", weights_only=False).cuda().eval(), device_ids=[0])
@@ -96,7 +100,7 @@ def v2x(out, config, weights, factor):
         assert Path(r["metas"]["token"]).stem == f, "other order"
         k = r["labels_3d"].numpy() < 5                    # car, truck, construction vehicle, bus, trailer
         rows.append((f, r["boxes_3d"].tensor.numpy()[k], r["scores_3d"].numpy()[k]))
-    save(out/f"v2x_{factor:g}.npz", rows)
+    save(out/f"v2x_{name or format(factor, 'g')}.npz", rows)
 
 
 def measured(labels, file):

@@ -1,6 +1,6 @@
-# Why does the unchanged detector fail at TUMTraf? A test on DAIR, prepared, not run
+# Why does the unchanged detector fail at TUMTraf? A test on DAIR
 
-1 January 2027. **Cost: about 41 minutes on the Jetson, in three jobs of at most 20 minutes.** The lead decides when the queue is empty.
+**Status: the rule is fixed as written, 1 January 2027, 08:51 PST, before the first job.** The lead approved the run. Results go below the line at the end. Cost: about 31 minutes on the Jetson, in jobs of at most 20 minutes. Source data only, no version of our method.
 
 **The question.** Brightness is not the reason there. September's repairs at TUMTraf did not find it either. This test goes the other way: it gives DAIR's own sweeps the properties of TUMTraf, one by one and then together, and watches the detector fall. It needs source labels only.
 
@@ -17,7 +17,7 @@ The same 600 DAIR training sweeps, labels and measures as in [DAIR_TEST.md](DAIR
 | 5 | 1, 2 and 3 together | | 9.5 min |
 | 6 | PointPillars with 1 and 2 together | does the LiDAR part alone explain it? | 3 min |
 
-Times: 0.84 s per sweep for V2XFusion and 0.23 s for PointPillars, measured at RESOLVE, plus one minute to start.
+Times were estimated from RESOLVE (0.84 s per sweep). In the brightness test one run of V2XFusion took 7.1 minutes, so the four runs need about 28.
 
 ## How it is read, fixed now
 
@@ -36,6 +36,18 @@ Times: 0.84 s per sweep for V2XFusion and 0.23 s for PointPillars, measured at R
 - Random thinning is not the beam pattern of the other LiDAR.
 - TUMTraf's score counts cars only, DAIR's here all vehicles. So the share is a rough number.
 
-## What is missing before it can run
+## The check before the runs
 
-About 40 lines: the shrunk picture with its camera matrix. `exp/zoom_infer.py` has both parts for the opposite direction (enlarging TUMTraf's picture). That program was written in December and never ran on all frames, so the camera scale is still untested. Thinning is in `eval_repair.py`.
+A wrong camera matrix would look like a discovery. So the shrunk picture is tested first, on the very tensors that the detector gets, and the three picture runs refuse to start without it.
+
+- **How:** 12 of the 600 sweeps, spread evenly. Each label's 3D box is projected twice: into the plain picture with the plain matrix, and into the shrunk picture with the new matrix. Both cut-outs are brought to 16 x 16 pixels and compared (correlation).
+- **It passes if** at least 30 vehicles are compared, the median likeness is above 0.9 and the worst tenth above 0.7. The same cut-out with the *old* matrix must be below 0.5, so that the test can fail. The control (shrunk and enlarged again) must be above 0.9 with the old matrix.
+- I also look at the drawn boxes in four of the sweeps.
+
+## Details fixed now
+
+- **Thinning:** each point stays with a chance of 25%, the same choice every time, by the sweep's number.
+- **The shrunk picture** keeps the optical centre in its place. Around it the detector sees its own zero, a grey.
+- **Code:** [`reason_dair.py`](../../code/edge/jetson_patches/lidar_det/reason_dair.py), which uses the runs and the measures of `bright_dair.py`.
+
+---
