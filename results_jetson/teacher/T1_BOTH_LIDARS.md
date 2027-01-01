@@ -50,7 +50,7 @@ The evaluator drops boxes that score 0.45 or less. Without that cut, strict 3D i
 | BEV | +8.60 | **+2.87 to +14.99** | **+0.35 to +18.10** | -1.79 to +20.99 |
 | Centre distance | +0.54 | -2.32 to +3.22 | -3.34 to +4.50 | -3.92 to +5.18 |
 
-Bold: above zero. Without any one of the 71 vehicles, the strict 3D change stays between +2.39 and +9.28 (without the rule +1.05 and +8.63). In both cases the same day car matters most.
+Bold: above zero. Without any one of the 68 vehicles, the strict 3D change stays between +2.39 and +9.28 (without the rule +1.05 and +8.63), and the BEV change between +8.8 and +13.4 (+5.5 and +11.1). For strict 3D the same day car matters most in both cases.
 
 ### North LiDAR alone against the south one
 
@@ -74,8 +74,9 @@ Was part of the original detector's failure our choice of LiDAR? Its weights and
 |---|---:|---:|---:|---:|
 | South LiDAR | 1.89 | 4.35 | 7.38 | 22.9 |
 | Both LiDARs | 1.45 | 6.46 | 15.73 | 35.4 |
+| North LiDAR alone | 0.45 | 1.98 | 11.04 | 29.6 |
 
-| Change | | 2 s blocks | 5 s blocks | 10 s blocks |
+| Change with both LiDARs | | 2 s blocks | 5 s blocks | 10 s blocks |
 |---|---:|---|---|---|
 | Strict 3D | -0.44 | -1.02 to +0.28 | -1.50 to +0.35 | -1.85 to +0.42 |
 | BEV | +2.11 | **+0.51 to +2.91** | **+0.30 to +3.33** | -0.01 to +3.99 |
@@ -83,7 +84,13 @@ Was part of the original detector's failure our choice of LiDAR? Its weights and
 
 So the missing LiDAR explains part of the missed cars, but not the poor boxes. Without the north-only rule the picture is the same: strict 3D 1.88 to 1.41 (not shown), centre distance 6.45 to 13.79 (above zero at all three), BEV 3.77 to 5.62. That last change sits right on the line at 10 s: its lower end is +0.00 with 10,000 draws per seed and was -0.05 in a first run with 3,000. Please read it as not shown.
 
-The same test with the north LiDAR alone is not finished. Its first run was killed at frame 641 of 1,620 (exit code 137), and it is queued again.
+| Change with the north LiDAR alone | | 2 s blocks | 5 s blocks | 10 s blocks |
+|---|---:|---|---|---|
+| Strict 3D | -1.45 | **-2.90 to -0.69** | **-3.48 to -0.35** | **-4.13 to -0.13** |
+| BEV | -2.37 | **-4.47 to -0.73** | **-5.15 to -0.27** | -6.19 to +0.67 |
+| Centre distance | +3.67 | **+2.17 to +5.19** | **+1.77 to +5.57** | **+1.58 to +6.10** |
+
+With the north LiDAR alone the detector finds more cars near the right place, but its boxes do not get better. The strict 3D loss depends on one car: without s03:4da7 it turns into +0.25. So the loss itself is not proven, but no LiDAR choice brings strict 3D back: it is 1.9 at best. Without the north-only rule the changes are -1.44, -2.04 and +3.11, with the same signs at every block length. The first run was killed at frame 641 of 1,620 (exit code 137). These numbers come from the complete second run.
 
 ## Alignment of the two LiDARs
 
