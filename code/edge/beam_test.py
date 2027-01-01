@@ -4,6 +4,7 @@ A LiDAR says more than where its returns are: along every beam the space up to t
 arXiv 1912.04986, section 3.2). A car stops the beams; spray, leaves and an empty road let most of them through.
 
   hits, passed, silent = count(ranges, dirs, origin, box)      one sweep of one LiDAR; add the counts of both LiDARs
+  aim() once and tally() per sweep do the same for a box that stays
   python code/edge/beam_test.py                                 self-check
 
 ranges: distance per beam, 0 where nothing came back. dirs: unit vector per beam. origin: the LiDAR's place.
@@ -29,14 +30,23 @@ def entry_exit(dirs, origin, box):
     return np.minimum(a, b).max(1), np.maximum(a, b).min(1)
 
 
-def count(ranges, dirs, origin, box):
-    """Beams that stop in the car, that return from behind it, and that return nothing."""
+def aim(dirs, origin, box):
+    """The beams that cross the inner box, with entry and exit. The same for every sweep while the box stays."""
     near, far = entry_exit(dirs, origin, box)
-    r = np.asarray(ranges, float)
-    m = (far > near) & (near > 0)
-    r, near, far = r[m], near[m], far[m]
+    m = np.flatnonzero((far > near) & (near > 0))
+    return m, near[m], far[m]
+
+
+def tally(ranges, aimed):
+    """Of one sweep: beams that stop in the car, that return from behind it, and that return nothing."""
+    m, near, far = aimed
+    r = np.asarray(ranges, float)[m]
     back = r > 0
     return np.array([(back & (r > near - BEFORE) & (r <= far + BEHIND)).sum(), (back & (r > far + BEHIND)).sum(), (~back).sum()])
+
+
+def count(ranges, dirs, origin, box):
+    return tally(ranges, aim(dirs, origin, box))
 
 
 if __name__ == "__main__":

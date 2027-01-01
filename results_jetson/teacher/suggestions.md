@@ -75,9 +75,11 @@ Words used below: *strict 3D*, *BEV* and *centre distance* are the AP scores of 
 
 Of 233 boxes well inside the picture, 232 stay within 10 cm. The code also assumed DAIR's picture height (1080 rows instead of 1200). Correcting only that changes nothing.
 
-**Check without target labels.** Uncut DAIR clouds must keep the car result within 2 points of 54.51. This job is queued on the Jetson and also measures the time per sweep. **No score of its own:** it changes the input of the next combined version. **What could go wrong:** about 42,000 points per day sweep instead of 10,000 cost time.
+**Check without target labels.** Uncut DAIR clouds must keep the car result within 2 points of 54.51. **Passed:** 53.72 (3D AP, moderate, 11-point, 2,016 validation frames). On TUMTraf with both LiDARs the detector then takes 111 ms per sweep (median) instead of 96 on the Jetson, first look, not the timing for the paper. **No score of its own:** it changes the input of the next combined version. **What could go wrong:** about four times as many points per sweep cost time and memory.
 
 ### 3. Keep a found car until the beams say it has left
+
+**Update, same day: the check failed at night, so this is not used.** See [hold-cars.md](hold-cars.md).
 
 **Why.** After our boxes and the detector, 277 of 1,009 night views are still missing. 180 of them belong to cars that were found earlier or later and then lost. T3 lost such cars because it groups the returns of single sweeps, and a car with 5 to 9 returns often forms no group.
 
