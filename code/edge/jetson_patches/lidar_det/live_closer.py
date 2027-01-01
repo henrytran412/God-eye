@@ -24,7 +24,6 @@ import numpy as np
 
 if len(sys.argv) == 1:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "final"))
-import fusefit
 import geom
 import live_step as S
 import refit as M

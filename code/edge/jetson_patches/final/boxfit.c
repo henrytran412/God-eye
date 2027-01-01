@@ -1,4 +1,5 @@
-/* The three slow loops of the live box step, with the answers of the Python they replace. live_step.py compiles and calls this.
+/* The slow loops of the live box step, with the answers of the Python they replace. live_step.py compiles and calls this.
+   First one car at a time, then, from fits() on, all cars of a frame in one call.
    fuse     fusefit.fit
    ground   label_free_teacher.refine_with_2d without LiDAR points (ground-plane boxes)
    cluster  the largest DBSCAN cluster, eps 0.9, min_samples 4, as scikit-learn numbers them
