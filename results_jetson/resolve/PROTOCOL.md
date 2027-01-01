@@ -96,6 +96,11 @@ One difference in use: our offline version normally learns the empty road from t
 - **A kind of label that no rule names** counts for nobody, as until now. Every such name is printed with its number.
 - **A scan without a label entry** cannot be scored and is left out. For every recording the scans, the labelled scans and the labels are printed.
 
+Two cases were left open by these rules. Scarlet's proposal, built in, and still to be confirmed by the lead:
+
+- **Two different vehicles with the same number in one scan** both count. The second one gets a number of its own. Without this the evaluator stops.
+- **An entry without a list of labels** is treated like a missing entry. An empty list means that the scan was labelled and holds nothing.
+
 ### Why these rules
 
 - **Pickup: a "truck" up to 7.0 m long and 2.6 m high.** The longest common pickups are about 6.8 m: Ford Super Duty 676 cm ([Ford, 2023](https://media.ford.com/content/dam/fordmedia/North%20America/CA/2022/01/2023%20Super%20Duty%20Specs%20FINAL%20CDN.pdf)) and Chevrolet Silverado 3500 HD 266 inches ([Capital One](https://capitalone.com/cars/learn/finding-the-right-car/these-are-the-longest-fullsize-pickup-trucks-available-today/2831)). A box truck with a 16-foot body is listed at 25 feet (7.6 m) long and 10 feet 8 inches (3.25 m) high ([one seller](https://sites.google.com/view/isuzu-16-ft-box-truck)). Short box trucks can be under 7 m, and I found no reliable list of their lengths, so the height separates them. Both numbers come from public facts, not from labels.
