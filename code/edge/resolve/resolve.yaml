@@ -1,0 +1,32 @@
+# RESOLVE in the layout of convert.py, for the unchanged detector and for final/. Goes next to tumtraf_recal.yaml, whose
+# model it shares. Pictures are 1920 x 1080 (TUMTraf: 1200). The labels are empty until the one scored run.
+dataset_type: V2XDataset
+dataset_root: /home/sjsujetson/data/resolve-work/converted
+dataset_kitti_root: /home/sjsujetson/data/resolve-work/converted-kitti/training/label_2
+result_root: outputs_resolve
+
+point_cloud_range: [0, -51.2, -5, 102.4, 51.2, 3]
+voxel_size: [0.2, 0.2, 8]
+image_size: [864, 1536]
+
+data:
+  samples_per_gpu: 1
+  workers_per_gpu: 2
+  test:
+    type: ${dataset_type}
+    dataset:
+      dataset_root: ${dataset_root}
+      dataset_kitti_root: ${dataset_kitti_root}
+      result_root: ${result_root}
+      ann_file: ${dataset_root + "/resolve_infos.pkl"}
+      final_dim: ${image_size}
+      object_classes: ${object_classes}
+      H: 1080
+      W: 1920
+      is_train: false
+      use_cbgs: false
+      num_sweeps: 1
+      img_mean: [123.675, 116.28, 103.53]
+      img_std: [58.395, 57.12, 57.375]
+      to_rgb: true
+      return_depth: false
