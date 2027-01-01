@@ -32,10 +32,10 @@ def choose(d, conf, classes):
 
 
 def test():
-    """choose() against non_max_suppression on everything, for 0 to 40 places above the limit."""
+    """choose() against non_max_suppression on everything, for 0 to 40 places above the limit, and for very many."""
     from ultralytics.utils.nms import non_max_suppression
     torch.manual_seed(0); boxes = 0
-    for n in range(41):
+    for n in (*range(41), 300, 2000, 5460):
         for conf, classes in ((.3, (2,)), (.05, (2, 3, 5, 7))):
             for _ in range(5):
                 d = torch.rand(1, 84, 5460) * torch.tensor([640, 416, 90, 60, *[conf * .9] * 80])[None, :, None]; k = torch.randperm(5460)[:n]; d[0, 4 + torch.randint(0, 8, (n,)), k] = conf + (1 - conf) * torch.rand(n); d[0, :2, k] = d[0, :2, k] / 8 + 200

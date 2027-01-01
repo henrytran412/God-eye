@@ -183,12 +183,13 @@ class Tracker:
                 tr["post"] = X[a], V[a]
             E = xy[None] - X[:, None, :2]; a, b = np.nonzero(np.hypot(E[..., 0], E[..., 1]) < 5.0); cost = np.full(E.shape[:2], 1e6)
             if len(a):
-                (e, f), N = E[a, b].T, V[a, :2, :2] + R[b]; m = (N[:, 1, 1] * e * e - (N[:, 0, 1] + N[:, 1, 0]) * e * f + N[:, 0, 0] * f * f) / (N[:, 0, 0] * N[:, 1, 1] - N[:, 0, 1] * N[:, 1, 0]); cost[a, b] = np.where(m < 3.5 ** 2, m, 1e6)
+                e = E[a, b]; m = (e * np.linalg.solve(V[a, :2, :2] + R[b], e[:, :, None])[:, :, 0]).sum(1); cost[a, b] = np.where(m < 3.5 ** 2, m, 1e6)
                 got = {a: b for a, b in zip(*geom.linear_sum_assignment(cost)) if cost[a, b] < 1e6}
+        a, b = (np.fromiter(v, int) for v in (got.keys(), got.values())); gain = dict(zip(got, np.linalg.solve(V[a, :2, :2] + R[b], V[a, :2]))) if got else {}          # geom.track's own formula: with cars in one place the last digit decides who is who
         for a, tr in enumerate(self.live):
             b = got.get(a, -1)
             if b >= 0:
-                x, V = tr["post"][0].copy(), np.array(tr["post"][1]); C.follow(x.ctypes.data, V.ctypes.data, 0., 0., xy.ctypes.data + 16 * int(b), R.ctypes.data + 32 * int(b)); tr["post"], tr["last"] = (x, V), t
+                x, V = tr["post"]; K = gain[a].T; tr["post"], tr["last"] = (x + K @ (xy[b] - x[:2]), V - K @ V[:2]), t
             out.append((tr, b))
         for b in sorted(set(range(len(p))) - set(got.values())):
             V = np.diag([0, 0, 100., 100.]); V[:2, :2] = R[b]; self.live.append(dict(post=(np.array([*xy[b], 0, 0.]), V), last=t)); out.append((self.live[-1], b))
