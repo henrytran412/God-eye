@@ -5,7 +5,7 @@ same as in the full run. The later frames are gone from the dataset, the 2D boxe
 heading: cars that wait and then drive off. Their direction of travel tells how they stood while they waited. That uses later frames, which is
 fine for a check. The live boxes of the waiting time are compared with it, without and with the detector's headings.
 
-  python3 check_live.py cut full.pkl --work DIR --cuts s03:29,59 s04:29       environment as for live.sh
+  python3 check_live.py cut full.pkl --work DIR --cuts s03:29,59 s04:29       environment as for live.sh; SH names another script to test
   python3 check_live.py heading boxes.props without.pkl with.pkl
   python3 check_live.py run LO HI script.py ...                               used by cut: runs a script on frames LO to HI-1 of the dataset
 """
@@ -67,7 +67,7 @@ def cut(a):
                     os.symlink(f"{E[k]}/{n}.npy", f"{w}/{k}/{n}.npy")
             json.dump({"tokens": tokens[lo:hi], **{str(i - lo): yolo.get(str(i), []) for i in range(lo, hi)}}, open(env["YOLO"], "w"))
             pickle.dump(dict(args=det["args"], boxes={n: det["boxes"][n] for n in names[lo:hi]}), open(env["DETS"], "wb")); mmcv.dump(base[lo:hi], env["PRED"])
-            p = subprocess.run(["bash", f"{HERE}/live.sh"], env=env, capture_output=True, text=True); assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
+            p = subprocess.run(["bash", E.get("SH", f"{HERE}/live.sh")], env=env, capture_output=True, text=True); assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
             new = mmcv.load(env["OUT"]); assert len(new) == hi - lo; d, n = same(new, full[lo:hi]); ok &= d < 1e-4
             print(f"CUT {s} after its frame {t}: {hi - lo} frames, {n} boxes, largest difference {d:.2g}", flush=True); shutil.rmtree(w)
     print("CUT check:", "PASS" if ok else "FAIL"); raise SystemExit(0 if ok else 1)
