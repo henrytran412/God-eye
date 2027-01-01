@@ -51,10 +51,15 @@ def put(path, data):
     os.replace(t, path); getattr(os, "sync", lambda: None)()          # Windows has none
 
 
+def to_freeze(D):
+    """[(path, name)]: every file of the frozen list, also those that are not there yet"""
+    return sorted([(p, "code/" + p.relative_to(EDGE).as_posix()) for g in CODE for p in EDGE.glob(g) if p.is_file() and p.suffix != ".pyc"] + [(D.work / n, "set-up/" + n) for n in dict.fromkeys(n for k in CAMERAS for n in (*SETUP(k), f"directions/cam{k}.pkl"))] + [(pathlib.Path(w), "weights/" + pathlib.Path(w).name) for w in WEIGHTS], key=lambda x: x[1])
+
+
 def frozen(D):
-    F = [(p, "code/" + p.relative_to(EDGE).as_posix()) for g in CODE for p in EDGE.glob(g) if p.is_file() and p.suffix != ".pyc"] + [(D.work / n, "set-up/" + n) for n in dict.fromkeys(n for k in CAMERAS for n in (*SETUP(k), f"directions/cam{k}.pkl"))] + [(pathlib.Path(w), "weights/" + pathlib.Path(w).name) for w in WEIGHTS]
+    F = to_freeze(D)
     if gone := [n for p, n in F if not p.is_file()]: die("not there:", *gone)
-    return "".join(f"{sha(p)}  {n}\n" for p, n in sorted(F, key=lambda x: x[1])) + f"{(D.root / 'HSQJN_3.json').stat().st_size:064d}  labels, only the size of the file\n"
+    return "".join(f"{sha(p)}  {n}\n" for p, n in F) + f"{(D.root / 'HSQJN_3.json').stat().st_size:064d}  labels, only the size of the file\n"
 
 
 def names(text): return {l[66:]: l[:64] for l in text.splitlines()}
