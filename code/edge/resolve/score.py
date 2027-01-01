@@ -76,12 +76,13 @@ class Site:
         self.boxes, self.inside = {}, {}            # what touches the picture, and where: asked for in many combinations, worked out once
     def read(self, names):
         """Labels of these recordings. notes says what was left out or looked odd, for the head of the table."""
-        nameless = []; N = self.notes = dict(unusable=[], doubled=[], shared=[], without_list=[], kinds=collections.Counter()); used = collections.defaultdict(list)
+        nameless = []; N = self.notes = dict(unusable=[], doubled=[], shared=[], without_list=[], empty=[], kinds=collections.Counter()); used = collections.defaultdict(list)
         for f in entries(self.D.root, names, nameless):
             r = next(n for n in names if f"/{n}/" in f["info"]); m = re.search(r"\d{10}-\d{9}", f["info"].rsplit("/", 1)[1])
             if not m: nameless.append(1); continue
             key = r, m.group()
             if not isinstance(f.get("labels"), list): N["without_list"].append(key); continue
+            if not f["labels"]: N["empty"].append(key)
             if key in self.labels: N["doubled"].append(key)
             L = self.labels.setdefault(key, [])
             for o in f["labels"]:

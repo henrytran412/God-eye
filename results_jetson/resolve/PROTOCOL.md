@@ -96,10 +96,10 @@ One difference in use: our offline version normally learns the empty road from t
 - **A kind of label that no rule names** counts for nobody, as until now. Every such name is printed with its number.
 - **A scan without a label entry** cannot be scored and is left out. For every recording the scans, the labelled scans and the labels are printed.
 
-Two cases were left open by these rules. Scarlet's proposal, built in, and still to be confirmed by the lead:
+Two more, accepted on 1 January 2027, 09:40, before any label of the test was opened:
 
-- **Two different vehicles with the same number in one scan** both count. The second one gets a number of its own. Without this the evaluator stops.
-- **An entry without a list of labels** is treated like a missing entry. An empty list means that the scan was labelled and holds nothing.
+- **Two different vehicles with the same number in one scan** both count. The second one gets a number of its own. Without this the evaluator stops. Each case is counted and printed.
+- **An entry without a list of labels** is treated like a missing entry. An empty list means that the scan was labelled and holds nothing. Both are counted and printed with recording and scan, so that nobody can mistake one for the other.
 
 ### Why these rules
 
