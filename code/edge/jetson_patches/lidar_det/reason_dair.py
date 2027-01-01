@@ -1,5 +1,5 @@
 """Do TUMTraf's fewer points, darker points and other camera scale explain why the unchanged detector fails there?
-DAIR-V2X-I TRAINING sweeps get these properties one by one and together. Source labels, no target. Rule: results_jetson/brightness/TUMTRAF_REASON.md
+DAIR-V2X-I sweeps (training, then validation) get these properties one by one and together. Source labels, no target. Rule: results_jetson/brightness/TUMTRAF_REASON.md
 
   on the Jetson, in the container, from the V2XFusion folder, after bright_dair.py frames (same OUT):
   python3 reason_dair.py look OUT config.yaml                  does the shrunk picture fit its camera matrix? Stops if not

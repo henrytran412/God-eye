@@ -3,7 +3,7 @@
 The brightness is multiplied by a factor before anything else sees it. Rule, factors and expectation: results_jetson/brightness/DAIR_TEST.md
 
   on the Jetson, in the container, from the V2XFusion folder:
-  python3 bright_dair.py frames DAIR OUT                                  600 sweeps, evenly spaced, with their labels
+  python3 bright_dair.py frames DAIR OUT [val]                            600 sweeps, evenly spaced, with their labels
   python3 bright_dair.py pillars DAIR OUT weights.pth                     PointPillars, all factors
   python3 bright_dair.py v2x OUT config.yaml weights.pth FACTOR           the unchanged detector, one factor
   anywhere, from code/edge:
@@ -24,13 +24,13 @@ def chosen(names, n=SWEEPS):
     return [names[i] for i in np.linspace(0, len(names)-1, n).astype(int)]
 
 
-def frames(dair, out):
+def frames(dair, out, split="train"):
     import mmcv
     out.mkdir(parents=True, exist_ok=True)
     name = lambda info: Path(info["lidar_infos"]["LIDAR_TOP"]["filename"]).stem
-    train = set(json.loads((dair/"split_data.json").read_text())["train"])
-    infos = {name(i): i for i in mmcv.load(str(dair/"dair_12hz_infos_train.pkl"))}
-    assert set(infos) <= train, "only training sweeps"
+    allowed = set(json.loads((dair/"split_data.json").read_text())[split])
+    infos = {name(i): i for i in mmcv.load(str(dair/f"dair_12hz_infos_{split}.pkl"))}
+    assert set(infos) <= allowed, f"only sweeps of the {split} split"
     use = chosen(sorted(infos))
     mmcv.dump([infos[f] for f in use], str(out/"infos.pkl"))
     mast = {Path(r["pointcloud_path"]).stem: r["intersection_loc"] for r in json.loads((dair/"data_info.json").read_text())}
@@ -170,7 +170,7 @@ if __name__ == "__main__":
     if what in ("", "score"):
         sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     if what == "frames":
-        frames(Path(a[0]), Path(a[1]))
+        frames(Path(a[0]), Path(a[1]), *a[2:])
     elif what == "pillars":
         pillars(a[0], Path(a[1]), a[2])
     elif what == "v2x":

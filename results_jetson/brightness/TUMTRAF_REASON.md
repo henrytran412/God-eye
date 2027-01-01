@@ -90,3 +90,9 @@ Every loss is smaller than I expected: thinning -1 (expected -5), camera scale -
 
 - The same runs on DAIR's validation sweeps. They would show how much the training sweeps hide. About 31 minutes on the Jetson.
 - Each pair of two properties.
+
+# The same runs on DAIR's validation sweeps
+
+**Added on 1 January 2027, 13:35 PST, before the first of these jobs.** The rule "training sweeps only" was there so that nothing is chosen on validation data. Here nothing is chosen: the same runs, the same reading rule and the same words, only to see how much the training sweeps hide. 600 validation sweeps, evenly spaced. Both shares are reported side by side, and the one from the training sweeps stays the first. The check of the shrunk picture is made again on these sweeps.
+
+---
