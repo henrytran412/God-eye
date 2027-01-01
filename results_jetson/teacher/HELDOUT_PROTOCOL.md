@@ -31,7 +31,7 @@
 
 **What the test cannot say.** It is 54 seconds of one evening, with about 30 cars, at the same junction. It says nothing about the night, rain or other places. A second junction (RESOLVE) has its own test.
 
-**What you decide:** [yes or no, and five blanks](#what-the-user-decides).
+**What you decide:** [yes or no, and six blanks](#what-the-user-decides).
 
 ---
 
