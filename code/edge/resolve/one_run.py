@@ -9,7 +9,8 @@ The run folder holds cam4/ and cam2/, each with data/ (site.json and frame_index
 SCORING_STARTED is the marker. It names the hash list, and from then on no other boxes are accepted. All tables are made before the first
 number is drawn, and nothing of the result is shown before all of it is there. Every finished part is a file of its own, whole or not at all:
 after a power cut or a crash the same command goes on. If the scoring itself must be repaired, `score --repaired` needs REPAIR.md (what, and
-which second agent and user agreed), allows changes to the scorer only, and is refused as soon as one result exists.
+which second agent and user agreed) and allows changes to the scorer only. Then everything is worked out again from the same boxes, and every
+difference to a part that was finished before stands at the top of the result. Once the result is printed, nothing may be repaired.
 """
 import hashlib
 import json
@@ -30,7 +31,7 @@ from card import sha
 from choose import chosen
 from data import at, stamp
 
-EDGE = pathlib.Path(__file__).resolve().parents[1]; CAMERAS = (4, 2); DRAWS = int(os.environ.get("DRAWS", 10000))
+EDGE = pathlib.Path(__file__).resolve().parents[1]; CAMERAS = (4, 2); DRAWS = 10000
 G = "/home/sjsujetson/godeye"; WEIGHTS = os.environ.get("WEIGHTS", f"{G}/ptq_dair_calibrated.pth {G}/weights/yolo11m.pt {G}/exp/t4/pointpillars.pth").split()
 CODE = ("resolve/*", "evaluate/*.py", "evaluate_checked/*.py", "jetson_patches/final/*", "jetson_patches/final/inputs/*", "jetson_patches/lidar_det/*", "jetson_patches/eval_repair.py", "jetson_patches/one_time/around.txt")
 SETUP = lambda k: ("calibration.json", "clock.json", "catalogue.json", "brightness.json", f"pipeline_cam{k}/road.pkl", f"pipeline_cam{k}/bg.npz")
@@ -54,6 +55,27 @@ def frozen(D):
     return "".join(f"{sha(p)}  {n}\n" for p, n in sorted(F, key=lambda x: x[1])) + f"{(D.root / 'HSQJN_3.json').stat().st_size:064d}  labels, only the size of the file\n"
 
 
+def names(text): return {l[66:]: l[:64] for l in text.splitlines()}
+
+
+def wanted(k, F, data):
+    """What camera k's boxes must have been made with, {name: hash}: the files named by site.sh, those named by ours.sh, and what final_both.sh itself
+    writes down in every recording (the code, maps and weights in its work folder, and the code around ours). F: the frozen list."""
+    code = {"/".join(n.split("/")[-2:]): h for n, h in F.items() if n.startswith("code/")}; W = {n: h for n, h in F.items() if n.startswith("weights/")}; site = json.load(open(data / "site.json")); road, way = F[f"set-up/pipeline_cam{k}/road.pkl"], F[f"set-up/directions/cam{k}.pkl"]
+    pick = lambda *ends: {n: h for n, h in code.items() if any(n.startswith(a) and n.endswith(b) for a, b in ends)}; both = {"data/site.json": sha(data / "site.json"), "data/frame_index.json": sha(data / "frame_index.json"), "data/road.pkl": road, **pick(("final/", ".py"), ("lidar_det/", ".py"), ("jetson_patches/eval_repair.py", ""), ("resolve/same_inputs.sh", ""))}
+    other = {**both, **pick(("resolve/resolve.yaml", ""), ("resolve/as_shipped.py", ""), ("resolve/site.sh", "")), **{n: h for n, h in W.items() if "yolo" not in n}}
+    ours = {**both, **pick(("final/", ".sh"), ("final/RANK", ""), ("inputs/", ""), ("lidar_det/", ".json"), ("resolve/ours.sh", "")), **W, "data/bg.pkl": site.get("maps", {}).get("bg.pkl"), f"directions/cam{k}.pkl": way}
+    around = names((EDGE / "jetson_patches/one_time/around.txt").read_text()); own = lambda n: "code/" + n.split("/", 1)[1]
+    used = {**{own(n): h for n, h in pick(("final/", ".py"), ("final/RANK", "")).items()}, "code/eval_repair.py": code["jetson_patches/eval_repair.py"], **{f"code/{n}": code[f"lidar_det/{n}"] for n in ("detect.py", "pointpillars.py", "refit.py")}, **{f"code/inputs/{n}": code[f"inputs/{n}"] for n in ("size_virtuallidar.json", "clip_virtuallidar.json")},
+            "code/inputs/source_score.json": code["lidar_det/source_score.json"], "code/inputs/road_s03b.pkl": road, "code/inputs/places.pkl": way, "code/inputs/background.pkl": ours["data/bg.pkl"], **{f"code/{n}": h for n, h in W.items()}, **around}
+    return {n: (ours, used) if n == "ours" else (other, around) for n in S.NAMES}
+
+
+def unlike(have, want):
+    """How two {name: hash} differ, in words"""
+    return [f"{t}: {', '.join(v[:6])}{' and more' if len(v) > 6 else ''}" for t, v in (("missing", sorted(want.keys() - have.keys())), ("not expected", sorted(have.keys() - want.keys())), ("another file", sorted(n for n in want.keys() & have.keys() if want[n] != have[n]))) if v]
+
+
 def rows(path):
     """[(frame, boxes, scores, classes)] as they stand in the file, broken numbers included"""
     from evaluate import records
@@ -62,9 +84,9 @@ def rows(path):
     return [(q["metas"]["token"].rsplit("/", 1)[-1][:6], np.array([b[:7] for b in get(q["boxes_3d"].tensor)], float).reshape(-1, 7), np.array(get(q["scores_3d"]), float), np.array(get(q["labels_3d"]))) for q in R]
 
 
-def camera(D, C, run, k, known, bad, ask):
-    """One camera's folder, without a label: (Site, {system: boxes}, files for the hash list). known: every hash of the frozen list. What is
-    wrong goes to bad, what a person must decide to ask."""
+def camera(D, C, run, k, F, bad, ask):
+    """One camera's folder, without a label: (Site, {system: boxes}, files for the hash list). F: the frozen list. What is wrong goes
+    to bad, what a person must decide to ask."""
     b = run / f"cam{k}"; no = lambda t: bad.append(f"camera {k}: {t}"); files = [b / "data/site.json", b / "data/frame_index.json"]
     if gone := [str(p) for p in files + [b / f"{n}.pkl{e}" for n in S.NAMES for e in ("", ".json")] if not p.is_file()]: no("not there: " + ", ".join(gone)); return None
     site = json.load(open(files[0])); now = {n: sha(D.work / n) for n in SETUP(k)}; index = [x for x in json.load(open(files[1])) if x]
@@ -76,11 +98,13 @@ def camera(D, C, run, k, known, bad, ask):
     if sum(a != c for a, c in zip(recs, recs[1:])) != len(order) - 1: no("a recording is split or stands twice in the index")
     if len({x["frame"] for x in index}) != len(index): no("a frame number stands twice in the index")
     if fast := [r for r in order if min(np.diff(t[r]), default=1) < .075]: no(f"more than ten scans a second, or out of order: {fast}")
-    runs, seen, commits = {}, {}, set()
+    runs, seen, commits, must = {}, {}, set(), wanted(k, F, b / "data"); role = lambda q: (lambda p: f"weights/{p[-1]}" if f"weights/{p[-1]}" in F else "/".join(p[-2:]))(q.replace("\\", "/").split("/"))
     for n in S.NAMES:
         p = b / f"{n}.pkl"; files += [p, pathlib.Path(f"{p}.json")]; c = json.load(open(files[-1])); h = sha(p); commits.add(c.get("commit")); fit = dict(system=n, camera=k, recordings=order, setup=now, index=sha(b / "data/frame_index.json"), boxes=h)
         if d := [f"{x} ({c.get(x)})" if x in ("system", "camera") else x for x in fit if c.get(x) != fit[x]]: no(f"the card of {n} does not fit: {', '.join(d)}")
-        if d := [q.replace("\\", "/").rsplit("/", 1)[-1] for a, q in c.get("inputs", [["", "no inputs"]]) if a not in known and not q.endswith(("site.json", "frame_index.json", "bg.pkl"))]: no(f"{n} was made with other code or files than the frozen ones: {', '.join(d)}")          # the first two are checked above, bg.pkl is bg.npz in the board's own format
+        for t, have, want in (("its list of inputs", {role(q): a for a, q in c.get("inputs", [])}, must[n][0]), ("what was really used", c.get("used", {}), must[n][1])):
+            if d := unlike(have, want): no(f"{n}, {t} is not the frozen one. {'; '.join(d)}")
+        if n == "ours" and c.get("manifests") != len(order): no(f"ours: {c.get('manifests')} recordings on the card, not {len(order)}")
         if h in seen: no(f"{n} and {seen[h]} are the same file")
         seen[h] = n
         try: R = rows(p)
@@ -99,8 +123,8 @@ def camera(D, C, run, k, known, bad, ask):
 
 def checked(D, C, run):
     """Both cameras, or the end. Returns what camera() returns, the hash list and the commit."""
-    F = run / "FROZEN.sha256"; F.is_file() or die(f"no {F.name} in {run}"); bad, ask, known = [], [], {l[:64] for l in F.read_text().splitlines()}          # the boxes must come from the frozen code, also after a repair of the scorer
-    X = {k: camera(D, C, run, k, known, bad, ask) for k in CAMERAS}
+    F = run / "FROZEN.sha256"; F.is_file() or die(f"no {F.name} in {run}"); bad, ask, F = [], [], names(F.read_text())          # the boxes must come from the frozen code, also after a repair of the scorer
+    X = {k: camera(D, C, run, k, F, bad, ask) for k in CAMERAS}
     if bad: die(*bad)
     if ask and not ((run / "GO_ON.md").exists() and (run / "GO_ON.md").read_text().strip()): die(*ask, "The user decides. If this is right: write who agreed, when and why into GO_ON.md")
     commit = {json.load(open(run / f"cam{k}/{n}.pkl.json"))["commit"] for k in CAMERAS for n in S.NAMES}; len(commit) == 1 or die("the two cameras' boxes come from different commits")
@@ -127,6 +151,19 @@ def head(D, C, X):
         for r in chosen(C, "test"): q = [S.scan(x) for x in site.index if x["recording"] == r]; a = [site.labels[r, s] for s in q if (r, s) in site.labels]; L.append(f"| {r[8:]} | {light[r]} | {len(set(D.names(r, 'ouster128')) & set(D.names(r, 'ouster128b')))} | {len(q)} | {len(a)} | {sum(map(len, a))} |")
         L.append("")
     return L
+
+
+def far(a, b, p=""):
+    """[(where, before, after)]: everything in which two results differ"""
+    if isinstance(a, dict) and isinstance(b, dict): return [x for k in {**a, **b} for x in far(a.get(k), b.get(k), f"{p}/{k}")]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b): return [x for i, (u, v) in enumerate(zip(a, b)) for x in far(u, v, f"{p}/{i}")]
+    return [] if a == b or a != a and b != b else [(p, a, b)]
+
+
+def changed(news):
+    """After a repair: every difference to the parts that were finished before it"""
+    if not news: return []
+    L = [f"- {d}, {n}, {p[1:]}: {a} before, {b} after" for d, n, v in news for p, a, b in v]; return [f"### The scorer was repaired after {len(news)} parts were finished, see REPAIR.md", "", f"Everything was worked out again. {sum(not v for _, _, v in news)} of these parts are the same to the last digit. Differences: {len(L)}.", *L, ""]
 
 
 def text(res):
@@ -158,19 +195,20 @@ def main(root, run, mode, *more):
         print(t, flush=True)
     if mode == "check":
         if mark.exists(): die("the scoring has started, no boxes are checked in any more")
-        import fast; fast.test(); X, H, commit = checked(D, C, run); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
+        X, H, commit = checked(D, C, run); import fast; fast.test(); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
     # --- what must be there before a label is read
     if out.exists(): die("already scored, see RESULT.md")
     for n in ("PROTOCOL.md", "APPROVED", "FROZEN.sha256", "PREDICTIONS.sha256"): (run / n).is_file() or die(f"no {n} in {run}")
     P = (run / "PROTOCOL.md").read_text(encoding="utf-8"); "____" not in P or die("the protocol still has blanks"); (run / "APPROVED").read_text()[:64] == sha(run / "PROTOCOL.md") or die("APPROVED does not hold this protocol's SHA-256")
     for n in ("FROZEN.sha256", "PREDICTIONS.sha256"): sha(run / n) in P or die(f"the protocol does not hold the SHA-256 of this {n}")
-    repaired = run / "FROZEN_repaired.sha256"; names = lambda t: {l[66:]: l[:64] for l in t.splitlines()}; old, now = names((repaired if repaired.exists() else run / "FROZEN.sha256").read_text()), frozen(D); new = names(now)
+    repaired = run / "FROZEN_repaired.sha256"; old, now = names((repaired if repaired.exists() else run / "FROZEN.sha256").read_text()), frozen(D); new = names(now)
     diff = sorted(n for n in old.keys() | new.keys() if old.get(n) != new.get(n))
     if fixed:
         mark.exists() or die("--repaired is for a crash after the marker"); (run / "REPAIR.md").is_file() and (run / "REPAIR.md").read_text().strip() or die("no REPAIR.md: what was changed, and which second agent and user agreed")
-        if parts.exists() and any(parts.glob("*.json")): die("there is a result already, so nothing may be repaired any more")
         if no := [n for n in diff if not SCORER.fullmatch(n)]: die("after the marker only the scorer may be repaired, not:", *no)
-        log(f"REPAIRED, see REPAIR.md: {' '.join(diff)}"); [p.unlink() for p in tables.glob("*")]; put(repaired, now)          # tables of the old scorer go; from now on this list counts
+        log(f"REPAIRED, see REPAIR.md: {' '.join(diff)}"); [p.unlink() for p in tables.glob("*")]          # made by the old scorer
+        if done := sorted(parts.glob("*.json")): kept = run / f"before_repair_{len(list(run.glob('before_repair_*'))) + 1}"; kept.mkdir(); [os.replace(p, kept / p.name) for p in done]; log(f"{len(done)} finished parts are kept in {kept.name}. Nothing of them was printed. Everything is worked out again")
+        put(repaired, now)                                               # from now on this list counts
     elif diff: die("something differs from the frozen list:", *diff)
     X, H, commit = checked(D, C, run); H == (run / "PREDICTIONS.sha256").read_text() or die("the boxes are not the ones that were hashed"); commit in P or die(f"the boxes come from commit {commit}, and the protocol does not name it"); h = hashlib.sha256(H.encode()).hexdigest()
     # --- the marker: whole and on the disk, or not there. Whoever comes second finds it
@@ -189,7 +227,8 @@ def main(root, run, mode, *more):
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex:
         for w in sorted({w for v in ex.map(draw, todo) for w in v}): log("warning: " + w)
     res = {k: {key: json.load(open(O)) for q, key, _, O, _ in J if q == k} for k in CAMERAS}; res = {k: {n: v for n, v in R.items() if v} for k, R in res.items()}; put(run / "RESULT.json", json.dumps(res, indent=1))
-    put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
+    where = {O.name: f"camera {k}, {key}" for k, key, _, O, _ in J}; news = [(p.parent.name, where[p.name], far(json.load(open(p)), json.load(open(parts / p.name)))) for p in sorted(run.glob("before_repair_*/*.json"))]
+    put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *changed(news), *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

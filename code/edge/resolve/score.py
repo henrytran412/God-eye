@@ -63,8 +63,10 @@ def trouble(o):
     if not isinstance(o.get("label"), str) or not o["label"].strip(): return "no kind"
     p = o.get("points")
     if not isinstance(p, list) or len(p) < 9: return "no box"
-    if not all(type(v) in (int, float) and math.isfinite(v) for v in p[:9]): return "a broken number in the box"
-    if min(p[6:9]) <= 0: return "a side of length 0 or less"
+    try: p = [float(v) if type(v) in (int, float) else math.nan for v in p[:9]]
+    except OverflowError: p = [math.nan]
+    if not all(map(math.isfinite, p)): return "a broken number in the box"
+    if min(p[6:9]) < .01: return "a side shorter than 1 cm"
     return "no number" if o.get("id") is None else None
 
 
@@ -89,10 +91,10 @@ class Site:
                 if isinstance(o, dict) and o.get("drawType") not in (None, "box3d"): continue          # the same box drawn in a picture
                 why = trouble(o)
                 if why: N["unusable"].append((*key, str(o.get("label")) if isinstance(o, dict) else "", str(o.get("id")) if isinstance(o, dict) else "", why)); continue
-                me = str(o["id"]); thing = kind(o), tuple(o["points"][:9])
+                me = str(o["id"]).replace("\0", ""); thing = kind(o), tuple(map(float, o["points"][:9]))
                 if thing in used[key, me]: continue                                                     # the same object again: once is enough
                 used[key, me].append(thing); N["kinds"][thing[0]] += 1
-                if len(used[key, me]) > 1: N["shared"].append((*key, me)); o = dict(o, id=f"{me}#{len(used[key, me])}")          # two vehicles, one number: both count
+                if len(used[key, me]) > 1: N["shared"].append((*key, me)); o = dict(o, id=f"{me}\0{len(used[key, me])}")          # two vehicles, one number: both count. No label can have such a name
                 L.append(o)
         N["nameless"] = len(nameless)
 
@@ -191,7 +193,7 @@ def drawn(R, T, days, draws=10000):
     res, D = dict(R), {name: paired_all(T, PAIRS, groups(T["ours"].keys, of), draws) for name, of in (("recordings", {r: r for r in days}), ("days", days))}
     for a, b in PAIRS:
         for name in D: res[f"{a} minus {b}, {name} drawn"] = D[name][a, b]
-    res["slow way"] = {name: v["slow"] for name, v in D.items() if v.get("slow")}          # {how drawn: {system: why fast.py did not trust itself}}
+    res["slow way"] = {name: v["slow"] for name, v in D.items() if v["slow"]}          # {how drawn: {system: why fast.py did not trust itself}}
     res["marks"] = marks(res); return res
 
 

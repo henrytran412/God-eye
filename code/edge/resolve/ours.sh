@@ -1,10 +1,12 @@
 #!/bin/bash
 # The frozen version on a folder written by convert.py: each recording alone, by final/alone.sh (PROTOCOL.md, section 10). Inside the container.
-#   C=converted folder PLACES=cam4.pkl OUT=folder bash ours.sh        needs PTQ, YOLO and PILLARS
+#   C=converted folder PLACES=cam4.pkl OUT=folder bash ours.sh        needs PTQ, YOLO, PILLARS and IMAGE (docker image inspect)
 # A recording that is finished is not made again, so the job can be stopped and started. At the end OUT/ours.pkl holds all of them in order.
 set -euo pipefail
+unset ROAD CALIB SEED LIDAR MANIFEST UNTIL RESUME SITE LIDARS NORTH FINAL_HELDOUT          # switches of alone.sh and final_both.sh: here the folder decides, not the environment
+: "${PLACES:?the map of driving directions is a part of the version}" "${IMAGE:?the container image, for the list of the code around ours}"
 H=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$H")/jetson_patches; mkdir -p "$OUT"; OUT=$(realpath "$OUT"); N=(); . "$H/same_inputs.sh"
-same_inputs "$OUT" "$C"/{site.json,frame_index.json,road.pkl,bg.pkl} "$J"/final/{*.py,*.sh,RANK,inputs/*} "$J"/lidar_det/*.{py,json} "$J/eval_repair.py" "$PTQ" "$YOLO" "$PILLARS" ${PLACES:+"$PLACES"}
+same_inputs "$OUT" "$C"/{site.json,frame_index.json,road.pkl,bg.pkl} "$J"/final/{*.py,*.sh,RANK,inputs/*} "$J"/lidar_det/*.{py,json} "$J/eval_repair.py" "$PTQ" "$YOLO" "$PILLARS" "$PLACES" "$H"/{ours,same_inputs}.sh
 while read -r a b; do
   f=$OUT/${a}_$b.pkl; N+=("$f"); [ ! -e "$f" ] || continue; [ ! -e "$f.work" ] || rm -r "${f:?}.work"
   SITE=$C/site.json OUT=$OUT bash "$J/final/alone.sh" "$a" "$b"

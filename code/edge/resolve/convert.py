@@ -86,7 +86,8 @@ def main(root, out, k, recs):
     (out / "frame_index.json").write_text(json.dumps(index)); (out / "data_info.json").write_text(json.dumps(info)); (out / "tumtraf-split-data.json").write_text(json.dumps(dict(train=[], val=[x["frame"] for x in index if x], test=[])))
     maps = D.work / f"pipeline_cam{k}"; (out / "road.pkl").write_bytes((maps / "road.pkl").read_bytes()); z = np.load(maps / "bg.npz"); one = dict(size=float(z["size"]), keys=z["keys"]); pickle.dump({f"{m:03d}": one for m in range(len(recs))}, open(out / "bg.pkl", "wb"))
     (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[first, n], picture=[1920, 1080], brightness_factor=factor,
-        setup={str(p.relative_to(D.work).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest() for p in (*(D.work / f"{n}.json" for n in ("calibration", "clock", "brightness", "catalogue")), maps / "road.pkl", maps / "bg.npz")}), indent=1))          # which set-up these files were made with
+        setup={str(p.relative_to(D.work).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest() for p in (*(D.work / f"{n}.json" for n in ("calibration", "clock", "brightness", "catalogue")), maps / "road.pkl", maps / "bg.npz")},
+        maps={n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("road.pkl", "bg.pkl")}), indent=1))          # which set-up these files were made with, and the two maps as they lie here
 
 
 if __name__ == "__main__":
