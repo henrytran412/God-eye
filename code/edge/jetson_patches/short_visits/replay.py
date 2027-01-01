@@ -83,8 +83,20 @@ def steady(full=10):
     return rule
 
 
+def self_test():
+    """assemble.steady on made-up visits of 101 frames in a recording of 30 s"""
+    from assemble import steady as S
+    def f(first=0, lost=(), drive=0., conf=.4, n=101):
+        ok = ~np.isin(np.arange(n), lost); tr = dict(frames=np.arange(first, first + n), state=np.c_[np.arange(n) * drive, np.zeros((n, 3))]); return round(float(S(conf, tr, ok, .1 * tr["frames"], 0, 30, 10)), 4)
+    assert f() == f(first=199) == .64 and f(first=100) == .4, "cut at either end counts twice after 10 s, a whole visit stays"
+    assert f(drive=.5) == .4 and f(lost=[50]) == .4 and f(lost=[50, 51]) == .4, "a moving car stays, one gap takes 10 s away"
+    assert f(n=51) == round(1 - .6 ** 1.5, 4) and abs(f(n=201, lost=[50]) - .64) < 1e-9 and f(conf=1.2) == 1, "half the time counts half, 20 s forgive one gap"
+    print("replay.py ok")
+
+
 if __name__ == "__main__":
     laptop_window.libraries()
+    if len(sys.argv) == 1: self_test()
     for p in sys.argv[1:]:
         W = Window(p); S = W.score(mean); worst = 0; n = 0          # proof: today's rule gives the stored boxes
         for f, (b, l) in enumerate(W.stored):
