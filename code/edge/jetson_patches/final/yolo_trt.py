@@ -26,6 +26,7 @@ def export(weights, out):
 class Yolo:
     def __init__(self, path):
         import tensorrt as trt
+        cv2.setNumThreads(4)                                # shrinking the picture on one core takes 6 ms
         self.engine = trt.Runtime(trt.Logger(trt.Logger.ERROR)).deserialize_cuda_engine(open(path, "rb").read())
         self.run = self.engine.create_execution_context()
         self.x, self.raw, self.cls = (torch.empty(q, device="cuda") for q in ((1, 3, H, W), (1, 64, 5460), (1, 80, 5460)))
@@ -49,8 +50,9 @@ class Yolo:
         im = np.full((H, W, 3), 114, np.uint8); im[top:top + nh, left:left + nw] = cv2.resize(bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
         self.x.copy_(torch.from_numpy(im).cuda().flip(2).permute(2, 0, 1)[None].float() / 255)
         assert self.run.execute_async_v3(torch.cuda.current_stream().cuda_stream), "TensorRT failed"
-        d = non_max_suppression(self.decode(), conf, 0.7, classes=list(classes), max_det=300)[0]
-        return torch.cat([scale_boxes((H, W), d[:, :4], (h, w)), d[:, 4:6]], 1).cpu().numpy().astype(float).tolist()
+        d = self.decode(); d = d[:, :, d[0, 4:].amax(0) > conf].cpu()                 # the same candidates non_max_suppression would take; for so few the CPU is faster
+        d = non_max_suppression(d, conf, 0.7, classes=list(classes), max_det=300)[0]
+        return torch.cat([scale_boxes((H, W), d[:, :4], (h, w)), d[:, 4:6]], 1).numpy().astype(float).tolist()
 
 
 def main(engine, config, stored, keep=0.3, vehicles=(2, 3, 5, 7)):
