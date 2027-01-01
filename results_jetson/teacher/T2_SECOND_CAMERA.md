@@ -24,7 +24,9 @@ Development recordings only (frames 540–2159). No training. No label was used 
 | **One limit**, main scoring | 0.36 / 0.36 | 35.0 | **39.6** | 28.9 → 39.0 |
 | **One limit**, second scoring | 0.41 / 0.45 | 35.0 | **38.0** | 28.9 → 34.4 |
 
-By the lead's count, in the second scoring, the LiDAR detector of T4b reaches 64 with one limit, and both together 68.
+Without the waiting car, one limit gives 50.6 → 55.3 in the main scoring.
+
+By the lead's count, the LiDAR detector of T4b reaches 65.8 with one limit in the main scoring. In the second scoring it reaches 64, and both together 68.
 
 **The reason:** only 45 of the 589 added night boxes score above 0.45. What this camera adds at one limit is mainly car 32d8: 33 of its 38 sweeps in the main scoring, 31 in the second. Neither t1_both nor T4b finds it at one limit. The next combined version takes this camera's boxes only if they hold at least five points.
 
@@ -82,7 +84,7 @@ The drop by day comes from the day choosing its own limit. With one limit for da
 
 ## Which cars
 
-Each recording's own limit. Labels that change their ID on the same car are joined: same size to 1 cm, same place, less than 0.35 s apart. This happens once at night and three times by day.
+Each recording's own limit. Labels that change their ID on the same car are joined with [`same_car.py`](../../code/edge/evaluate_checked/same_car.py). This happens once at night and six times by day.
 
 | Night car | Sweeps found before | Now | Labelled sweeps |
 |---|---:|---:|---:|
@@ -95,8 +97,8 @@ Each recording's own limit. Labels that change their ID on the same car are join
 
 - **Lost at night:** none.
 - **New by day:** d861, 041f, 63d3, 2066 and fa14. In the second scoring only 041f, 2066 and fa14.
-- **Lost by day:** none in the main scoring. In the second one, bcd3, ac0b, 1871, 8cb4, 9534 and f301 drop to zero, and cec2 falls from 440 to 25 sweeps. c68d loses 6 and e4d8 loses 2. Their boxes did not change. The extra false alarms use up the allowed one per frame before these low-scored cars are reached.
-- **Every car counted equally, share of views found:** night 29.2 → 52.5; day 57.4 → 68.2, or 55.4 → 51.3 in the second scoring.
+- **Lost by day:** none in the main scoring. In the second one, bcd3, ac0b, 1871, 9534 and f301 (also labelled 8cb4) drop to zero, and cec2 falls from 440 to 25 sweeps. c68d loses 6 and e4d8 loses 2. Their boxes did not change. The extra false alarms use up the allowed one per frame before these low-scored cars are reached.
+- **Every car counted equally, share of views found:** night 29.2 → 52.5; day 55.6 → 66.9, or 53.5 → 50.8 in the second scoring.
 - **Without the biggest night cars:** +8.0 without 7c97, +3.5 without 32d8 as well.
 
 ## Calibration
