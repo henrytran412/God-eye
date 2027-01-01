@@ -3,7 +3,8 @@
 #   C=converted folder  F=final/  L=lidar_det/ (with pointpillars.pth and source_score.json)  E=eval_repair.py  W=work folder  bash site.sh
 # All of them look at single frames, so it does not matter which recordings are in the folder.
 set -eu
-H=$(cd "$(dirname "$0")" && pwd); CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/resolve.yaml; PTQ=${PTQ:-/home/sjsujetson/godeye/ptq_dair_calibrated.pth}; mkdir -p "$W"
+H=$(cd "$(dirname "$0")" && pwd); CFG=configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/resolve_run.yaml; PTQ=${PTQ:-/home/sjsujetson/godeye/ptq_dair_calibrated.pth}; mkdir -p "$W"
+[ "$(grep -c /resolve-work/converted "$H/resolve.yaml")" = 2 ] && sed "s#/home/sjsujetson/data/resolve-work/converted#$C#" "$H/resolve.yaml" > "$CFG"          # the folder of this run, never the one of another camera
 export PYTHONPATH=$F:$L:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1 LIDARS=both NORTH=$C/north OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
 read -r FROM TO UNDO < <(python3 -c "import json; s = json.load(open('$C/site.json')); print(*s['frames'], 1 / s['brightness_factor'])")
 make(){ local f=$W/$1.pkl t=$W/part.$1.pkl n=$2; shift 2; [ -e "$f" ] || { echo "== $n $(date +%T)"; python3 -W ignore "$@" --out "$t"; mv "$t" "$f"; }; }          # mmcv.dump wants the ending .pkl
