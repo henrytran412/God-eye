@@ -85,6 +85,18 @@ def delayed(tr, P, lo, times, a, out):
         out[lo + tr["frames"][k]].append(np.r_[R[k, :2] if a.own_xy else X[k, :2], R[k, 2], np.median(R[s, 3:6], 0), yaw, 0, 0, conf, kind])
 
 
+def steady(conf, tr, ok, t, start, end, full):
+    """The score of a car that waits while the recording begins or ends. A visit's score is the mean of its views. That is fair if the
+    whole visit was seen. Here only the waiting was, from one spot, so its views all repeat one look at the car. Steady sight is then
+    evidence of its own: after `full` seconds it counts as a second, independent look, as in fuse(); shorter sight counts in part.
+    Every gap takes `full` seconds away, because a box that comes and goes is at the limit of what can be seen, however long it waits."""
+    f = np.where(ok)[0]; a, b = t[f[0]], t[f[-1]]
+    if (a - start >= 1 and end - b >= 1) or not geom.is_still(tr):                       # 1 s: the tracker's longest gap
+        return conf
+    gaps = (np.diff(tr["frames"][f]) > 1).sum()
+    return 1 - (1 - min(conf, 1)) ** (1 + min(1, max(0, (b - a) / full - gaps)))
+
+
 def tracked(props, times, a):
     out = [[] for _ in props]
     for lo, hi in a.seq:
@@ -110,6 +122,8 @@ def tracked(props, times, a):
                 fast = np.hypot(*tr["state"][:, 2:].T).max() > 3.0
                 conf = a.lidar_conf if fast and ok.sum() >= 10 else 0.05
             t = times[lo + tr["frames"]]
+            if getattr(a, "steady", 0):
+                conf = steady(conf, tr, ok, t, times[lo], times[lo + len(P) - 1], a.steady)
             z = np.interp(t, t[ok], R[ok, 2])
             kind = np.bincount(R[ok, 17].astype(int), weights=w[ok]).argmax()
             fill = geom.fillable(ok, t, a.fill)
@@ -142,6 +156,8 @@ def main() -> int:
     ap.add_argument("--gap-weight", type=float, default=0.7)
     ap.add_argument("--lidar-conf", type=float, default=0.5, help="confidence of a moving LiDAR-only track: "
                     "just above the evaluator's 0.45 cut, below most image-backed cars")
+    ap.add_argument("--steady", type=float, default=0, help="seconds of steady sight after which a waiting car's score counts "
+                    "twice, if the recording cuts its visit; 0: off")
     ap.add_argument("--fill", type=float, default=0.35, help="longest gap to fill, seconds; 0 fills none")
     a = ap.parse_args()
     d = pickle.load(open(a.props, "rb"))
