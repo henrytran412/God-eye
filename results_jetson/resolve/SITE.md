@@ -198,7 +198,7 @@ Version 11 is T4b with two changes of the set-up: a repaired road map and a map 
 - `directions.sh` runs our program on them in 13 pieces and stops before any final box is made. Then `final/places.py` takes the driving cars. Same code and constants as at TUMTraf.
 - It writes down the hashes of the code and the set-up files first, and refuses to go on if one of them changes.
 - Only the map is used. Nobody counts or looks at our boxes there.
-- **The list of hashes was committed before the first piece was made:** [`DIRECTIONS.sha256`](DIRECTIONS.sha256), 1 January 2027, code of commit 3fa3f6f. Every piece is refused if one of them has changed.
+- **The list of hashes was committed before the first piece was made:** [`DIRECTIONS.sha256`](DIRECTIONS.sha256), 1 January 2027, code of commit a2226ca. Every piece is refused if one of them has changed.
 
 **Would it be good enough?** Checked without any box of ours, with the LiDAR tracks of moving cars from the clock step. Learned from one half of the days, asked about the cars of the other half, and the other way round. Only the 139 recordings. Cars count within 50 m and inside the picture:
 
