@@ -44,10 +44,24 @@ cd code/edge && python -m tables --parts --out <folder> --keep <folder outside G
 
 `PART=nothing` is the control. It must give exactly version 11, and the script stops if it does not. Each part is one job of about 10 to 20 minutes.
 
-## Tested
+## Tested (1 January), without any score
 
-- **Every row's change** was made on a copy of version 11's code and touches only the files it should.
-- The control and a trial of every row on 60 frames are in the queue. Until then this recipe has not run. The recipe for T4b, which it replaces, had passed both.
+- **The control is exact.** With nothing left out, the recipe gives version 11 again, bit for bit: 24, 1,033 and 563 frames with 482, 13,225 and 4,150 boxes of all classes.
+- **Every part runs.** Each ran on 60 day frames (1000-1059), made alone, and each changes all 60 frames:
+
+| 60 day frames | 2D boxes fitted to LiDAR points, of 379 | Detector cars | Of these, fitted | Cars in the end | Above 0.45 |
+|---|---:|---:|---:|---:|---:|
+| Nothing left out | 286 | 479 | 303 | 400 | 56 |
+| Without the second LiDAR | 234 | 404 | 254 | 413 | 54 |
+| Without tracking | 248 | 446 | 295 | 449 | 229 |
+| Without the calibration repair | 303 | 479 | 304 | 471 | 118 |
+| Without the road map | 237 | 548 | 284 | 444 | 114 |
+| Without the repair of the road map | 257 | 484 | 300 | 435 | 56 |
+| Without the driving directions | 286 | 479 | 303 | 398 | 56 |
+
+- These counts say nothing about right or wrong. Six seconds are short for the tracker, which probably keeps the scores of short tracks low. Without tracking that is gone, and more boxes lie above 0.45.
+- The row without the LiDAR detector's cars is only put together from version 11's stored steps: 1,620 frames.
+- **The time:** the control took 11 minutes for all frames. Two rows run the LiDAR detector again and need longer, which was not measured on all frames.
 
 ## Not checked
 
