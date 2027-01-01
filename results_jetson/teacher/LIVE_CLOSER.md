@@ -164,7 +164,7 @@ The rule was written before the first result: a repair had to help by day and at
 
 **Yes.** The recording was cut after frame t, and everything later was removed from the dataset, the 2D boxes, the detector's boxes and the north points. At 24 places no box up to t changed by more than 0.000004 (mark: 0.0001), and the number of boxes was the same. Ten places are by day and ten at night, as for version 10. The other four are the sweeps with a doubled time stamp (546, 562, 564 and 2135), where version 10 had used the next sweep. That no longer happens.
 
-The board and the laptop give exactly the same 10,641 cars. A first look at the time on the board: 159 ms per frame (median; 275 ms for the slowest 5%), without the two detectors. Most of this step is still plain Python. *(Later the same night it is in C: 18 ms, and 73 ms for the whole chain with both detectors. See [T8_SPEED.md](T8_SPEED.md).)*
+The board and the laptop give exactly the same 10,641 cars. A first look at the time on the board: 159 ms per frame (median; 275 ms for the slowest 5%), without the two detectors. Most of this step is still plain Python. *(Later the same night it is in C: 18 ms, and 74 ms for the whole chain with both detectors, for cars and without V2XFusion. See [T8_SPEED.md](T8_SPEED.md).)*
 
 Prepared beforehand, as in version 10: road and background maps from s02, the camera calibration, the alignment of the LiDARs, YOLO, the detector and its DAIR table. The directions of earlier drivers start empty with s02, so s03 knows 24 sweeps and s04 knows s02 and s03. A real roadside unit would have weeks.
 
