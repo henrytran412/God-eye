@@ -9,6 +9,9 @@ Three things differ from TUMTraf and are settled here:
   calibration  work/calibration.json (prepare.py): pose and focal length for this very recording, because the masts bend.
              ouster128 is put right against ouster128b before the two are joined; the shipped fused file is not used.
 
+The folder must be a new one: old files among new ones would go unnoticed. files.sha256 lists every file of it, and site.json holds the hash of that
+list, of the set-up and of the code that made it. ours.sh and site.sh check all of it before they start.
+
 The folder is complete for run_site.py: velodyne/ holds the camera's own LiDAR, north/ the other one (x y z brightness, as
 north_points.py writes it for TUMTraf), road.pkl and bg.pkl the maps of prepare.py, site.json what differs from TUMTraf.
 Brightness is multiplied by one factor for the place (bright.py), so that its median inside the picture is DAIR's.
@@ -26,6 +29,7 @@ import json
 import pathlib
 import pickle
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -62,7 +66,7 @@ def write_pcd(path, p):
 
 
 def main(root, out, k, recs):
-    D = at(root); out = pathlib.Path(out); clock, cal, C = (json.load(open(D.work / f"{n}.json")) for n in ("clock", "calibration", "catalogue")); first = LEARN + EACH * int(recs[0].partition(":")[2]) if recs[0].startswith("directions:") else FIRST; n, index, info = first, [None] * first, []
+    D = at(root); out = pathlib.Path(out); out.mkdir(parents=True); clock, cal, C = (json.load(open(D.work / f"{n}.json")) for n in ("clock", "calibration", "catalogue")); first = LEARN + EACH * int(recs[0].partition(":")[2]) if recs[0].startswith("directions:") else FIRST; n, index, info = first, [None] * first, []
     recs = [r for x in recs for r in (chosen(C, x) if x in ("day", "night", "test", "open") or x.startswith("directions:") else [x])]; assert 0 < len(recs) < 1000 and len(set(recs)) == len(recs), "no recording, or one twice"; own = OWN[k]; other = "ouster128" if own[-1] == "b" else "ouster128b"
     for d in ("image", "velodyne", "north", "calib/camera_intrinsic", "calib/virtuallidar_to_camera", "label/camera", "label/virtuallidar"): (out / d).mkdir(parents=True, exist_ok=True)
     V = view(root, k); factor = json.load(open(D.work / "brightness.json"))["factor"]
@@ -85,9 +89,11 @@ def main(root, out, k, recs):
     assert first == FIRST or n - first <= EACH, "a piece runs into the next one's numbers"
     (out / "frame_index.json").write_text(json.dumps(index)); (out / "data_info.json").write_text(json.dumps(info)); (out / "tumtraf-split-data.json").write_text(json.dumps(dict(train=[], val=[x["frame"] for x in index if x], test=[])))
     maps = D.work / f"pipeline_cam{k}"; (out / "road.pkl").write_bytes((maps / "road.pkl").read_bytes()); z = np.load(maps / "bg.npz"); one = dict(size=float(z["size"]), keys=z["keys"]); pickle.dump({f"{m:03d}": one for m in range(len(recs))}, open(out / "bg.pkl", "wb"))
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest(); F = sorted(p for p in out.rglob("*") if p.is_file()); (out / "files.sha256").write_bytes("".join(f"{h}  {p.relative_to(out).as_posix()}\n" for h, p in zip(ThreadPoolExecutor(6).map(sha, F), F)).encode())
     (out / "site.json").write_text(json.dumps(dict(place="RESOLVE", camera=k, frames=[first, n], picture=[1920, 1080], brightness_factor=factor,
-        setup={str(p.relative_to(D.work).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest() for p in (*(D.work / f"{n}.json" for n in ("calibration", "clock", "brightness", "catalogue")), maps / "road.pkl", maps / "bg.npz")},
-        maps={n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("road.pkl", "bg.pkl")}), indent=1))          # which set-up these files were made with, and the two maps as they lie here
+        setup={p.relative_to(D.work).as_posix(): sha(p) for p in (*(D.work / f"{n}.json" for n in ("calibration", "clock", "brightness", "catalogue")), maps / "road.pkl", maps / "bg.npz")},
+        maps={n: sha(out / n) for n in ("road.pkl", "bg.pkl")}, files=sha(out / "files.sha256"),
+        code={n: sha(pathlib.Path(__file__).resolve().parent / n) for n in ("convert.py", "choose.py", "data.py", "lidars.py")}), indent=1))          # with which set-up and code these files were made
 
 
 if __name__ == "__main__":

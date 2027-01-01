@@ -5,7 +5,7 @@
 set -euo pipefail
 unset ROAD CALIB SEED LIDAR MANIFEST UNTIL RESUME SITE LIDARS NORTH FINAL_HELDOUT          # switches of alone.sh and final_both.sh: here the folder decides, not the environment
 : "${PLACES:?the map of driving directions is a part of the version}" "${IMAGE:?the container image, for the list of the code around ours}"
-H=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$H")/jetson_patches; mkdir -p "$OUT"; OUT=$(realpath "$OUT"); N=(); . "$H/same_inputs.sh"
+H=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$H")/jetson_patches; mkdir -p "$OUT"; OUT=$(realpath "$OUT"); N=(); . "$H/same_inputs.sh"; unchanged "$C"
 same_inputs "$OUT" "$C"/{site.json,frame_index.json,road.pkl,bg.pkl} "$J"/final/{*.py,*.sh,RANK,inputs/*} "$J"/lidar_det/*.{py,json} "$J/eval_repair.py" "$PTQ" "$YOLO" "$PILLARS" "$PLACES" "$H"/{ours,same_inputs}.sh
 while read -r a b; do
   f=$OUT/${a}_$b.pkl; N+=("$f"); [ ! -e "$f" ] || continue; [ ! -e "$f.work" ] || rm -r "${f:?}.work"

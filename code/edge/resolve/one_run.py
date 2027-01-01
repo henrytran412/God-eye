@@ -4,13 +4,14 @@
   python one_run.py <RESOLVE folder> <run folder> check       everything that can go wrong without a label. Writes RUN/PREDICTIONS.sha256, to be committed
   python one_run.py <RESOLVE folder> <run folder> score       checks it all again, sets the marker, and only then reads the labels
 
-The run folder holds cam4/ and cam2/, each with data/ (site.json and frame_index.json of convert.py) and the seven box files with their cards
+The run folder holds cam4/ and cam2/, each with data/ (site.json, frame_index.json and files.sha256 of convert.py) and the seven box files with their cards
 (card.py), and for the last step PROTOCOL.md without blanks. Both lists' SHA-256 stand in it, and its own stands in APPROVED.
 SCORING_STARTED is the marker. It names the hash list, and from then on no other boxes are accepted. All tables are made before the first
 number is drawn, and nothing of the result is shown before all of it is there. Every finished part is a file of its own, whole or not at all:
 after a power cut or a crash the same command goes on. If the scoring itself must be repaired, `score --repaired` needs REPAIR.md (what, and
-which second agent and user agreed) and allows changes to the scorer only. Then everything is worked out again from the same boxes, and every
-difference to a part that was finished before stands at the top of the result. Once the result is printed, nothing may be repaired.
+which second agent and user agreed) and allows changes to the scorer only. Then everything is worked out again from the same boxes. RUN.log has a line
+with the hash of every finished table and part. What was finished before the repair is kept and compared, and what is no longer there is named. The
+result always says whether there was a repair. Once it is printed, nothing may be repaired.
 """
 import hashlib
 import json
@@ -36,6 +37,7 @@ G = "/home/sjsujetson/godeye"; WEIGHTS = os.environ.get("WEIGHTS", f"{G}/ptq_dai
 CODE = ("resolve/*", "evaluate/*.py", "evaluate_checked/*.py", "jetson_patches/final/*", "jetson_patches/final/inputs/*", "jetson_patches/lidar_det/*", "jetson_patches/eval_repair.py", "jetson_patches/one_time/around.txt")
 SETUP = lambda k: ("calibration.json", "clock.json", "catalogue.json", "brightness.json", f"pipeline_cam{k}/road.pkl", f"pipeline_cam{k}/bg.npz")
 SCORER = re.compile(r"code/(resolve/(score|one_run|fast|entry_labels)\.py|evaluate(_checked)?/\w+\.py)")          # what may be repaired after a crash
+MADE = ("convert.py", "choose.py", "data.py", "lidars.py")          # the code that writes pictures, points and calibration
 NONE = 1 / 3                                       # a system without a car in more than this share of the recordings: stop and ask
 
 
@@ -63,7 +65,7 @@ def wanted(k, F, data):
     writes down in every recording (the code, maps and weights in its work folder, and the code around ours). F: the frozen list."""
     code = {"/".join(n.split("/")[-2:]): h for n, h in F.items() if n.startswith("code/")}; W = {n: h for n, h in F.items() if n.startswith("weights/")}; site = json.load(open(data / "site.json")); road, way = F[f"set-up/pipeline_cam{k}/road.pkl"], F[f"set-up/directions/cam{k}.pkl"]
     pick = lambda *ends: {n: h for n, h in code.items() if any(n.startswith(a) and n.endswith(b) for a, b in ends)}; both = {"data/site.json": sha(data / "site.json"), "data/frame_index.json": sha(data / "frame_index.json"), "data/road.pkl": road, **pick(("final/", ".py"), ("lidar_det/", ".py"), ("jetson_patches/eval_repair.py", ""), ("resolve/same_inputs.sh", ""))}
-    other = {**both, **pick(("resolve/resolve.yaml", ""), ("resolve/as_shipped.py", ""), ("resolve/site.sh", "")), **{n: h for n, h in W.items() if "yolo" not in n}}
+    other = {**both, **pick(("resolve/resolve.yaml", ""), ("resolve/as_shipped.py", ""), ("resolve/infos.py", ""), ("resolve/site.sh", "")), **{n: h for n, h in W.items() if "yolo" not in n}}
     ours = {**both, **pick(("final/", ".sh"), ("final/RANK", ""), ("inputs/", ""), ("lidar_det/", ".json"), ("resolve/ours.sh", "")), **W, "data/bg.pkl": site.get("maps", {}).get("bg.pkl"), f"directions/cam{k}.pkl": way}
     around = names((EDGE / "jetson_patches/one_time/around.txt").read_text()); own = lambda n: "code/" + n.split("/", 1)[1]
     used = {**{own(n): h for n, h in pick(("final/", ".py"), ("final/RANK", "")).items()}, "code/eval_repair.py": code["jetson_patches/eval_repair.py"], **{f"code/{n}": code[f"lidar_det/{n}"] for n in ("detect.py", "pointpillars.py", "refit.py")}, **{f"code/inputs/{n}": code[f"inputs/{n}"] for n in ("size_virtuallidar.json", "clip_virtuallidar.json")},
@@ -87,11 +89,13 @@ def rows(path):
 def camera(D, C, run, k, F, bad, ask):
     """One camera's folder, without a label: (Site, {system: boxes}, files for the hash list). F: the frozen list. What is wrong goes
     to bad, what a person must decide to ask."""
-    b = run / f"cam{k}"; no = lambda t: bad.append(f"camera {k}: {t}"); files = [b / "data/site.json", b / "data/frame_index.json"]
+    b = run / f"cam{k}"; no = lambda t: bad.append(f"camera {k}: {t}"); files = [b / "data/site.json", b / "data/frame_index.json", b / "data/files.sha256"]
     if gone := [str(p) for p in files + [b / f"{n}.pkl{e}" for n in S.NAMES for e in ("", ".json")] if not p.is_file()]: no("not there: " + ", ".join(gone)); return None
     site = json.load(open(files[0])); now = {n: sha(D.work / n) for n in SETUP(k)}; index = [x for x in json.load(open(files[1])) if x]
     if site.get("camera") != k: no(f"data/ belongs to camera {site.get('camera')}")
     if d := [n for n in now if site.get("setup", {}).get(n) != now[n]]: no(f"data/ was made with another {', '.join(d)} than the one in {D.work}")
+    if d := unlike(site.get("code", {}), {n: F.get(f"code/resolve/{n}") for n in MADE}): no(f"data/ was made with other code than the frozen one. {'; '.join(d)}")
+    if site.get("files") != sha(files[2]) or names(files[2].read_text()).get("frame_index.json") != sha(files[1]): no("data/files.sha256 is not the list that convert.py wrote, or frame_index.json is another one")
     recs = [x["recording"] for x in index]; order = list(dict.fromkeys(recs)); want = chosen(C, "test"); scans = [(x["recording"], S.scan(x)) for x in index]; t = {r: [stamp(s) for q, s in scans if q == r] for r in order}
     if order != want: no(f"other recordings than the protocol's: missing {sorted(set(want) - set(order))}, too many {sorted(set(order) - set(want))}, order {'differs' if set(order) == set(want) else 'not compared'}")
     if len(set(scans)) != len(scans): no(f"scans that stand twice in the index: {sorted({s for s in scans if scans.count(s) > 1})[:5]}")
@@ -160,10 +164,26 @@ def far(a, b, p=""):
     return [] if a == b or a != a and b != b else [(p, a, b)]
 
 
-def changed(news):
-    """After a repair: every difference to the parts that were finished before it"""
-    if not news: return []
-    L = [f"- {d}, {n}, {p[1:]}: {a} before, {b} after" for d, n, v in news for p, a, b in v]; return [f"### The scorer was repaired after {len(news)} parts were finished, see REPAIR.md", "", f"Everything was worked out again. {sum(not v for _, _, v in news)} of these parts are the same to the last digit. Differences: {len(L)}.", *L, ""]
+def history(run, J):
+    """Was the scorer repaired? If so, for the top of the result: why, what was finished before, what of it is gone, and every difference. J: the
+    jobs of main(). All differences go to DIFFERENCES.txt, the first ones are shown."""
+    if not (run / "FROZEN_repaired.sha256").exists(): return ["The scorer was not repaired.", ""]
+    where = {p.name: (k, key) for k, key, T, O, _ in J for p in (T, O)}; new = {p.name: p for _, _, T, O, _ in J for p in (T, O)}; old = sorted((p for d in run.glob("before_repair_*") for p in d.iterdir() if p.name in where), key=lambda p: (p.parent.name, list(where).index(p.name)))
+    def read(p):
+        try:
+            if p.suffix == ".json": return json.load(open(p))
+            R = pickle.load(open(p, "rb")); return json.loads(json.dumps({n: R[0][n] for n in S.NAMES})) if R else None          # a table without its part: the scores are in it
+        except Exception as e: return f"cannot be read: {type(e).__name__}"
+    both = {(p.parent.name, p.stem) for p in old if p.suffix == ".json"}; D, main_, same, n = [], [], 0, 0
+    for p in old:
+        if p.suffix != ".json" and (p.parent.name, p.stem) in both: continue                                     # the finished part holds the same scores and more
+        k, key = where[p.name]; a, b = read(p), read(new[p.name]); d = far(a, b); n += 1; same += not d; D += [f"{p.parent.name}, camera {k}, {key}, {q[1:]}: {str(u)[:90]} before, {str(v)[:90]} after" for q, u, v in d]
+        if d and key == f"day | {S.MAIN}" and isinstance(a, dict) and isinstance(b, dict): main_ += [f"| {k} | {x} | " + " | ".join(f"{a[x]['ap'][m]:.2f} | {b[x]['ap'][m]:.2f}" for m in S.DECIDE) + " |" for x in S.NAMES]
+    there = {sha(p) for d in (*run.glob("before_repair_*"), run / "tables", run / "results") for p in d.iterdir()}; gone = [l for l in (run / "RUN.log").read_text().splitlines() if "|finished " in l and l.rsplit(" ", 1)[1] not in there]
+    put(run / "DIFFERENCES.txt", "\n".join(D) + "\n"); L = ["### The scorer was REPAIRED after the labels were opened", "", "What and why, and who agreed (REPAIR.md):", "", *(f"> {l}" for l in (run / "REPAIR.md").read_text(encoding="utf-8").splitlines()), "", *(f"- {l}" for l in (run / "RUN.log").read_text().splitlines() if "|REPAIRED" in l), ""]
+    L += [f"Everything was worked out again. Finished before the repair and kept: {n} combinations, {same} of them the same to the last digit. Differences: {len(D)}, all in DIFFERENCES.txt."]
+    if main_: L += ["", "| Camera, by day | System | Centre distance before | after | Strict 3D before | after |", "|---|---|---:|---:|---:|---:|", *main_]
+    L += ["", *(f"- {d}" for d in D[:20])]; return L + (["", f"**{len(gone)} files that were finished are no longer there,** so nobody can compare them:", *(f"- {l}" for l in gone)] if gone else ["", "Nothing that was finished is missing."]) + [""]
 
 
 def text(res):
@@ -190,9 +210,9 @@ def main(root, run, mode, *more):
     D = at(root); run = pathlib.Path(run).resolve(); C = json.load(open(D.work / "catalogue.json")); light, day = ({c["name"]: c[x] for c in C} for x in ("light", "day")); mark, out, tables, parts = run / "SCORING_STARTED", run / "RESULT.md", run / "tables", run / "results"
     if mode == "frozen": print(frozen(D), end=""); return
     assert mode in ("check", "score") and set(more) <= {"--repaired"} and not (more and mode == "check"), "see the top of this file"; fixed = bool(more)
-    def log(t):
+    def log(t, show=True):
         with open(run / "RUN.log", "a") as f: f.write(f"{time.strftime('%F %T')}|{t}\n")
-        print(t, flush=True)
+        if show: print(t, flush=True)
     if mode == "check":
         if mark.exists(): die("the scoring has started, no boxes are checked in any more")
         X, H, commit = checked(D, C, run); import fast; fast.test(); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
@@ -206,8 +226,8 @@ def main(root, run, mode, *more):
     if fixed:
         mark.exists() or die("--repaired is for a crash after the marker"); (run / "REPAIR.md").is_file() and (run / "REPAIR.md").read_text().strip() or die("no REPAIR.md: what was changed, and which second agent and user agreed")
         if no := [n for n in diff if not SCORER.fullmatch(n)]: die("after the marker only the scorer may be repaired, not:", *no)
-        log(f"REPAIRED, see REPAIR.md: {' '.join(diff)}"); [p.unlink() for p in tables.glob("*")]          # made by the old scorer
-        if done := sorted(parts.glob("*.json")): kept = run / f"before_repair_{len(list(run.glob('before_repair_*'))) + 1}"; kept.mkdir(); [os.replace(p, kept / p.name) for p in done]; log(f"{len(done)} finished parts are kept in {kept.name}. Nothing of them was printed. Everything is worked out again")
+        kept = run / f"before_repair_{len(list(run.glob('before_repair_*'))) + 1}"; kept.mkdir(); done = [p for d in (tables, parts) if d.exists() for p in sorted(d.iterdir())]; [os.replace(p, kept / p.name) for p in done]          # nothing of the old scorer is used again, and nothing is thrown away
+        log(f"REPAIRED, see REPAIR.md. Changed: {' '.join(diff) or 'nothing'}. {len(done)} finished files are kept in {kept.name}. Nothing of them was printed")
         put(repaired, now)                                               # from now on this list counts
     elif diff: die("something differs from the frozen list:", *diff)
     X, H, commit = checked(D, C, run); H == (run / "PREDICTIONS.sha256").read_text() or die("the boxes are not the ones that were hashed"); commit in P or die(f"the boxes come from commit {commit}, and the protocol does not name it"); h = hashlib.sha256(H.encode()).hexdigest()
@@ -220,15 +240,14 @@ def main(root, run, mode, *more):
         site.read(tuple(chosen(C, "test")))
         for i, (key, args) in enumerate(S.combinations(chosen(C, "test"), light)):
             T, O = tables / f"cam{k}_{i:02d}.pkl", parts / f"cam{k}_{i:02d}.json"; J.append((k, key, T, O, {r: day[r] for r in args["recs"]}))
-            if not T.exists(): put(T, pickle.dumps(S.measured(site, runs, args)))
+            if not T.exists(): put(T, pickle.dumps(S.measured(site, runs, args))); log(f"finished {T.name} {sha(T)}", False)
         site.boxes.clear(); site.inside.clear(); runs.clear()               # room for the draws
     log("all tables are made, now the draws"); todo = [(str(T), str(O), days) for _, _, T, O, days in J if not O.exists()]; put(run / "HEAD.md", "\n".join(head(D, C, X)))
-    for j in [j for j in todo if pickle.load(open(j[0], "rb")) is None]: put(pathlib.Path(j[1]), "null"); todo.remove(j)
+    for j in [j for j in todo if pickle.load(open(j[0], "rb")) is None]: put(pathlib.Path(j[1]), "null"); todo.remove(j); log(f"finished {pathlib.Path(j[1]).name} {sha(j[1])}", False)
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex:
-        for w in sorted({w for v in ex.map(draw, todo) for w in v}): log("warning: " + w)
+        for j, said in zip(todo, ex.map(draw, todo)): log(f"finished {pathlib.Path(j[1]).name} {sha(j[1])}", False); [log("warning: " + w) for w in said]
     res = {k: {key: json.load(open(O)) for q, key, _, O, _ in J if q == k} for k in CAMERAS}; res = {k: {n: v for n, v in R.items() if v} for k, R in res.items()}; put(run / "RESULT.json", json.dumps(res, indent=1))
-    where = {O.name: f"camera {k}, {key}" for k, key, _, O, _ in J}; news = [(p.parent.name, where[p.name], far(json.load(open(p)), json.load(open(parts / p.name)))) for p in sorted(run.glob("before_repair_*/*.json"), key=lambda p: (p.parent.name, list(where).index(p.name)))]          # the deciding part first
-    put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *changed(news), *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
+    put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *history(run, J), *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

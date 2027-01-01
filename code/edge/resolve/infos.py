@@ -1,7 +1,7 @@
 """Info file for a folder written by convert.py, made by the same function as TUMTraf's, and a loading test with the
 pipeline's own dataset class and propose.load. Runs inside the container, from ~/bevfusion. Runs no detector and no method.
 
-  python3 infos.py <converted folder> <config> <folder of final/>
+  python3 infos.py <converted folder> <config> <folder of final/> <info file>        the config must name this info file
 """
 import json
 import os
@@ -18,7 +18,7 @@ if __name__ == "__main__":
     out, config, final = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]; split = json.load(open(out / "tumtraf-split-data.json"))
     gen.mmcv = types.SimpleNamespace(load=lambda _: split); I = gen.generate_info_dair(str(out), "val")      # the function asks for TUMTraf's split file by name
     for x in I: x["cam_infos"]["CAM_FRONT"]["height"] = 1080
-    mmcv.dump(I, str(out / "resolve_infos.pkl")); sys.path.insert(0, final)
+    mmcv.dump(I, sys.argv[4]); sys.path.insert(0, final)
     import dev, frames, propose as R
     _, R.ds = dev.dev_dataset(config); tok = dev.tokens(R.ds.infos); index = json.load(open(out / "frame_index.json")); rec = frames.recordings(tok, out / "frame_index.json"); print(len(tok), "frames;", rec); worst = 0
     for i in np.linspace(0, len(tok) - 1, 12).astype(int):
