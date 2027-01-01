@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -107,7 +108,9 @@ def checked(D, C, run):
 
 def draw(job):
     """In a process of its own: one combination's tables to its result file"""
-    tables, out, days = job; R, T = pickle.load(open(tables, "rb")); put(pathlib.Path(out), json.dumps(S.drawn(R, T, days, DRAWS)))
+    tables, out, days = job; R, T = pickle.load(open(tables, "rb"))
+    with warnings.catch_warnings(record=True) as said: warnings.simplefilter("always"); put(pathlib.Path(out), json.dumps(S.drawn(R, T, days, DRAWS)))
+    return [str(w.message) for w in said]                                # fast.py says here if it had to draw the slow way
 
 
 def head(D, C, X):
@@ -153,7 +156,7 @@ def main(root, run, mode, *more):
         print(t, flush=True)
     if mode == "check":
         if mark.exists(): die("the scoring has started, no boxes are checked in any more")
-        X, H, commit = checked(D, C, run); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
+        import fast; fast.test(); X, H, commit = checked(D, C, run); put(run / "PREDICTIONS.sha256", H); print(f"all {2 * len(S.NAMES)} box files fit, code of commit {commit}. Commit PREDICTIONS.sha256 now, its SHA-256 goes into the protocol:", hashlib.sha256(H.encode()).hexdigest()); return
     # --- what must be there before a label is read
     if out.exists(): die("already scored, see RESULT.md")
     for n in ("PROTOCOL.md", "APPROVED", "FROZEN.sha256", "PREDICTIONS.sha256"): (run / n).is_file() or die(f"no {n} in {run}")
@@ -178,9 +181,11 @@ def main(root, run, mode, *more):
         for i, (key, args) in enumerate(S.combinations(chosen(C, "test"), light)):
             T, O = tables / f"cam{k}_{i:02d}.pkl", parts / f"cam{k}_{i:02d}.json"; J.append((k, key, T, O, {r: day[r] for r in args["recs"]}))
             if not T.exists(): put(T, pickle.dumps(S.measured(site, runs, args)))
+        site.boxes.clear(); site.inside.clear(); runs.clear()               # room for the draws
     log("all tables are made, now the draws"); todo = [(str(T), str(O), days) for _, _, T, O, days in J if not O.exists()]; put(run / "HEAD.md", "\n".join(head(D, C, X)))
     for j in [j for j in todo if pickle.load(open(j[0], "rb")) is None]: put(pathlib.Path(j[1]), "null"); todo.remove(j)
-    with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex: list(ex.map(draw, todo))
+    with ProcessPoolExecutor(int(os.environ.get("WORKERS", 2))) as ex:
+        for w in sorted({w for v in ex.map(draw, todo) for w in v}): log("warning: " + w)
     res = {k: {key: json.load(open(O)) for q, key, _, O, _ in J if q == k} for k in CAMERAS}; res = {k: {n: v for n, v in R.items() if v} for k, R in res.items()}; put(run / "RESULT.json", json.dumps(res, indent=1))
     put(out, "\n".join(["# RESOLVE, the one scored run", "", f"Boxes: {h}. {DRAWS:,} draws.", "", *head(D, C, X), *text(res)]) + "\n"); log("DONE"); print(out.read_text(encoding="utf-8"))
 

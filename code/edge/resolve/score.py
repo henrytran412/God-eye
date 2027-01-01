@@ -73,6 +73,7 @@ class Site:
     def __init__(self, root, converted, k):
         self.D, self.k = at(root), k; self.index = [x for x in json.load(open(pathlib.Path(converted) / "frame_index.json")) if x]; self.recs = sorted({x["recording"] for x in self.index}); self.V = view(root, k)
         self.cal = json.load(open(self.D.work / "calibration.json")); self.shipped = {r: self.D.calib(r, k) for r in self.recs}; self.labels = {}
+        self.boxes, self.inside = {}, {}            # what touches the picture, and where: asked for in many combinations, worked out once
     def read(self, names):
         """Labels of these recordings. notes says what was left out or looked odd, for the head of the table."""
         nameless = []; N = self.notes = dict(unusable=[], doubled=[], shared=[], without_list=[], kinds=collections.Counter()); used = collections.defaultdict(list)
@@ -100,11 +101,14 @@ class Site:
 
     def counted(self, x, pred, limit=LIMIT, frame=None):
         """The boxes of index entry x that count, in the frame the labels follow: (score, kind, 7 numbers). Needs no label."""
-        M, cal, out = self.back(x["recording"], frame or OWN_FRAME[self.k]), self.shipped[x["recording"]], []
-        for c, kind, *b in pred(x):
-            b = moved([b], M)[0]
-            if touches(b, cal) and not (limit and np.hypot(*(b[:2] - CENTRE)) > limit): out.append((float(c), kind, *b.tolist()))
-        return out
+        frame = frame or OWN_FRAME[self.k]; K = self.boxes.setdefault((pred, frame), {})
+        if x["frame"] not in K:
+            M, cal, out = self.back(x["recording"], frame), self.shipped[x["recording"]], []
+            for c, kind, *b in pred(x):
+                b = moved([b], M)[0]
+                if touches(b, cal): out.append(((float(c), kind, *b.tolist()), float(np.hypot(*(b[:2] - CENTRE)))))
+            K[x["frame"]] = out
+        return [b for b, far in K[x["frame"]] if not (limit and far > limit)]
 
     def frames(self, pred, *, limit=LIMIT, pickups=False, frame=None, recs=None):
         """Input of the evaluator. pred(x) gives (score, kind, 7 numbers) rows in the converted frame for index entry x."""
@@ -112,12 +116,15 @@ class Site:
         for x in self.index:
             r = x["recording"]
             if recs is not None and r not in recs or (r, scan(x)) not in self.labels: continue
-            cal = self.shipped[r]; objs, ignore = [], []
-            for o in self.labels[r, scan(x)]:
-                p = np.array(o["points"], float); b = np.r_[p[:3], p[6:9], p[5]]; what = kind(o)
-                if not touches(b, cal): continue
+            if (r, scan(x)) not in self.inside:
+                L = self.inside[r, scan(x)] = []
+                for o in self.labels[r, scan(x)]:
+                    p = np.array(o["points"], float); b = np.r_[p[:3], p[6:9], p[5]]
+                    if touches(b, self.shipped[r]): L.append((str(o["id"]), kind(o), b))
+            objs, ignore = [], []
+            for me, what, b in self.inside[r, scan(x)]:
                 small = what == "truck" and b[3] <= PICKUP[0] and b[5] <= PICKUP[1]; car = what in CAR or (pickups and small); far = limit and np.hypot(*(b[:2] - CENTRE)) > limit
-                row = [str(o["id"]), "car", *(b - mid).tolist()]
+                row = [me, "car", *(b - mid).tolist()]
                 if car and not far: objs.append(row)
                 elif car or what in NEITHER: ignore.append(row)
             dets = [[c, d, *(np.array(b) - mid).tolist()] for c, d, *b in self.counted(x, pred, limit, frame)]
@@ -179,9 +186,10 @@ def measured(site, runs, args):
 
 def drawn(R, T, days, draws=10000):
     """The same with the intervals and the marks. days: {recording: day}"""
-    res = dict(R)
+    from fast import paired_all                       # the same digits as paired()
+    res, D = dict(R), {name: paired_all(T, PAIRS, groups(T["ours"].keys, of), draws) for name, of in (("recordings", {r: r for r in days}), ("days", days))}
     for a, b in PAIRS:
-        for name, of in (("recordings", {r: r for r in days}), ("days", days)): res[f"{a} minus {b}, {name} drawn"] = paired(T[a], T[b], groups(T[a].keys, of), draws)
+        for name in D: res[f"{a} minus {b}, {name} drawn"] = D[name][a, b]
     res["marks"] = marks(res); return res
 
 
@@ -226,8 +234,8 @@ def check(site):
         d = [[float(rng.random()), "car", *(q + np.r_[rng.normal(0, .5, 3), 0, 0, 0, rng.normal(0, .1)])] for q, o in zip(b, L) if o["label"] == "car" and rng.random() < .8]; P["s", token] = d; noise[x["frame"]] = [(c, k, *moved([v], np.linalg.inv(site.back(ENTRY, own)) @ np.linalg.inv(Z))[0]) for c, k, *v in d]
     A = records.resolve(infos, P); kinds = {o[1] for f in A for o in f["objs"]}; a = ap(A)
     keep, global_touch = touches, globals()
-    global_touch["touches"] = lambda *_: True                                                   # the adapter of the evaluator has no picture rule, no limit and no truck rule
-    F = site.frames(lambda x: noise[x["frame"]], limit=None, recs=only); global_touch["touches"] = keep
+    global_touch["touches"] = lambda *_: True; site.inside.clear()                                                   # the adapter of the evaluator has no picture rule, no limit and no truck rule
+    F = site.frames(lambda x: noise[x["frame"]], limit=None, recs=only); global_touch["touches"] = keep; site.inside.clear()
     for f in F: f["ignore"] = []
     b = ap(F); say("the evaluator's adapter, noisy made-up predictions", a); say("this adapter, same predictions and the same rules", b); assert all(abs(a[k] - b[k]) < .01 for k in a), "the two adapters disagree"
     print("classes the evaluator's adapter returns:", sorted(kinds)); n = {len(f["objs"]) for f in F}; print(f"{len(F)} sweeps, {min(n)}-{max(n)} cars a sweep. All checks passed.")
