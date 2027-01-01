@@ -4,7 +4,8 @@ Wu et al., "Commonsense Prototype for Outdoor Unsupervised 3D Object Detection",
 That repository has no licence file, so nothing of it is copied here. Clone it yourself and pass its folder. What the adapter changes: README.md.
 
   python cpd_labels.py prepare RAW/TUMTraf north_to_south.json WORK both       both LiDARs, or south
-  python cpd_labels.py run     CPD_REPOSITORY WORK s03                         once per recording: s02 s03 s04
+  python cpd_labels.py moving  WORK NEW_WORK                                   the same sweeps without the still background
+  python cpd_labels.py run     CPD_REPOSITORY WORK s03 [small=0.5 ...]         once per recording: s02 s03 s04; published settings unless given
   python cpd_labels.py collect WORK CHECKED_DATA NAME                          one prediction file for the evaluators (needs torch)
   python cpd_labels.py scene   CPD_REPOSITORY WORK                             made-up road with known cars, prints what comes out
 """
@@ -83,6 +84,26 @@ def prepare(raw, transforms, work, which):
         print(f"{q}: {len(south)} sweeps, road {T[2, 3]:.2f} m below the zero of our frame, tilt {np.degrees(np.arccos(T[2, 2])):.2f} degrees, {share:.0%} of the lowest points on it", flush=True)
 
 
+def moving(work, new):
+    """The same sweeps without the still background: cells that are still by day AND at night, so a waiting car stays."""
+    work, T = Path(work), {q: np.load(Path(work)/SEQ[q]/"to_road.npy") for q in FIRST}
+    files = {q: sorted((work/SEQ[q]).glob("[0-9]*.npy")) for q in FIRST}
+    day = {q: T["s03"]@np.linalg.inv(T[q]) for q in FIRST}                    # one frame for all recordings
+    cells = still(move(day["s03"], np.load(f)) for f in files["s03"][::5]) & still(move(day["s04"], np.load(f)) for f in files["s04"][::5])
+    for q in FIRST:
+        gone = []
+
+        def rest(f):
+            p = np.load(f)
+            k = on_still(cells, move(day[q], p))
+            gone.append(k.mean())
+            return p[~k]
+        folder = Path(new)/SEQ[q]
+        write(new, q, map(rest, files[q]), np.eye(4))
+        np.save(folder/"to_road.npy", T[q])
+        print(f"{q}: {len(gone)} sweeps, {np.mean(gone):.0%} of the points were still background ({len(cells)} cells)", flush=True)
+
+
 def cpd(repo):
     """The authors' modules and published settings, unchanged. Their package start is skipped: it calls git and loads the detector."""
     package = types.ModuleType("cpd")
@@ -110,10 +131,31 @@ def thin(p, size=.1):
     return p[last[np.argsort(first)]]
 
 
-def run(repo, work, seq):
+def still(sweeps, size=.3, often=.5):
+    """Cells above the road that hold points in at least half of the sweeps of a sensor that does not move."""
+    seen, n = {}, 0
+    for p in sweeps:
+        for c in np.unique(np.floor(p[p[:, 2] > .3]/size).astype(int), axis=0).tolist():
+            seen[tuple(c)] = seen.get(tuple(c), 0)+1
+        n += 1
+    return {c for c, k in seen.items() if k >= often*n}
+
+
+def on_still(cells, p, size=.3):
+    """The road itself is kept: CPD needs it to find the height of an object."""
+    return np.array([tuple(c) in cells for c in np.floor(p/size).astype(int).tolist()], bool) & (p[:, 2] > .3)
+
+
+def run(repo, work, seq, small=.8, vehicle=1., points=10, radius=.5, noise=.2):
+    """The defaults are the published settings. Others are set from outside, in the settings or in the module's names."""
     score, boxes, settings = cpd(repo)
-    from cpd.unsupervised_core import mfcf
+    from cpd.unsupervised_core import c_proto_refine, mfcf, outline_utils
+    from sklearn.cluster import DBSCAN
     mfcf.voxel_sampling = thin
+    own = settings.GeneratorConfig
+    own.cls_H.Dis_Small, own.cls_H.Vehicle, own.cluster_dis = [0, small], [vehicle, 3], radius
+    outline_utils.DBSCAN = lambda eps, min_samples: DBSCAN(eps, min_samples=int(points))
+    c_proto_refine.smooth_points = lambda p: outline_utils.smooth_points(p, noise)
     pp = settings.PPScoreConfig
     score(SEQ[seq], work, max_win=pp.max_win_size, win_inte=pp.win_interval, max_neighbor_dist=pp.max_neighbor_dist)
     boxes(SEQ[seq], work, settings)
@@ -222,4 +264,5 @@ def scene(repo, work):
 
 
 if __name__ == "__main__":
-    dict(prepare=prepare, run=run, collect=collect, scene=scene)[sys.argv[1]](*sys.argv[2:])
+    extra = {k: float(v) for k, v in (x.split("=") for x in sys.argv[2:] if "=" in x)}      # other settings for run, e.g. small=0.5
+    dict(prepare=prepare, moving=moving, run=run, collect=collect, scene=scene)[sys.argv[1]](*(x for x in sys.argv[2:] if "=" not in x), **extra)

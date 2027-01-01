@@ -16,6 +16,15 @@ python cpd_labels.py run     CPD work s03
 python cpd_labels.py collect work $CHECKED_DATA cpd_both                      # needs PyTorch, so another environment
 ```
 
+The second row, with settings chosen on DAIR training sweeps:
+
+```bash
+python cpd_tune.py   data DAIR/single-infrastructure-side tune                # 150 sweeps from five masts, thinned to our density
+python cpd_tune.py   run  CPD tune                                            # 30 settings, about 25 minutes with 4 processes
+python cpd_labels.py moving work work_moving                                  # our sweeps without the still background
+python cpd_labels.py run    CPD work_moving s03 points=5 radius=1.2 noise=0.4
+```
+
 Run `prepare` and `run` with the same NumPy. Give every test a new work folder, because CPD uses again whatever it finds there.
 
 ## What the adapter does
@@ -27,4 +36,4 @@ Run `prepare` and `run` with the same NumPy. Give every test a new work folder, 
 5. **No sweep before frame 540 is read.**
 6. **The point thinning is faster.** It returns exactly the same points as theirs, which `scene` tests.
 
-The authors' code is not changed, and it gets no network access. Its settings are the published ones for Waymo.
+The authors' code is not changed, and it gets no network access. Its settings are the published ones for Waymo, unless others are given to `run`.
