@@ -2,7 +2,7 @@
 (final/, lidar_det/refit.py); only the libraries around them are replaced, and the worker pools run one after the other.
 What looks at single frames only is cut out of a full run of final_both.sh: unchanged detector, 2D boxes, first proposals, PointPillars.
 
-  python laptop_window.py FULL DATA OUT FIRST END [FIRST END ...]
+  python laptop_window.py FULL DATA OUT FIRST END [FIRST END ...]          PLACES=places.pkl adds the driving directions (final/places.py)
     FULL  work folder of final_both.sh on frames 540-2159
     DATA  root/calib, root/frame_index.json, root/final/inputs, root/lidar_det/source_score.json, pc/<frame>.npy (south), north/<frame>.npy
     OUT   gets <first>_<end>.pkl: the boxes, and what the tracker was given, so that replay.py can score the visits by another rule
@@ -77,7 +77,7 @@ def window(full, data, first, end):
     import refit
     root, I = data / "root", data / "root/final/inputs"; i, n = first - 540, end - first; assert first >= 540
     frames.times.__defaults__ = frames.recordings.__defaults__ = (str(root / "frame_index.json"),); propose.SEQS.clear()
-    infos = pickle.load(open(full / "infos.pkl", "rb"))[i:i + n]; index = ("--index", root / "frame_index.json")
+    infos = pickle.load(open(full / "infos.pkl", "rb"))[i:i + n]; index = ("--index", root / "frame_index.json"); went = ("--places", os.environ["PLACES"]) if os.environ.get("PLACES") else ()
     south = lambda f: np.load(data / f"pc/{int(f)}.npy")
     def l2c(lid, _):
         K, R, t = detect.calib(root, pathlib.Path(lid).stem); return np.vstack([np.c_[R, t], [0, 0, 0, 1]])
@@ -93,18 +93,18 @@ def window(full, data, first, end):
         mmcv.dump(mmcv.load(full / "det_own.pkl")[i:i + n], w / "det_own.pkl")
         y = json.load(open(full / "yolo.json")); json.dump({**{str(k): y[str(i + k)] for k in range(n)}, "tokens": y["tokens"][i:i + n]}, open(w / "yolo.json", "w"))
         d = cut("lidar.pkl"); pickle.dump(dict(args={**d["args"], "root": str(root)}, boxes={k: v for k, v in d["boxes"].items() if first <= int(k) < end}), open(w / "lidar.pkl", "wb"))
-        run("headings.py", w / "base.props", "--out", w / "heads.pkl", *index); run("links.py", w / "base.props", "--out", w / "links.pkl", "--clip", I / "clip_virtuallidar.json", *index)
+        run("headings.py", w / "base.props", "--out", w / "heads.pkl", *index, *went); run("links.py", w / "base.props", "--out", w / "links.pkl", "--clip", I / "clip_virtuallidar.json", *index)
         run("background.py", "site.yaml", "--out", w / "bg.pkl"); propose.SEQS.clear()
         sys.argv = list(map(str, ["propose.py", "site.yaml", "--yolo", w / "yolo.json", "--size", I / "size_virtuallidar.json", "--roadmap", I / "road_s03b.pkl", "--calib", I / "calib_A.json", "--fuse", "--heads", w / "heads.pkl", "--links", w / "links.pkl", "--bg", w / "bg.pkl", "--out", w / "boxes.props"]))
         assemble.tracked = lambda P, t, a: log.append(([p.copy() for p in P], t, {**vars(a), "still": {}})) or tracked(P, t, a)
         with contextlib.redirect_stdout(open(os.devnull, "w")):
             propose.main()
-            sys.argv = list(map(str, ["assemble.py", w / "boxes.props", "--base", w / "det_own.pkl", "--track", "--georank", *index, "--out", w / "both.pkl"])); assemble.main()
+            sys.argv = list(map(str, ["assemble.py", w / "boxes.props", "--base", w / "det_own.pkl", "--track", "--georank", *index, *went, "--out", w / "both.pkl"])); assemble.main()
             whole, of = refit.refit, []                                  # row by row, to know which detector car a fitted one came from
             def rows(P, still, D, F, L, *k):
                 r = [whole(P, still, D[j:j + 1], F, L, *k) for j in range(len(D))]; of.append(np.array([j for j, x in enumerate(r) if len(x)], int)); return np.concatenate([np.zeros((0, 19), np.float32), *r])
             refit.refit = rows
-            sys.argv = list(map(str, ["refit.py", w / "lidar.pkl", "--base", w / "both.pkl", "--bg", w / "bg.pkl", "--source", root / "lidar_det/source_score.json", "--final", data / "root/final", "--north", data / "north", "--out", w / "t4b.pkl"])); refit.main()
+            sys.argv = list(map(str, ["refit.py", w / "lidar.pkl", "--base", w / "both.pkl", "--bg", w / "bg.pkl", "--source", root / "lidar_det/source_score.json", "--final", data / "root/final", "--north", data / "north", "--out", w / "t4b.pkl", *went])); refit.main()
             refit.refit = whole; assemble.tracked = tracked
         arr = lambda p: [(np.c_[r["boxes_3d"].tensor.numpy(), r["scores_3d"].numpy()], r["labels_3d"].numpy()) for r in mmcv.load(p)]
         K = [detect.calib(root, f"{f:06d}") for f in range(first, end)]; assert len(log) == 3
