@@ -94,7 +94,7 @@ I had asked why T4b adds 143 weak boxes in the window from 1890. **It does not a
 
 - `final/places.py` makes the map, and runs its self-test without arguments.
 - The site file gets a key `places`. Without it nothing changes: a test window came out equal in every bit.
-- BOARD
+- **Proof on the Jetson:** the real program with the map, on day frames 1197-1296, gives all 1,378 boxes of the laptop's window, equal in every bit. The map made there has the same 95 drivers.
 - `short_visits/heading_gate.py` is the gate. `PLACES=places.pkl laptop_window.py` makes the windows.
 
 ## Not checked
