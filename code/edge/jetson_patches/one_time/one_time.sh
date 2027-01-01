@@ -33,7 +33,8 @@ TO=$((FROM + 540)); [ $MODE != rehearsal ] || [ "$FROM" -ge 540 ] || die "a rehe
 
 # --- what the protocol says. A value that this script cannot carry out is refused, never passed over.
 answer(){ sed -nE "s/^ *$1 *= *([^(]*[^( ]) *(\(.*)?\$/\1/p" "$TEXT/PROTOCOL.md" | tr '[:upper:]' '[:lower:]' | head -1; }
-LIVE=yes; WAIT=yes; BRIGHT=yes; CLOSED=""; [ $MODE = test ] || CLOSED=${REHEARSE_CLOSED-det_bright t4b_wait live}          # no score of these rows is known yet, and a rehearsal is not the place to look
+LIVE=yes; WAIT=yes; BRIGHT=yes
+SCORED=" det_own det_both pillars k01_no_seeds v11_both v11 t4b t4b_cam "          # rows whose development score is known and recorded in VERSIONS.md. In a rehearsal every other row stays closed, also a new one that nobody thought of
 if [ $MODE != rehearsal ]; then
   [ -f "$TEXT/PROTOCOL.md" ] && [ -f "$TEXT/APPROVED" ] || die "no PROTOCOL.md or no APPROVED in $TEXT"
   ! grep -q '____' "$TEXT/PROTOCOL.md" || die "the protocol still has blanks"
@@ -56,7 +57,7 @@ try(){ local n=$1 t=$(date +%s); shift; log "$n|START"; if in_box "$@" > "$A/$n.
 step(){ try "$@" || exit 1; }
 hashed(){ (cd "$A/data/pkl" && sha256sum -c --quiet ../../predictions.sha256) || die "the predictions are not the ones that were hashed"; }
 score(){   # labels are opened here and nowhere else
-  hashed; HIDE=""
+  hashed; HIDE=""; local CLOSED="" n; [ $MODE = test ] || for n in "$A"/data/pkl/*.pkl; do n=$(basename "$n" .pkl); [[ $SCORED == *" $n "* ]] || CLOSED+=" $n"; done
   try labels_old "mkdir -p $A/data/ev/label_2 && cd $LABELS && cp \$(seq -f %06g.txt $FROM $((TO - 1))) $A/data/ev/label_2/" || log "labels_old|only the checked scorer needs them, and it only describes: going on"
   for q in $RECORDINGS; do step "labels_$q" "cd $E/evaluate_checked && python3 make_objects.py $RAW $q $A/data/obj_$q.json"; done
   step labels_north "cd $E/evaluate_checked && python3 make_north_only.py $RAW $HERE/north_to_south.json $A/data/north_only.json"
