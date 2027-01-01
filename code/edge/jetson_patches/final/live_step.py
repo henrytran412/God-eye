@@ -33,15 +33,27 @@ def library():
     import hashlib
     src = os.path.join(HERE, "boxfit.c"); so = os.path.join(tempfile.gettempdir(), f"boxfit_{hashlib.sha256(open(src, 'rb').read()).hexdigest()[:16]}.so")
     if not os.path.exists(so):
-        new = f"{so}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", new, src, "-lm"], check=True); os.replace(new, so)      # two processes may start at once
+        new = f"{so}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-fopenmp", "-shared", "-fPIC", "-o", new, src, "-lm"], check=True); os.replace(new, so)      # two processes may start at once
     return ctypes.CDLL(so)
 
 
 C = library(); ptr, num, whole = ctypes.c_void_p, ctypes.c_double, ctypes.c_int
-for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, ptr, whole, ptr, *[num] * 6, ptr), ("ground", None, ptr, num, ptr, whole, ptr, num, num, ptr), ("cluster", whole, ptr, ptr, whole, ptr),
-                          ("percentile", num, ptr, whole, whole, num, ptr), ("project", whole, ptr, whole, ptr, num, num, ptr, ptr), ("inside", whole, ptr, whole, *[num] * 5, ptr)):
+for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, ptr, whole, ptr, *[num] * 6, ptr, whole, whole, ptr), ("ground", None, ptr, num, ptr, whole, ptr, num, num, ptr), ("cluster", whole, ptr, ptr, whole, ptr),
+                          ("percentile", num, ptr, whole, whole, num, ptr), ("project", whole, ptr, whole, ptr, num, num, ptr, ptr), ("inside", whole, ptr, whole, *[num] * 5, ptr),
+                          ("fits", None, whole, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, whole, ptr, whole, ptr, ptr, whole, ptr), ("middles", None, whole, ptr, ptr, whole, ptr), ("clusters", None, whole, ptr, ptr, ptr, whole, ptr, ptr),
+                          ("insides", None, whole, ptr, ptr, ptr, whole, ptr, ptr), ("common", whole, ptr, whole, ptr, whole), ("follow", None, ptr, ptr, num, num, ptr, ptr), ("drivers", whole, whole, ptr, ptr, *[num] * 4, whole, ptr),
+                          ("edges_of", whole, ptr, ptr, num, num, ptr, whole, ptr), ("grounds", None, whole, ptr, ptr, ptr, ptr, num, num, whole, ptr)):
     getattr(C, name).argtypes, getattr(C, name).restype = args, back
 CUBE = np.array([(a, b, c) for a in (-.5, .5) for b in (-.5, .5) for c in (0., 1.)])
+
+
+def full_clock():
+    """Asks Linux to run this program's threads at the highest clock the power mode allows, and only while they compute (uclamp). Needs no rights and changes nothing for
+    other programs. Without it the clock falls while the program waits for the GPU, and the box step takes 1.7 times as long. Later threads inherit it. Returns whether it was granted."""
+    import platform
+    import struct
+    number = dict(aarch64=274, x86_64=314).get(platform.machine()); ask = ctypes.create_string_buffer(struct.pack("<IIQiIQQQII", 56, 0, 0x38, 0, 0, 0, 0, 0, 1024, 1024)); call = ctypes.CDLL(None, use_errno=True).syscall           # sched_setattr: keep all but the lowest clock
+    return number is not None and all([call(number, int(k), ask, 0) == 0 for k in os.listdir("/proc/self/task")])
 
 
 def percentile(Q, column, p):
@@ -60,14 +72,49 @@ def rows(K, l2c):
     return np.r_[(K @ l2c[:3, :3]).ravel(), K @ l2c[:3, 3]]
 
 
-def fuse(Q, box2d, z, size, M, WH):
-    """fusefit.fit without prior."""
+def fuse(Q, box2d, z, size, M, WH, prior=(), hard=False):
+    """fusefit.fit."""
     q, (w, l, h) = np.array(box2d, float), (float(s) for s in size); sd = fusefit.EDGE * np.tile([max(q[2] - q[0], 1), max(q[3] - q[1], 1)], 2)
     m = np.array([percentile(Q, 0, .5), percentile(Q, 1, .5)]); best = np.array([*(m + m / max(np.linalg.norm(m), 1e-6)), 0.])
     margin, fsd = next((a, s) for n, a, s in fusefit.MARGIN if len(Q) < n); fsd = np.hypot(fsd, fusefit.AZ_STEP * np.linalg.norm(Q[:, :2].mean(0)) / 12 ** .5)
-    S, pts = np.ascontiguousarray(fusefit.SHAPE * [l, w, h]), np.ascontiguousarray(Q[:, :2])
-    C.fuse(pts.ctypes.data, len(pts), q.ctypes.data, sd.ctypes.data, float(z), w, l, S.ctypes.data, len(S), M.ctypes.data, *WH, margin, fsd, fusefit.MISS_FACE, fusefit.MISS_EDGE, best.ctypes.data)
+    S, pts, lean = np.ascontiguousarray(fusefit.SHAPE * [l, w, h]), np.ascontiguousarray(Q[:, :2]), np.array(prior, float)
+    C.fuse(pts.ctypes.data, len(pts), q.ctypes.data, sd.ctypes.data, float(z), w, l, S.ctypes.data, len(S), M.ctypes.data, *WH, margin, fsd, fusefit.MISS_FACE, fusefit.MISS_EDGE, lean.ctypes.data, len(lean), hard, best.ctypes.data)
     return np.array([best[0], best[1], z, w, l, h, best[2]])
+
+
+THREADS = int(os.environ.get("CAR_THREADS", 4))             # for the functions below, which take all cars of a frame at once
+NOISE = np.array([*np.ravel(fusefit.MARGIN), *fusefit.EDGE, fusefit.AZ_STEP, fusefit.MISS_FACE, fusefit.MISS_EDGE], float)
+SHAPE = np.ascontiguousarray(fusefit.SHAPE, float)
+
+
+def places_of(arrays):
+    """Addresses and lengths of contiguous arrays, for C. Keep the arrays alive."""
+    return np.array([a.ctypes.data for a in arrays], np.uint64), np.array([len(a) for a in arrays], np.int32)
+
+
+def fits(sets, boxes2d, z, size, M, WH, priors=None, hard=False, flat=None):
+    """fuse() for many cars: x y z w l h yaw, and the overlap with the 2D box if flat (Live.flat) is given."""
+    n = len(sets); P, m = places_of(sets); priors = priors or [()] * n; lean = np.array([r for p in priors for r in p], float).reshape(-1, 3); start = np.cumsum([0, *map(len, priors)]).astype(np.int32); out = np.zeros((n, 8))
+    q, z, size, M, WH = np.ascontiguousarray(boxes2d, float).reshape(n, 4), np.array(z, float), np.array(size, float), np.ascontiguousarray(np.broadcast_to(M, (n, 12))), np.ascontiguousarray(np.broadcast_to(np.array(WH, float), (n, 2)))
+    C.fits(n, P.ctypes.data, m.ctypes.data, q.ctypes.data, z.ctypes.data, size.ctypes.data, M.ctypes.data, WH.ctypes.data, lean.ctypes.data, start.ctypes.data, hard, SHAPE.ctypes.data, len(SHAPE), NOISE.ctypes.data, None if flat is None else flat.ctypes.data, THREADS, out.ctypes.data)
+    return out
+
+
+def clusters(sets, gmap, low):
+    """cluster() for many point sets of at least 5 points."""
+    if not sets:
+        return []
+    n = len(sets); P, m = places_of(sets); mid, count, room = np.empty((n, 2)), np.empty(n, np.int32), [np.empty((len(F), 3)) for F in sets]; C.middles(n, P.ctypes.data, m.ctypes.data, THREADS, mid.ctypes.data)
+    g = np.array([ground_at(gmap, c, low) for c in mid.tolist()], float); out, _ = places_of(room); C.clusters(n, P.ctypes.data, m.ctypes.data, g.ctypes.data, THREADS, out.ctypes.data, count.ctypes.data)
+    return [(F[:k], h) if k else None for F, h, k in zip(room, g.tolist(), count.tolist())]
+
+
+def insides(sets, boxes):
+    """Row numbers of the points of each set inside its box: x y yaw, half length, half width."""
+    if not len(boxes):
+        return []
+    n = len(boxes); P, m = places_of(sets); boxes, count, room = np.ascontiguousarray(boxes, float), np.empty(n, np.int32), [np.empty(k, np.int32) for k in m.tolist()]; out, _ = places_of(room)
+    C.insides(n, P.ctypes.data, m.ctypes.data, boxes.ctypes.data, THREADS, out.ctypes.data, count.ctypes.data); return [r[:k] for r, k in zip(room, count.tolist())]
 
 
 def ground(bx, box2d, _, K, l2c, W, H, **__):
@@ -75,6 +122,25 @@ def ground(bx, box2d, _, K, l2c, W, H, **__):
     q, S, best = np.array(box2d, float), np.ascontiguousarray(CUBE * [float(bx[4]), float(bx[3]), float(bx[5])]), np.array([bx[0], bx[1], bx[6]], float)
     M = rows(no_skew(K), l2c)
     C.ground(q.ctypes.data, float(bx[2]), S.ctypes.data, 8, M.ctypes.data, W, H, best.ctypes.data); out = bx.copy(); out[0], out[1], out[6] = best; return out
+
+
+def on_road(boxes2d, K, l2c, gmap, low, WH):
+    """label_free_teacher.mono_box for many 2D boxes: a box or None for each."""
+    c2l, back = np.linalg.inv(l2c), np.linalg.inv(K); o, out, todo = c2l[:3, 3], [None] * len(boxes2d), []
+    for i, (x1, _, x2, y2) in enumerate(boxes2d):
+        d = c2l[:3, :3] @ (back @ np.array([(x1 + x2) / 2, y2, 1.])); g = low
+        if d[2] >= -1e-6:                                   # the ray never comes down to the road
+            continue
+        for _ in range(2):
+            t = (g - o[2]) / d[2]; p = o + t * d; g = ground_at(gmap, p[:2], low)
+        if t > 0 and np.linalg.norm(p[:2] - o[:2]) <= 120:
+            h = d[:2] / max(np.linalg.norm(d[:2]), 1e-6); c = p[:2] + h * (T.CAR_W / 2 + .3); out[i] = np.array([c[0], c[1], g, T.CAR_W, T.CAR_L, T.CAR_H, np.arctan2(h[1], h[0]), 0, 0], np.float32); todo.append(i)
+    if todo:
+        B = np.array([out[i] for i in todo], float); q, z, S, best, M = np.array([boxes2d[i] for i in todo], float), B[:, 2].copy(), np.ascontiguousarray(CUBE * B[0, [4, 3, 5]]), np.ascontiguousarray(B[:, [0, 1, 6]]), rows(no_skew(K), l2c)
+        C.grounds(len(todo), q.ctypes.data, z.ctypes.data, S.ctypes.data, M.ctypes.data, *WH, THREADS, best.ctypes.data)
+        for i, b in zip(todo, best):
+            out[i][[0, 1, 6]] = b
+    return out
 
 
 slow_ground_at, slow_refine, HEIGHT = T.ground_at, T.refine_with_2d, {}
@@ -107,7 +173,7 @@ class Tracker:
 
     def step(self, t, p):
         """p: proposal rows. Returns (track, row number) for every track; row number -1: not seen."""
-        xy = p[:, :2].astype(float); u = xy / np.maximum(np.linalg.norm(xy, axis=1), 1e-6)[:, None]; n = u[:, ::-1] * [-1, 1]; s = np.array([SIGMA[int(k)] for k in p[:, 10]]).reshape(-1, 2)
+        xy = np.array(p[:, :2], float, order="C"); u = xy / np.maximum(np.linalg.norm(xy, axis=1), 1e-6)[:, None]; n = u[:, ::-1] * [-1, 1]; s = np.array([SIGMA[int(k)] for k in p[:, 10]]).reshape(-1, 2)
         R = (s[:, 0] ** 2)[:, None, None] * u[:, :, None] * u[:, None] + (s[:, 1] ** 2)[:, None, None] * n[:, :, None] * n[:, None]         # geom.meas_cov
         self.live = [tr for tr in self.live if not t - tr["last"] > 1.0]; got, out = {}, []
         if self.live:
@@ -119,10 +185,11 @@ class Tracker:
             if len(a):
                 e = E[a, b]; m = (e * np.linalg.solve(V[a, :2, :2] + R[b], e[:, :, None])[:, :, 0]).sum(1); cost[a, b] = np.where(m < 3.5 ** 2, m, 1e6)
                 got = {a: b for a, b in zip(*geom.linear_sum_assignment(cost)) if cost[a, b] < 1e6}
+        a, b = (np.fromiter(v, int) for v in (got.keys(), got.values())); gain = dict(zip(got, np.linalg.solve(V[a, :2, :2] + R[b], V[a, :2]))) if got else {}          # geom.track's own formula: with cars in one place the last digit decides who is who
         for a, tr in enumerate(self.live):
             b = got.get(a, -1)
             if b >= 0:
-                x, V = tr["post"]; Kg = np.linalg.solve(V[:2, :2] + R[b], V[:2]).T; tr["post"], tr["last"] = (x + Kg @ (xy[b] - x[:2]), V - Kg @ V[:2]), t
+                x, V = tr["post"]; K = gain[a].T; tr["post"], tr["last"] = (x + K @ (xy[b] - x[:2]), V - K @ V[:2]), t
             out.append((tr, b))
         for b in sorted(set(range(len(p))) - set(got.values())):
             V = np.diag([0, 0, 100., 100.]); V[:2, :2] = R[b]; self.live.append(dict(post=(np.array([*xy[b], 0, 0.]), V), last=t)); out.append((self.live[-1], b))
@@ -185,7 +252,7 @@ class Live:
         """The same car's points in the two sweeps before, moved to its place now."""
         out = []
         for s, shift, (x, y, w, l, yaw) in links:
-            Q = self.sweeps[s]; out.append(Q[self.room[:C.inside(Q.ctypes.data, len(Q), x, y, yaw, l / 2 + .5, w / 2 + .5, self.room.ctypes.data)]] + [*shift, 0])
+            Q = self.sweeps[s]; room = np.empty(len(Q), np.int32); out.append(Q[room[:C.inside(Q.ctypes.data, len(Q), x, y, yaw, l / 2 + .5, w / 2 + .5, room.ctypes.data)]] + [*shift, 0])
         return np.concatenate(out) if out else np.zeros((0, 3))
 
     def step(self, t, pts, boxes2d):
@@ -269,11 +336,11 @@ def main(config, run):
 def test():
     import fusefit_fast
     from sklearn.cluster import DBSCAN
-    rng, n, worst = np.random.default_rng(0), 0, 0.
-    for pts, q, z, size, K, l2c, WH, _, hard in fusefit_fast.cases(400):                       # 1 to 400 points, outliers, wrong 2D boxes, cars behind the camera
-        if hard:
-            continue
-        Q = np.c_[pts, np.zeros(len(pts))]; worst = max(worst, np.abs(fusefit.fit(pts, q, z, size, K, l2c, WH) - fuse(Q, q, z, size, rows(K, l2c), WH)).max()); n += 1
+    rng, n, priors, worst = np.random.default_rng(0), 0, 0, 0.
+    for pts, q, z, size, K, l2c, WH, prior, hard in fusefit_fast.cases(400):                       # 1 to 400 points, outliers, wrong 2D boxes, cars behind the camera
+        Q = np.c_[pts, np.zeros(len(pts))]; n += 1
+        for lean in ((), prior or ()):
+            worst = max(worst, np.abs(fusefit.fit(pts, q, z, size, K, l2c, WH, lean, hard) - fuse(Q, q, z, size, rows(K, l2c), WH, lean, hard)).max()); priors += len(lean) > 0
         if n % 2 and min(q[2] - q[0], q[3] - q[1]) > 5:            # a camera along the x axis makes sideways moves free, so only rounding picks the place: turn it
             l2c = l2c @ np.array([[.96, -.28, 0, 0], [.28, .96, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]); bx = np.array([*(pts.mean(0) + rng.normal(0, 1, 2)), z, *size[:2], size[2], rng.uniform(0, 3), 0, 0], np.float32); kw = dict(yaw_grid=np.deg2rad(np.arange(0, 180, 15)), span_m=4.)
             worst = max(worst, np.abs(slow_refine(bx, q, np.zeros((0, 3)), K, l2c, *WH, **kw) - ground(bx, q, None, K, l2c, *WH, **kw)).max())
@@ -292,7 +359,24 @@ def test():
                 mine.setdefault(id(tr), (tr, {}))[1][f] = (b, *tr["post"][0])
     want = sorted([tuple((int(f), int(b), *np.round(x[0], 6)) for f, b, x in zip(tr["frames"], tr["det"], tr["post"]) if b >= 0) for tr in old])
     assert want == sorted(tuple((f, int(r[0]), *np.round(r[1:], 6)) for f, r in h.items()) for _, h in mine.values()), "other tracks"
-    assert worst < 1e-5, worst; print(f"live_step.py ok: {n} fits, largest difference {worst:.1e}; clusters and {len(want)} tracks the same")
+    assert worst < 1e-5, worst; test_many(rng); print(f"live_step.py ok: {n} fits ({priors} with a heading prior), largest difference {worst:.1e}; clusters and {len(want)} tracks the same")
+
+
+def test_many(rng):
+    """The functions that take all cars at once against the ones for a single car, and the small helpers against their NumPy originals."""
+    import fusefit_fast
+    T.CAR_L, T.CAR_W, T.CAR_H, T.CELL = 4.27, 1.88, 1.56, 2.; L = [c for c in fusefit_fast.cases(60) if not c[8]]; K, l2c, WH = L[0][4:7]; size, M, flat = L[0][3], rows(K, l2c), rows(no_skew(K), l2c); live = Live((K, l2c), WH, None, dict(size=.5, keys=np.arange(3)))
+    Q, q, lean = [np.c_[c[0], rng.uniform(-1.5, 0, len(c[0]))] for c in L], [c[1] for c in L], [c[7] or () for c in L]; z = [c[2] for c in L]
+    for got, *x in zip(fits(Q, q, z, size, M, WH, lean, flat=flat), Q, q, z, lean):
+        b = fuse(*x[:3], size, M, WH, x[3]); assert np.abs(got[:7] - b).max() < 1e-9 and abs(got[7] - live.overlap(np.float32([*b, 0, 0]).tolist(), x[1])) < 1e-9
+    road = {(i, j): -2. + .01 * i for i in range(-40, 40) for j in range(-40, 40)}; HEIGHT.clear(); many = [v for v in Q if len(v) > 4]
+    for a, b in zip(clusters(many, road, -2.), [cluster(v, road, -2.) for v in many]):
+        assert (a is None) == (b is None) and (a is None or a[1] == b[1] and np.array_equal(a[0], b[0]))
+    boxes = [(*rng.uniform((-100, -100), (1900, 1100)), *rng.uniform(20, 300, 2)) for _ in range(60)]; boxes = [(x, y, x + w, y + h) for x, y, w, h in boxes]; old, new = [T.mono_box(b, K, l2c, road, -2., *WH) for b in boxes], on_road(boxes, K, l2c, road, -2., WH); assert sum(b is not None for b in old) > 20
+    assert all((a is None) == (b is None) and (a is None or np.array_equal(a, b)) for a, b in zip(old, new))
+    a, b = rng.integers(0, 4, (2, 200, 3)).astype(float); b[3, 0] = -0.; assert C.common(a.ctypes.data, 200, b.ctypes.data, 200) == len(set(map(tuple, a)) & set(map(tuple, b)))
+    V = rng.normal(0, 1, (4, 4)); V, x, N, p = V @ V.T, rng.normal(0, 5, 4), np.array([[.3, .1], [.1, .2]]), rng.normal(0, 5, 2); d = .13; F = np.eye(4); F[0, 2] = F[1, 3] = d; G = np.array([[d * d / 2, 0], [0, d * d / 2], [d, 0], [0, d]])
+    y, W = F @ x, F @ V @ F.T + G @ G.T * 9.; k = np.linalg.solve(W[:2, :2] + N, W[:2]).T; y, W = y + k @ (p - y[:2]), W - k @ W[:2]; C.follow(x.ctypes.data, V.ctypes.data, d, 3., p.ctypes.data, N.ctypes.data); assert np.abs(x - y).max() < 1e-9 and np.abs(V - W).max() < 1e-9
 
 
 if __name__ == "__main__":

@@ -18,25 +18,28 @@ import os
 import pickle
 import sys
 import time
-from types import SimpleNamespace
+from bisect import insort
 
 import numpy as np
 
 if len(sys.argv) == 1:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "final"))
-import fusefit
-import fusefit_fast
 import geom
 import live_step as S
 import refit as M
 
-T = S.T
-FIT = SimpleNamespace(fit=fusefit_fast.fit, extents=fusefit.extents)
+T, KV = S.T, np.array(M.KV, float)
+SIDE = KV @ np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]])                   # refit.side_view's camera, without the place of the car
 PATH, OLD = 3., 2.2                                         # metres of way for a direction of travel, and the seconds it may take
 REACH = 3.                                                  # metres: how near an earlier driver must have passed (headings.py)
 SPREAD, AGREE = np.deg2rad(5.8), np.deg2rad(15)             # spread of drivers at one place (headings.py); when two directions are the same
 DRIVES = 2.                                                 # m/s, as in assemble.py
 TRUST = .4                                                  # the output filter's noise for a LiDAR fit, as a share of the tracker's
+
+
+def edges(x, A):
+    """Left, top, right, bottom of the box x in refit.py's level camera, with the projection A."""
+    b, e = np.array(x[:7], float), np.empty(4); assert S.C.edges_of(b.ctypes.data, A.ctypes.data, *M.WHV, S.SHAPE.ctypes.data, len(S.SHAPE), e.ctypes.data); return e
 
 
 def turned(a, b):
@@ -74,17 +77,26 @@ class Places:
         self.cars += 1; return self.cars
 
     def add(self, car, x, y, head):
-        self.cells.setdefault((int(x // REACH), int(y // REACH)), {}).setdefault(car, []).append((x, y, head))
+        c = int(x // REACH), int(y // REACH); self.cells.setdefault(c, {}).setdefault(car, []).append((x, y, head)); self.table(c, (x, y, math.sin(2 * head), math.cos(2 * head), car))
+
+    def table(self, c, row=None):
+        """The rows of cell c for boxfit.c, with room to grow: (array, rows used). row: one more."""
+        T_ = self.__dict__.setdefault("tables", {}); v = T_.get(c)
+        if v is None:                                       # also for places that were stored before
+            A = [(x, y, math.sin(2 * h), math.cos(2 * h), car) for car, w in self.cells[c].items() for x, y, h in w]; v = T_[c] = [np.array(A, float).reshape(-1, 5), len(A)]
+        elif row is not None:
+            if v[1] == len(v[0]):
+                v[0] = np.r_[v[0], np.empty((v[1] + 16, 5))]
+            v[0][v[1]] = row; v[1] += 1
+        return v
 
     def at(self, x, y, but=None):
         """One direction per car that drove within REACH."""
-        i, j, near = int(x // REACH), int(y // REACH), {}
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                for car, v in self.cells.get((i + a, j + b), {}).items():
-                    if car != but:
-                        near.setdefault(car, []).extend(h for X, Y, h in v if math.hypot(X - x, Y - y) < REACH)
-        return [float(geom.axial_mean(np.array(h), np.ones(len(h)))) for h in near.values() if h]
+        i, j = int(x // REACH), int(y // REACH); near = [self.table(c) for c in [(i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)] if c in self.cells]
+        if not near:
+            return []
+        P = np.array([v.ctypes.data for v, _ in near], np.uint64); m = np.array([n for _, n in near], np.int32); out = np.empty(m.sum()); n = S.C.drivers(len(near), P.ctypes.data, m.ctypes.data, x, y, REACH, -1 if but is None else but, len(out), out.ctypes.data)
+        return out[:n].tolist()
 
 
 class Output:
@@ -98,22 +110,23 @@ class Output:
         for tr, j in self.tracker.step(t, p):
             if j < 0:
                 continue
-            x = tr["post"][0]; path = tr.setdefault("path", Path()); way = path.step(t, x); r = p[j].astype(float); mono = r[10] == 1; w = r[9] * (.3 if mono else 1.); turn = np.array([np.sin(2 * r[6]), np.cos(2 * r[6])]) * w
-            tr["sum"] = s = tr.get("sum", 0) + np.array([1, r[9] * (.6 if mono else 1.), *turn]); tr["late"] = z = .9 * tr.get("late", 0) + turn; tr["lately"] = .5 * np.arctan2(*z)
+            x = tr["post"][0].tolist(); path = tr.setdefault("path", Path()); way = path.step(t, x); r = p[j].tolist(); mono = r[10] == 1; w = r[9] * (.3 if mono else 1.); up, along = w * math.sin(2 * r[6]), w * math.cos(2 * r[6])
+            n, conf, u, v = tr.get("sum", (0, 0., 0., 0.)); tr["sum"] = n, conf, u, v = n + 1, conf + r[9] * (.6 if mono else 1.), u + up, v + along; a, b = tr.get("late", (0., 0.)); tr["late"] = a, b = .9 * a + up, .9 * b + along; tr["lately"] = .5 * math.atan2(a, b)
             if self.sizes:
-                tr.setdefault("dims", []).append(r[3:6].copy()); r[3:6] = np.median(tr["dims"], 0)
+                for k, d in enumerate(tr.setdefault("dims", ([], [], []))):
+                    insort(d, r[3 + k]); h = len(d) // 2; r[3 + k] = d[h] if len(d) % 2 else (d[h - 1] + d[h]) / 2
             if not path.now:
                 h = best(j, x, tr); way = way if h is None else h
-            out.append([*self.place(tr, t, r), *r[2:6], .5 * np.arctan2(s[2], s[3]) if way is None else way, 0, 0, s[1] / s[0] * min(1., s[0] / self.hits), 0]); self.now.append(tr)
+            out.append([*self.place(tr, t, r), *r[2:6], .5 * math.atan2(u, v) if way is None else way, 0, 0, conf / n * min(1., n / self.hits), 0]); self.now.append(tr)
         return np.array(out, np.float32).reshape(-1, 11)
 
     def place(self, tr, t, r):
         """The same constant-velocity filter as the tracker's, with TRUST times its noise for a LiDAR fit."""
-        z = r[:2]; s = np.array(S.SIGMA[int(r[10])]) * (TRUST if r[10] == 0 else 1.); N = geom.meas_cov(z, *s)
+        z = np.array(r[:2]); far, side = S.SIGMA[int(r[10])]; k = TRUST if r[10] == 0 else 1.; d = max(math.hypot(*r[:2]), 1e-6); u, v, a, b = r[0] / d, r[1] / d, (far * k) ** 2, (side * k) ** 2
+        N = np.array([a * u * u + b * v * v, (a - b) * u * v, (a - b) * u * v, a * v * v + b * u * u])                   # geom.meas_cov
         if "fine" not in tr:
-            V = np.diag([0, 0, 100., 100.]); V[:2, :2] = N; tr["fine"] = t, np.r_[z, 0, 0], V; return z
-        t0, x, V = tr["fine"]; dt = max(t - t0, 1e-3); F = np.eye(4); F[0, 2] = F[1, 3] = dt; G = np.array([[dt * dt / 2, 0], [0, dt * dt / 2], [dt, 0], [0, dt]])
-        x, V = F @ x, F @ V @ F.T + G @ G.T * 3. ** 2; K = np.linalg.solve(V[:2, :2] + N, V[:2]).T; tr["fine"] = t, x + K @ (z - x[:2]), V - K @ V[:2]; return tr["fine"][1][:2]
+            V = np.diag([0, 0, 100., 100.]); V[:2, :2] = N.reshape(2, 2); tr["fine"] = [t, np.array([*r[:2], 0., 0.]), V]; return r[:2]
+        t0, x, V = tr["fine"]; S.C.follow(x.ctypes.data, V.ctypes.data, max(t - t0, 1e-3), 3., z.ctypes.data, N.ctypes.data); tr["fine"][0] = t; return x[:2].tolist()
 
 
 class Closer(S.Live):
@@ -122,55 +135,115 @@ class Closer(S.Live):
         vars(self).update(vars(live)); self.source, self.places = source, places; self.ours, self.seen, self.added = Output(5), Output(5, True), Output(1)
 
     def step(self, t, pts, boxes2d, det, F, L, calib):
-        """det: boxes, scores and classes of the detector; F (n, 10), L: V2XFusion's boxes that are no cars, and their labels; calib: detect.calib.
+        """det: boxes, scores and classes of the detector, or a function that waits for them; F (n, 10), L: V2XFusion's boxes that are no cars, and their labels; calib: detect.calib.
         Returns our own cars and the added ones, rows x y z w l h yaw 0 0 confidence."""
-        b, s, c = det; k = (c == 2) & (b[:, 4] <= self.source["max_car_length"]); r = np.zeros((k.sum(), 19), np.float32); r[:, :7], r[:, 9] = b[k], np.interp(s[k], self.source["score_q"], self.source["conf_q"])
+        cars = self.first_pass(t, pts, boxes2d); b, s, c = det() if callable(det) else det; k = (c == 2) & (b[:, 4] <= self.source["max_car_length"]); r = np.zeros((k.sum(), 19), np.float32); r[:, :7], r[:, 9] = b[k], np.interp(s[k], self.source["score_q"], self.source["conf_q"])
         D = self.seen.step(t, r, lambda j, x, tr: settle(tr["path"].head, self.places.at(*x[:2]), tr["lately"]))
-        p, heads = self.boxes(t, pts, boxes2d); ours = self.ours.step(t, p, lambda j, x, tr: heads[j])[:, :10]
+        p, heads = self.second_pass(t, cars); ours = self.ours.step(t, p, lambda j, x, tr: heads[j])[:, :10]
         F, L = np.r_[ours, F], np.r_[np.zeros(len(ours), int), L]; once = D.copy(); once[:, 9] = 1           # only the fit's part is averaged; the detector's confidence comes after it
-        B = self.added.step(t, M.refit(self.sweeps[t], self.still(self.sweeps[t]), once, F, L, self.road, T, FIT), lambda *_: None)
+        B = self.added.step(t, self.refit(self.sweeps[t], once, F, L), lambda *_: None)
         if len(B):
             B[:, 9] *= D[np.hypot(B[:, None, 0] - D[None, :, 0], B[:, None, 1] - D[None, :, 1]).argmin(1), 9]
         for n in self.new:                                  # from the next frame on
             self.places.add(*n)
         return ours, M.finish(B, D, F, L, *calib)[:, :10]
 
-    def boxes(self, t, pts, boxes2d):
-        """Live.step up to the second pass, led by the heading. Returns ranked rows of propose.py and a heading or None for each."""
-        pts = np.ascontiguousarray(pts, float); assert pts.ndim == 2 and pts.shape[1] == 3, "points must be x y z"
-        self.sweeps = {s: v for s, v in self.sweeps.items() if t - s <= .35}; self.sweeps[t] = pts; self.room = np.empty(max(map(len, self.sweeps.values())), np.int32)
-        self.low, uv = S.percentile(pts, 2, .05), np.empty((len(pts), 2)); n = S.C.project(pts.ctypes.data, len(pts), self.M.ctypes.data, *self.WH, self.room.ctypes.data, uv.ctypes.data)
-        k, (u, v), cars, a, out, heads = self.room[:n].copy(), uv[:n].T.copy(), [], [], [], []
-        for x1, y1, x2, y2, conf in boxes2d:
-            mx, my = .08 * (x2 - x1), .08 * (y2 - y1); Q = pts[k[(u >= x1 + mx) & (u <= x2 - mx) & (v >= y1 + my) & (v <= y2 - my)]]; fits, got = {}, S.cluster(Q, self.road, self.low) if len(Q) >= 5 else None
-            r = self.row(got, fits, (x1, y1, x2, y2), conf, Q, ()); cars.append((None if r is None else len(a), Q, fits, got, (x1, y1, x2, y2), conf))
-            if r is not None:
-                a.append(r)
-        links, lean = self.links(t, np.array(a, np.float32).reshape(-1, 19))
-        for j, Q, fits, whole, b2, conf in cars:
-            extra, moving, got = self.pooled(links.get(j, ())), Q[~self.still(Q)], None
-            if len(moving) + len(extra) >= 5:
-                got = whole if not len(extra) and len(moving) == len(Q) else S.cluster(np.concatenate([moving, extra]), self.road, self.low)
-            if got is None and len(Q) + len(extra) >= 5:
-                got = whole if not len(extra) else S.cluster(np.concatenate([Q, extra]), self.road, self.low)
-            best, prior = lean.get(j, (None, None)); r = self.row(got, fits, b2, conf, Q, extra) if got is None or not prior else self.led(got, b2, conf, Q, extra, prior)
-            if r is not None:
-                out.append(r); heads.append(best)
-        p = np.array(out, np.float32).reshape(-1, 19); k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); return p, heads
+    def split(self, sets):
+        """Each point set without the points of the background."""
+        if not sets:
+            return []
+        k = ~self.still(np.concatenate(sets)); return [Q[v] for Q, v in zip(sets, np.split(k, np.cumsum([len(Q) for Q in sets])[:-1]))]
 
-    def led(self, got, b2, conf, seen, extra, prior):
-        """Live.row with headings (heading, spread, weight) that lead the fit."""
-        b = np.zeros(9, np.float32); b[:7] = FIT.fit(got[0], b2, np.float32(got[1]), (T.CAR_W, T.CAR_L, T.CAR_H), self.K, self.l2c, self.WH, prior)
-        n = len(set(map(tuple, got[0].tolist())) & set(map(tuple, seen.tolist()))) if len(extra) else len(got[0]); return [*b, conf, 0, n, self.overlap(b.tolist(), b2), *b2, 0, S.percentile(got[0], 2, .97) - b[2]]
+    def refit(self, P, D, F, L):
+        """refit.refit: the detector's cars D fitted to the points P, as rows of propose.py. F, L: our boxes and their labels."""
+        D_, F_, n = D.astype(float), F[np.isin(L, (M.CAR, 1, 3))].astype(float), len(D); free = np.ones(len(P), bool)
+        rooms = S.insides([P] * (n + len(F_)), np.array([(x[0], x[1], x[6], x[4] / 2 + g, x[3] / 2 + g) for g, B in ((M.GROW, D_), (.5, F_)) for x in B]).reshape(-1, 5))
+        for k in rooms[n:]:
+            free[k] = False
+        whole = [P[k[free[k]] if new else k] for k, new in zip(rooms, M.new_cars(D, F, L))]; got = [None] * n
+        for sets in (self.split(whole), whole):              # as in propose.one_box: a stopped car falls through
+            todo = [i for i in range(n) if got[i] is None and len(sets[i]) >= 5]
+            for i, g in zip(todo, S.clusters([sets[i] for i in todo], self.road, 0.)):
+                got[i] = g
+        todo = [i for i in range(n) if got[i] is not None]
+        if not todo:
+            return np.zeros((0, 19), np.float32)
+        X = D_[todo]; A = np.tile(np.r_[SIDE.ravel(), 0, 0, 0], (len(todo), 1)); A[:, 9:] = np.c_[X[:, 1:3], M.FAR - X[:, 0]] @ KV.T          # the projection S.rows(KV, refit.side_view(x))
+        q = np.array([edges(x, a) for x, a in zip(X, A)]); B = S.fits([got[i][0] for i in todo], q, np.float32([got[i][1] for i in todo]), (T.CAR_W, T.CAR_L, T.CAR_H), A, M.WHV, [((x[6], M.SPREAD, 1.),) for x in X], True)[:, :7]; out = []
+        for i, x, a, v, b in zip(todo, X, A, q, B):
+            if math.hypot(b[0] - x[0], b[1] - x[1]) < M.MAX_CAR:
+                p = edges(b, a); m, iou, r = len(got[i][0]), max(min(p[2], v[2]) - max(p[0], v[0]), 0) / (max(p[2], v[2]) - min(p[0], v[0])), np.zeros(19)                 # refit.agreement
+                r[:7], r[9], r[11], r[12] = b, x[9] * math.sqrt(iou) * (.5 + .5 * min(m / 10, 1)), m, iou; out.append(r)
+        return np.array(out, np.float32).reshape(-1, 19)
+
+    def first_pass(self, t, pts, boxes2d):
+        """Live.step up to the links: per 2D box its points, its cluster, and its row of propose.py or None."""
+        pts = np.ascontiguousarray(pts, float); assert pts.ndim == 2 and pts.shape[1] == 3, "points must be x y z"
+        self.sweeps = {s: v for s, v in self.sweeps.items() if t - s <= .35}; self.sweeps[t] = pts; room = np.empty(len(pts), np.int32)
+        self.low, uv = S.percentile(pts, 2, .05), np.empty((len(pts), 2)); n = S.C.project(pts.ctypes.data, len(pts), self.M.ctypes.data, *self.WH, room.ctypes.data, uv.ctypes.data)
+        k, (u, v), Q = room[:n], uv[:n].T.copy(), []
+        for x1, y1, x2, y2, _ in boxes2d:
+            mx, my = .08 * (x2 - x1), .08 * (y2 - y1); Q.append(pts[k[(u >= x1 + mx) & (u <= x2 - mx) & (v >= y1 + my) & (v <= y2 - my)]])
+        got, todo = [None] * len(Q), [i for i, q in enumerate(Q) if len(q) >= 5]
+        for i, g in zip(todo, S.clusters([Q[i] for i in todo], self.road, self.low)):
+            got[i] = g
+        return boxes2d, Q, got, self.rows(boxes2d, Q, got)
+
+    def second_pass(self, t, cars):
+        """The rest up to the tracker, led by the heading. Returns ranked rows of propose.py and a heading or None for each."""
+        boxes2d, Q, whole, rows = cars; number = iter(range(len(Q))); J = [None if r is None else next(number) for r in rows]; links, lean = self.links(t, np.array([r for r in rows if r is not None], np.float32).reshape(-1, 19))
+        pool = [(i, s, shift, (x, y, yaw, l / 2 + .5, w / 2 + .5)) for i, j in enumerate(J) for s, shift, (x, y, w, l, yaw) in links.get(j, ())]; extra = [[] for _ in Q]
+        for (i, s, shift, _), k in zip(pool, S.insides([self.sweeps[s] for _, s, _, _ in pool], [b for *_, b in pool])):           # the same car's points in the two sweeps before, moved to its place now
+            extra[i].append(self.sweeps[s][k] + [*shift, 0])
+        extra = [np.concatenate(e) if e else np.zeros((0, 3)) for e in extra]; got = [None] * len(Q)
+        for sets in (self.split(Q), Q):                     # moving points first; a stopped car falls through
+            todo = []
+            for i, (q, e) in enumerate(zip(sets, extra)):
+                if got[i] is None and len(q) + len(e) >= 5:
+                    if len(e) or len(q) != len(Q[i]):
+                        todo.append(i)
+                    else:
+                        got[i] = whole[i]
+            for i, g in zip(todo, S.clusters([np.concatenate([sets[i], extra[i]]) for i in todo], self.road, self.low)):
+                got[i] = g
+        best, prior = zip(*[lean.get(j, (None, ())) for j in J]) if J else ((), ()); rows = self.rows(boxes2d, Q, got, extra, prior, (whole, rows)); heads = [b for b, r in zip(best, rows) if r is not None]
+        p = np.array([r for r in rows if r is not None], np.float32).reshape(-1, 19); k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); return p, heads
+
+    def rows(self, boxes2d, seen, got, extra=None, priors=None, before=None):
+        """Live.row for all cars: a row of propose.py from the cluster, led by its prior headings, or from the 2D box alone. before: clusters and rows of the first pass, used again where nothing changed."""
+        n = len(got); priors = priors or [()] * n; box, todo, bare = [None] * n, [], []
+        for i, g in enumerate(got):
+            old, r = (before[0][i], before[1][i]) if before else (None, None)
+            if before and g is None and old is None:
+                box[i] = None if r is None else (r[:9], r[12])
+            elif g is None:
+                bare.append(i)
+            elif before and not priors[i] and old is not None and g[1] == old[1] and np.array_equal(g[0], old[0]):
+                box[i] = r[:9], r[12]
+            else:
+                todo.append(i)
+        for i, b in zip(bare, S.on_road([boxes2d[i][:4] for i in bare], self.K, self.l2c, self.road, self.low, self.WH) if bare else ()):
+            box[i] = None if b is None else (b, self.overlap(b.tolist(), boxes2d[i][:4]))
+        if todo:
+            for i, b in zip(todo, S.fits([got[i][0] for i in todo], [boxes2d[i][:4] for i in todo], np.float32([got[i][1] for i in todo]), (T.CAR_W, T.CAR_L, T.CAR_H), self.M, self.WH, [priors[i] for i in todo], flat=self.flat)):
+                box[i] = np.float32([*b[:7], 0, 0]), b[7]
+        out = []
+        for i, (g, b) in enumerate(zip(got, box)):
+            (*b2, conf), (b, iou) = boxes2d[i], b or (None, None)
+            if g is None:
+                out.append(None if b is None else [*b, conf, 1, 0, iou, *b2, 0, np.nan]); continue
+            m = S.C.common(g[0].ctypes.data, len(g[0]), seen[i].ctypes.data, len(seen[i])) if extra and len(extra[i]) else len(g[0])            # this sweep's own points
+            out.append([*b, conf, 0, m, iou, *b2, 0, S.percentile(g[0], 2, .97) - b[2]])
+        return out
 
     def links(self, t, p):
         """Live.links with the repaired shift, and per row (best heading or None, the headings that lead its fit)."""
-        out, lean, self.new = {}, {}, []
+        out, lean, self.new, seen = {}, {}, [], [q["post"][0][:2].tolist() for q in self.seen.now]
         for tr, j in self.first.step(t, p):
             if j < 0:
                 continue
-            x, V = tr["post"]; hits = tr.get("hits", ()); tr["n"] = tr.get("n", 0) + 1; path = tr.setdefault("path", Path()); head = path.step(t, x); car = tr.get("car") or self.places.name(); tr["car"] = car
-            there, near = self.places.at(*x[:2], car), min(((math.hypot(*(q["post"][0][:2] - x[:2])), k) for k, q in enumerate(self.seen.now)), default=(9., 0))
+            x, V = tr["post"]; hits = tr.get("hits", ()); tr["n"] = tr.get("n", 0) + 1; path = tr.setdefault("path", Path()); head = path.step(t, x); X, Y = x[:2].tolist(); car = tr.get("car") or self.places.name(); tr["car"] = car
+            there, near = self.places.at(X, Y, car), min(((math.hypot(a - X, b - Y), k) for k, (a, b) in enumerate(seen)), default=(9., 0))
             best = head if path.now else settle(head, there, self.seen.now[near[1]]["lately"] if near[0] < 2 else None)
             if path.now:
                 self.new.append((car, *x[:2], head))

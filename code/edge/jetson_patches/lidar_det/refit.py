@@ -50,9 +50,9 @@ def inside(P, b, grow=0.):
 
 def new_cars(D, F, L):
     """Which detector cars D are none of ours? F: our boxes x y z w l h yaw ..., L: their labels."""
-    k = np.ones(len(D), bool)
-    for i, x in enumerate(D):
-        k[i] = not ((np.hypot(*(F[L == CAR, :2] - x[:2]).T) < MAX_CAR).any() or any(inside(x[None], f)[0] for f in F[np.isin(L, (1, 3))]))
+    C = F[L == CAR]; k = ~(np.hypot(C[None, :, 0] - D[:, None, 0], C[None, :, 1] - D[:, None, 1]) < MAX_CAR).any(1)
+    for f in F[(L == 1) | (L == 3)]:
+        k &= ~inside(D, f)
     return k
 
 
