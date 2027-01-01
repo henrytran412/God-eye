@@ -6,6 +6,8 @@ scorer (evaluate_checked/) is printed beside them. CLAIMS are tested in this ord
 If the second camera's set-up check failed there is no t4b_cam.pkl: then its question is not asked, and the order goes on without it.
 At the top stands every label object that could not be used. The files are written before the checked scorer runs, because that one only
 describes: if it stops, the table says so and stays.
+CLOSED_ROWS names rows whose score nobody may see yet. In a rehearsal they go through every step, and their values are neither printed nor
+written. one_time.sh never sets it in the test.
 
   python3 table.py OUT          CHECKED_DATA, NORTH_ONLY, CHECKED_FRAMES as for the scorers; OUT gets TABLE.md and table.json
 """
@@ -33,6 +35,7 @@ CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "
           ("t4b", "pillars", ("centre",), ()), ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
 MEASURES = {"3d@0.5": "Strict 3D", "bev@0.5": "BEV", "centre": "Centre distance", "recall": "Cars found"}
 BLOCKS, SEED = (2, 5, 10), 11
+CLOSED = set(os.environ.get("CLOSED_ROWS", "").split()); assert not CLOSED & {n for c in CLAIMS for n in c[:2]}, "a row with a claim cannot be closed"
 BRIGHT = ("det_bright", "det_own", BOTH, 5.)    # printed, not a claim: does matching the brightness change the unchanged detector here by less than 5 points?
 
 
@@ -94,7 +97,7 @@ def write(out, L, res):
 
 def checked(north):
     """The checked scorer's own lines, in its own process. It only describes, so its failure must not cost the table."""
-    r = subprocess.run([sys.executable, "score_fixed.py", *(n for n, _ in ROWS)], cwd=EDGE / "evaluate_checked", env={**os.environ, "NORTH_ONLY": north}, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "score_fixed.py", *(n for n, _ in ROWS if n not in CLOSED)], cwd=EDGE / "evaluate_checked", env={**os.environ, "NORTH_ONLY": north}, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else f"not available, the checked scorer stopped: {(r.stderr.strip().splitlines() or ['no message'])[-1]}"
 
 
@@ -108,9 +111,11 @@ def main(out, draws=10000):
     for k, title in ((True, "Main scoring"), (False, "Second scoring: no car is excused")):
         L += ["", f"### {title}", "", "| | " + " | ".join(MEASURES.values()) + " | Every car equal | Cars never found | Limit |", "|---" + "|---:" * 7 + "|"]
         for n, label in ROWS:
+            if n in CLOSED:
+                L.append(f"| {label} |" + " closed |" * 7); continue
             v = R[n, k][0]; res["rows"][f"{n}, {'main' if k else 'second'}"] = v; L.append(f"| {label} | " + " | ".join(f"{x:.2f}" for x in v["all"]) + f" | {v['equal']:.1f} | {v['never']} of {v['vehicles']} | {0 if v['limit'] is None else v['limit']:.2f} |")
     for q in v0["recordings"]:
-        L += ["", f"Main scoring, recording {q}:", "", "| | " + " | ".join(MEASURES.values()) + " |", "|---" + "|---:" * 4 + "|"] + [f"| {label} | " + " | ".join(f"{x:.2f}" for x in R[n, True][0]["recordings"][q]) + " |" for n, label in ROWS]
+        L += ["", f"Main scoring, recording {q}:", "", "| | " + " | ".join(MEASURES.values()) + " |", "|---" + "|---:" * 4 + "|"] + [f"| {label} |" + " closed |" * 4 if n in CLOSED else f"| {label} | " + " | ".join(f"{x:.2f}" for x in R[n, True][0]["recordings"][q]) + " |" for n, label in ROWS]
     words, parts = [], []
     for i, (a, b, claim, guard) in enumerate(CLAIMS):
         if (a, True) not in R:
@@ -127,7 +132,9 @@ def main(out, draws=10000):
     J = judge(words); L += ["", "### Claims, in their fixed order", "", "Bold measures decide. Better means: above zero at 2, 5 and 10 s and without any one car, in both scorings. Not worse means: in neither scoring below zero at all three.", ""]
     L += [f"{i + 1}. {a} better than {b} in {' and '.join(MEASURES[m] for m in c)}{' and not worse in ' + ' and '.join(MEASURES[m] for m in g) if g else ''}: {j}" for i, ((a, b, c, g), j) in enumerate(zip(CLAIMS, J))]
     L += ["", "| Comparison | Measure | Main | 2 s | 5 s | 10 s | Without any one car | Second | 2 s | 5 s | 10 s | Without any one car | |", "|---|---" + "|---:" * 10 + "|---|"] + [p for _, p in parts]
-    if (BRIGHT[0], True) in R:
+    if CLOSED:
+        L += ["", f"Closed in this rehearsal, because nobody may see these scores yet: {', '.join(sorted(CLOSED))}. Their boxes were made and checked."]
+    if (BRIGHT[0], True) in R and BRIGHT[0] not in CLOSED:
         a, b, measures, bound = BRIGHT; L += ["", "### LiDAR brightness, description only", ""]
         for m in measures:
             j = M.index(m); I = {(k, s): np.percentile(R[a, k][2][s][:, j] - R[b, k][2][s][:, j], [2.5, 97.5]) for k in (True, False) for s in BLOCKS}; word = stays([x for i in I.values() for x in i], bound); res.setdefault("brightness", {})[m] = word

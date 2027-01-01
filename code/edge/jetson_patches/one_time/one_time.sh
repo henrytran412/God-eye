@@ -33,7 +33,7 @@ TO=$((FROM + 540)); [ $MODE != rehearsal ] || [ "$FROM" -ge 540 ] || die "a rehe
 
 # --- what the protocol says. A value that this script cannot carry out is refused, never passed over.
 answer(){ sed -nE "s/^ *$1 *= *([^(]*[^( ]) *(\(.*)?\$/\1/p" "$TEXT/PROTOCOL.md" | tr '[:upper:]' '[:lower:]' | head -1; }
-LIVE=yes; WAIT=yes; BRIGHT=yes
+LIVE=yes; WAIT=yes; BRIGHT=yes; CLOSED=""; [ $MODE = test ] || CLOSED=${REHEARSE_CLOSED-det_bright t4b_wait live}          # no score of these rows is known yet, and a rehearsal is not the place to look
 if [ $MODE != rehearsal ]; then
   [ -f "$TEXT/PROTOCOL.md" ] && [ -f "$TEXT/APPROVED" ] || die "no PROTOCOL.md or no APPROVED in $TEXT"
   ! grep -q '____' "$TEXT/PROTOCOL.md" || die "the protocol still has blanks"
@@ -59,7 +59,7 @@ score(){   # labels are opened here and nowhere else
   try labels_old "mkdir -p $A/data/ev/label_2 && cd $LABELS && cp \$(seq -f %06g.txt $FROM $((TO - 1))) $A/data/ev/label_2/" || log "labels_old|only the checked scorer needs them, and it only describes: going on"
   for q in $RECORDINGS; do step "labels_$q" "cd $E/evaluate_checked && python3 make_objects.py $RAW $q $A/data/obj_$q.json"; done
   step labels_north "cd $E/evaluate_checked && python3 make_north_only.py $RAW $HERE/north_to_south.json $A/data/north_only.json"
-  step table "WORKERS=5 python3 $HERE/table.py $A"
+  step table "CLOSED_ROWS='$CLOSED' WORKERS=5 python3 $HERE/table.py $A"
   sync; log "DONE"; sync; sed -n '/^Frames /,$p' "$A/table.log"; exit 0; }
 begin(){   # from finished boxes to the scoring. Each sync waits until all files are on the disk, so a power cut can lose neither boxes nor marker
   hashed; sync
