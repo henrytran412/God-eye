@@ -33,7 +33,7 @@ def library():
     import hashlib
     src = os.path.join(HERE, "boxfit.c"); so = os.path.join(tempfile.gettempdir(), f"boxfit_{hashlib.sha256(open(src, 'rb').read()).hexdigest()[:16]}.so")
     if not os.path.exists(so):
-        subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", so + ".tmp", src, "-lm"], check=True); os.replace(so + ".tmp", so)
+        new = f"{so}.{os.getpid()}"; subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", new, src, "-lm"], check=True); os.replace(new, so)      # two processes may start at once
     return ctypes.CDLL(so)
 
 

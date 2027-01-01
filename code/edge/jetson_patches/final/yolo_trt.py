@@ -1,9 +1,9 @@
-"""The frozen YOLO11m as a TensorRT engine (FP16). Same picture preparation and box filter as ultralytics' predict at 640 px, which pads these
+"""The frozen YOLO11m as a TensorRT engine. The chosen build is full precision: FP16 is faster but moves more boxes (T8_SPEED.md). Same picture preparation and box filter as ultralytics' predict at 640 px, which pads these
 pictures to 416 x 640. The engine ends before the boxes are decoded. Half precision knows positions above 512 only to 0.5, which is 1.5 px in the
 picture, so decoding is done here in full precision.
 
   python3 yolo_trt.py export yolo11m.pt yolo11m_raw.onnx                       on a computer with ultralytics, onnx and internet
-  trtexec --onnx=yolo11m_raw.onnx --fp16 --saveEngine=yolo11m_fp16.engine      in the container, about 12 minutes
+  trtexec --onnx=yolo11m_raw.onnx --saveEngine=yolo11m_fp32.engine             in the container, about 5 minutes; with --fp16 10
   python3 yolo_trt.py ENGINE CONFIG yolo.json          are the boxes those of the stored PyTorch run? Every difference is listed
   python3 yolo_trt.py cache ENGINE CONFIG out.json     the same file as yolo_cache.py, made by the engine
 """
