@@ -110,7 +110,7 @@ The refit of all 1,620 frames with its check took 148 s on the Jetson with 5 pro
 
 - This is an offline version: the tracker and the still background use later frames. There is no live version yet.
 - No other setting was scored. Where YOLO also sees a new car, its 2D box is not used.
-- Not combined with the second camera (T2) or the LiDAR proposals (T3).
+- Not combined with the LiDAR proposals (T3). Uncut points and the second camera (T2) were tried afterwards and missed their marks: see [COMBINED.md](COMBINED.md).
 - The interval for cars found is new code. It gives the known T4 values (35.3 and 67.7), but nobody else has checked it.
 
 Code: `code/edge/jetson_patches/lidar_det/refit.py` and `check_refit.py`. Running `refit.py` without arguments runs its self-test.
