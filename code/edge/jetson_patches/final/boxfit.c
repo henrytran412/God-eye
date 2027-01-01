@@ -390,13 +390,14 @@ void follow(double *x, double *V, double dt, double acc, const double *z, const 
     for (int r = 0; r < 4; r++) { x[r] += K[r][0] * e[0] + K[r][1] * e[1]; for (int k = 0; k < 4; k++) V[4 * r + k] -= K[r][0] * top[k] + K[r][1] * top[4 + k]; }
 }
 
-/* Directions of earlier drivers near (x, y). cells: nc blocks of rows x, y, sin 2h, cos 2h, car. One mean direction per car other than `but` with a row within reach, in the order of their first row. */
+/* Directions of earlier drivers near (x, y). cells: nc blocks of rows x, y, sin 2h, cos 2h, car. One mean direction per car other than `but` with a row within reach, in the order of their first row.
+   room: the number of all rows, so there is always enough. */
 int drivers(int nc, const double *const *cells, const int *m, double x, double y, double reach, double but, int room, double *out) {
     int n = 0, k = 0; double *s = malloc(4 * room * sizeof *s);
     for (int c = 0; c < nc; c++) for (const double *r = cells[c]; r < cells[c] + 5 * m[c]; r += 5) {
         if (r[4] == but) continue;
         int i = 0; while (i < n && s[4 * i] != r[4]) i++;
-        if (i == n) { if (n == room) { free(s); return -1; } s[4 * n] = r[4]; s[4 * n + 1] = s[4 * n + 2] = s[4 * n + 3] = 0; n++; }
+        if (i == n) { s[4 * n] = r[4]; s[4 * n + 1] = s[4 * n + 2] = s[4 * n + 3] = 0; n++; }
         if (hypot(r[0] - x, r[1] - y) < reach) { s[4 * i + 1] += r[2]; s[4 * i + 2] += r[3]; s[4 * i + 3]++; }
     }
     for (int i = 0; i < n; i++) if (s[4 * i + 3] > 0) out[k++] = .5 * atan2(s[4 * i + 1], s[4 * i + 2]);

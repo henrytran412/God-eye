@@ -96,8 +96,8 @@ class Places:
         i, j = int(x // REACH), int(y // REACH); near = [self.table(c) for c in [(i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)] if c in self.cells]
         if not near:
             return []
-        P = np.array([v.ctypes.data for v, _ in near], np.uint64); m = np.array([n for _, n in near], np.int32); out = np.empty(max(self.cars + 1, 1)); n = S.C.drivers(len(near), P.ctypes.data, m.ctypes.data, x, y, REACH, -1 if but is None else but, len(out), out.ctypes.data)
-        assert n >= 0, "more cars than names"; return out[:n].tolist()
+        P = np.array([v.ctypes.data for v, _ in near], np.uint64); m = np.array([n for _, n in near], np.int32); out = np.empty(m.sum()); n = S.C.drivers(len(near), P.ctypes.data, m.ctypes.data, x, y, REACH, -1 if but is None else but, len(out), out.ctypes.data)
+        return out[:n].tolist()
 
 
 class Output:
