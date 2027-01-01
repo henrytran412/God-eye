@@ -1,31 +1,28 @@
 #!/bin/bash
-# T4b with one part left out, for the paper's second table. Boxes only, no score. Runs inside the container.
-#   PART=nothing|north|track|calib|road O=<runs> F=<final folder> T4=<folder of detect.py> N=<north points> N4=<the same with intensity> \
-#   CFG=<dataset config> PRED=<stored detector outputs> YOLO=<2D boxes> ROOT=<dataset> OUT=<file> [LIMIT=frames] bash leave_out.sh
-# The steps are those of final.sh (offline), detect.py and refit.py. A test at the end of "nothing" compares with T4b.
-set -eu
-X=$(cd "$(dirname "$0")" && pwd); I=$F/inputs; W=$OUT.work; mkdir -p "$W"
-export PYTHONPATH=$F:$X:$T4:${PYTHONPATH:-} PYTHONDONTWRITEBYTECODE=1 LIDARS=both NORTH=$N
-CAL="--calib $I/calib_A.json"; MAP="--roadmap $I/road_s03b.pkl"; TRACK=--track; DETS=$O/t4/both.pkl; RANK=$(cat "$F/RANK"); RANK=${RANK//@/$I}
-case $PART in
-nothing) ;;
-north) LIDARS=south; DETS=$O/t4/south.pkl ;;
-track) TRACK= ;;
-calib) CAL= ;;
-road)  MAP=; DETS=$W/dets.pkl
-  (cd "$T4" && python3 -W ignore detect.py pointpillars.pth --root "$ROOT" --frames 540 2160 --lidars both --north "$N4" --out "$DETS") ;;
-*) echo "unknown PART $PART"; exit 1 ;;
-esac
-P(){ python3 -W ignore "$F/propose.py" "$CFG" --yolo "$YOLO" --size "$I/size_virtuallidar.json" $CAL $MAP --limit "${LIMIT:-0}" "$@"; }
-LINKED=
-if [ -n "$TRACK" ]; then
-  P --out "$W/base.props"
-  python3 -W ignore "$F/headings.py" "$W/base.props" --out "$W/heads.pkl"
-  python3 -W ignore "$F/links.py" "$W/base.props" --clip "$I/clip_virtuallidar.json" --out "$W/links.pkl"
-  LINKED="--heads $W/heads.pkl --links $W/links.pkl"
+# Version 11 with one part left out, for the paper's second table. Boxes only, no score. Runs inside the container.
+#   PART=nothing|north|track|calib|road|map|directions X=<jetson_patches of version 11> RUN=<its folder of runs> OLD=<file> OUT=<folder> [SEED=...] bash leave_out.sh [pairs]
+#   PART=pillars RUN=... OUT=... bash leave_out.sh      without the LiDAR detector's cars: version 11 stores that step, nothing runs
+# RUN has version 11 itself (v11_alone), the driving directions (places_s03s04.pkl) and the LiDAR detector's boxes with the repaired map
+# (lidar_c.pkl). OLD: the same with the old map, for PART=map. SEED and the pairs as in alone.sh, default: the three development recordings.
+# Result: OUT/all.pkl
+set -euo pipefail
+H=$(cd "$(dirname "$0")" && pwd); mkdir -p "$OUT"; OUT=$(realpath "$OUT"); [ $# -gt 0 ] || set -- 540 564 564 1597 1597 2160
+if [ "$PART" = pillars ]; then
+  python3 -W ignore -c "import sys, mmcv; r = [x for p in sys.argv[2:] for x in mmcv.load(p)]; mmcv.dump(r, sys.argv[1]); print('joined', len(r), 'frames')" "$OUT/all.pkl" "$RUN"/v11_alone/{540_564,564_1597,1597_2160}.pkl.work/both.pkl
+  exit
 fi
-python3 -W ignore "$F/background.py" "$CFG" --out "$W/bg.pkl"
-P --fuse $LINKED --bg "$W/bg.pkl" --out "$W/boxes.props"
-python3 -W ignore "$F/assemble.py" "$W/boxes.props" --base "$PRED" $TRACK $RANK --out "$W/ours.pkl"
-python3 -W ignore "$X/leave_out.py" "$PART" "$DETS" --base "$W/ours.pkl" --bg "$W/bg.pkl" --source "$O/t4/source_score.json" --final "$F" --north "$N4" --out "$OUT"
-if [ "$PART" = nothing ] && [ -z "${LIMIT:-}" ]; then python3 "$F/same.py" "$OUT" "$O/t4b/t4b.pkl" --n 1620; fi
+C=$OUT/code; [ ! -e "$C" ] || { echo "refused: $C exists"; exit 1; }; mkdir "$C"; cp -r "$X/final" "$X/lidar_det" "$X/eval_repair.py" "$C/"
+python3 "$H/leave_out.py" "$PART" "$C"
+export ROAD=$C/final/inputs/road_s03c.pkl PLACES=$RUN/places_s03s04.pkl LIDAR=$RUN/lidar_c.pkl SEED=${SEED:-}
+case $PART in
+map) unset ROAD; LIDAR=$OLD ;;
+directions) unset PLACES ;;
+north|road) unset LIDAR ;;                                   # the LiDAR detector runs again
+esac
+OUT=$OUT bash "$C/final/alone.sh" "$@"
+if [ "$PART" = nothing ]; then
+  while [ $# -gt 0 ]; do                                     # must be version 11, if the stored run has the same pair
+    if [ -e "$RUN/v11_alone/$1_$2.pkl" ]; then python3 "$C/final/same.py" "$OUT/$1_$2.pkl" "$RUN/v11_alone/$1_$2.pkl" --n $(($2 - $1)); else echo "no stored run of $1-$2"; fi
+    shift 2
+  done
+fi

@@ -1,63 +1,56 @@
 # What each part adds: prepared, not scored
 
-31 December 2026. The paper's second table takes one part at a time out of our best version (T4b). The runs wait until the freeze on 17 January. **They choose nothing:** whatever they show, the frozen version stays as it is.
+1 January 2027, now for version 11. The paper's second table takes one part at a time out of our offline version for the freeze. The runs wait until the freeze on 17 January. **They choose nothing:** whatever they show, the frozen version stays as it is.
 
 ## The rows
 
 | Row | What is taken out | How | Prediction file |
 |---|---|---|---|
-| Nothing left out | | T4b as it is | `t4b` |
-| Without the second LiDAR | the north LiDAR, for our boxes, the background and the detector | new run | `l_north` |
-| Without the LiDAR detector's cars | the cars that PointPillars adds | exists already: it is `t1_both` | `t1_both` |
+| Nothing left out | | version 11 as it is | `v11` |
+| Without the second LiDAR | the north LiDAR, for our boxes, the background and the detector | new run, its files are empty | `l_north` |
+| Without the LiDAR detector's cars | the cars that PointPillars adds | version 11 stores this step, nothing runs | `l_pillars` |
 | Without tracking | every link over time: smoothing, heading from motion, filled gaps, pooled sweeps, shared size and confidence | new run | `l_track` |
 | Without the calibration repair | the corrected camera calibration. The shipped one is used. | new run | `l_calib` |
 | Without the road map | the pooled map. The road comes from each single sweep, and the detector sees the cloud at its shipped height. | new run | `l_road` |
+| **Without the repair of the road map** | the repair only. The old map is used. | new run | `l_map` |
+| **Without the driving directions** | the map of earlier cars' directions, for cars that wait | new run | `l_directions` |
 
-Each row is compared with "nothing left out", with both scorers, with and without the north rule, for all, day and night, with intervals.
+The last two rows are new in version 11. Each row is compared with "nothing left out", with both scorers, with and without the north rule, for all, day and night, with intervals.
 
 ## Decided now, before any score
 
 - **All parts stay in the final version,** also one that turns out to add nothing. The table reports it.
 - **A part can matter less than its row shows,** because other parts take over some of its work. So the rows do not add up to the whole.
-- **Still used "without tracking":** the background and the road map. Both are made from many sweeps, but they link no cars.
-- **Small numbers stay uncertain.** With this data a change in strict 3D must be about 3.5 to 7 points to be shown.
+- **Still used "without tracking":** the background, the road map and the driving directions' file. The first two link no cars. The directions then do nothing, because no car is known to wait.
+- **"Without the repair of the road map" keeps the directions as they are,** although they were made with the repaired map.
+- **Small numbers stay uncertain.** With this data a change in strict 3D must be about 3.5 to 7 points to be shown. Both repairs of version 11 together were not shown in strict 3D or BEV, so their single rows will hardly be.
+
+**Known before:** the row without the LiDAR detector's cars was scored on the 11 short windows on 1 January, for the chances of the one-time test (#51). On the full recordings it was not.
 
 ## How to run it
 
-On the Jetson, in the container. `leave_out.sh` holds the whole recipe. It runs T4b's own programs and changes one switch.
+On the Jetson, in the container. `leave_out.py` changes one thing in a copy of version 11's programs (#49), `leave_out.sh` runs that copy with version 11's own launcher, each recording alone.
 
 ```bash
-PART=north OUT=.../parts/l_north.pkl ... bash code/edge/jetson_patches/lidar_det/leave_out.sh     # also track, calib, road
+PART=north X=<jetson_patches of #49> RUN=<its runs> OLD=<detector run with the old map> OUT=.../north bash code/edge/jetson_patches/lidar_det/leave_out.sh
+# PART: nothing, north, pillars, track, calib, road, map, directions
 ```
 
-Then copy the four files into `$CHECKED_DATA/pkl` and run:
+Then copy each `OUT/all.pkl` into `$CHECKED_DATA/pkl` under the name in the table and run:
 
 ```bash
 cd code/edge && python -m tables --parts --out <folder> --keep <folder outside Git>
 ```
 
-`PART=nothing` is the control. It must give exactly T4b, and the script stops if it does not.
+`PART=nothing` is the control. It must give exactly version 11, and the script stops if it does not. Each part is one job of about 10 to 20 minutes.
 
-Each part is one job of about 13 to 20 minutes on the Jetson. If another version than T4b is frozen, `leave_out.sh` and `WHOLE` and `PARTS` in `tables/__main__.py` must follow it first, and the control must be run again.
+## Tested
 
-## Tested (1 January), without any score
-
-- **The control is exact.** With nothing left out, the recipe gives T4b again: the same 18,027 boxes in all 1,620 frames, in every field.
-- **Every part runs.** Each ran on the first 60 development frames (none from the night), and the log shows that it takes out what it should:
-
-| First 60 frames | 2D boxes fitted to LiDAR points, of 611 | Detector cars | Filled gaps | Cars in the end | What the log shows |
-|---|---:|---:|---:|---:|---|
-| Nothing left out | 454 | 478 | 19 | 745 | |
-| Without the second LiDAR | 312 | 385 | 8 | 734 | about 30% fewer places seen by the LiDARs |
-| Without tracking | 366 | 465 | 0 | 721 | no gap filled, no links made |
-| Without the calibration repair | 437 | 478 | 23 | 748 | no corrected calibration loaded |
-| Without the road map | 442 | 522 | 36 | 776 | the detector ran again, without the map |
-
-- These counts say nothing about right or wrong. On 60 frames even the row with nothing left out is not T4b, because its tracks end early.
-- **The table command** ran with already scored versions in place of the missing ones. It prints the table, and it stops with the names of missing files.
+- **Every row's change** was made on a copy of version 11's code and touches only the files it should.
+- The control and a trial of every row on 60 frames are in the queue. Until then this recipe has not run. The recipe for T4b, which it replaces, had passed both.
 
 ## Not checked
 
-- The four parts on all frames. That is the real run, after the freeze.
+- The rows on all frames. That is the real run, after the freeze.
 - The second intersection. The same recipe needs its own maps and calibration there.
 - The unchanged detector's pedestrians and other classes stay in every row as they are. Only cars are scored.

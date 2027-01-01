@@ -23,9 +23,10 @@ PUBLISHED = [("CPD, label generation only (no training), both LiDARs", "cpd_both
              ("CPD, label generation only, settings adapted on DAIR, both LiDARs", "cpd_dair", ["t4b", "cpd_both"]),
              ("CPD, label generation only (no training), south LiDAR", "cpd_south", ["k01_no_seeds"])]
 # What each part adds: our best version with one part left out (jetson_patches/lidar_det/leave_out.sh). Only with --parts.
-WHOLE = ("Ours, nothing left out", "t4b")
-PARTS = [("without the second LiDAR", "l_north"), ("without the LiDAR detector's cars", "t1_both"), ("without tracking", "l_track"),
-         ("without the calibration repair", "l_calib"), ("without the road map", "l_road")]
+WHOLE = ("Ours, nothing left out", "v11")
+PARTS = [("without the second LiDAR", "l_north"), ("without the LiDAR detector's cars", "l_pillars"), ("without tracking", "l_track"),
+         ("without the calibration repair", "l_calib"), ("without the road map", "l_road"),
+         ("without the repair of the road map", "l_map"), ("without the driving directions", "l_directions")]
 TITLE = dict(strict3d="Strict 3D", bev="BEV", centre="Centre distance", found="Cars found, one limit", equal="Every car equal", never="Cars never found")
 SCORER = dict(checked="Checked scoring", common="Common evaluator")
 NORTH = {True: "north-only cars excused", False: "without that rule"}
