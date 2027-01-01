@@ -1,0 +1,10 @@
+{
+ "place": "TUMTraf Intersection, development frames",
+ "root": "/home/sjsujetson/data/tumtraf-dair",
+ "north": "/home/sjsujetson/godeye/exp/t1/north4",
+ "road": "inputs/road_s03b.pkl",
+ "calib": "inputs/calib_A.json",
+ "background": "own",
+ "frames": [540, 2160],
+ "picture": [1920, 1200]
+}

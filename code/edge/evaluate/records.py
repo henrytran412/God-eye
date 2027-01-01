@@ -5,6 +5,7 @@ from itertools import groupby
 from pathlib import Path
 
 from evaluate_checked import loadpkl, same_car
+from evaluate_checked.span import END, FIRST, SEQS
 
 CARS = {"car", "van", "emergency_vehicle"}
 WHEELS = CARS | {"truck", "bus", "trailer", "construction_vehicle", "golf_cart",
@@ -30,11 +31,12 @@ def predictions(root, name):
 
     with (Path(root)/"pkl"/(name+".pkl")).open("rb") as f:
         rows = LazyPredictions(f).load()
-    if len(rows) == 2160:
-        rows = rows[540:]
     tokens = [int(Path(r["metas"]["token"]).stem) for r in rows]
-    if tokens != list(range(540, 2160)):
-        raise ValueError("Expected development frames 540..2159, in order")
+    wanted = list(range(FIRST, END))
+    start = tokens.index(FIRST) if FIRST in tokens else 0
+    if tokens[start:start+len(wanted)] != wanted:
+        raise ValueError(f"Expected frames {FIRST}..{END-1}, in order")
+    rows = rows[start:start+len(wanted)]
     return [(decode(r["boxes_3d"].tensor), decode(r["scores_3d"]), decode(r["labels_3d"]))
             for r in rows]
 
@@ -56,10 +58,11 @@ def difficult(row):
 
 
 def tumtraf(root, name, north_path, *, moderate=False, checked_range=False):
-    frames = [f for q in ("s02", "s03", "s04")
-              for f in json.loads((Path(root)/f"obj_{q}.json").read_text())]
-    if [f["frame"] for f in frames] != list(range(540, 2160)):
-        raise ValueError("Expected development objects only")
+    frames = [f for q in SEQS
+              for f in json.loads((Path(root)/f"obj_{q}.json").read_text())
+              if FIRST <= f["frame"] < END]
+    if [f["frame"] for f in frames] != list(range(FIRST, END)):
+        raise ValueError("Expected objects of the chosen frames only")
     north = json.loads(Path(north_path).read_text())
     for f, p in zip(frames, predictions(root, name)):
         f["north"] = north.get(str(f["frame"]), [])

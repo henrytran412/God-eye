@@ -34,7 +34,7 @@ def recall(M, w):                               # one-to-one within 2 m at one f
 def row(M, w): return [ev.kitti_ap(M["d3"], w), ev.kitti_ap(M["bev"], w), cd_ap(M, w), recall(M, w)]
 def show(n):
     P = ev.frames(n); a = row(tables(P, old=True), ev.SUB["all"]); M = tables(P); Z = tables(P, 0.); f = lambda v: " ".join(f"{x:6.2f}" for x in v)
-    return f"{n:20s} old {f(a)} | fixed {f(row(M, ev.SUB['all']))} | fixed, no cut {f(row(Z, ev.SUB['all'])[:2])} | day {f(row(M, ev.SUB['s03']))} | night {f(row(M, ev.SUB['s04']))}"
+    return f"{n:20s} old {f(a)} | fixed {f(row(M, ev.SUB['all']))} | fixed, no cut {f(row(Z, ev.SUB['all'])[:2])} | " + " | ".join(f"{dict(s03='day', s04='night').get(q, q)} {f(row(M, w))}" for q, w in ev.SUB.items() if q != "all")
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
     print("columns: strict 3D, BEV, centre distance, recall at 1 false alarm per frame")

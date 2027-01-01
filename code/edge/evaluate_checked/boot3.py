@@ -1,7 +1,8 @@
 """Frame weights for a paired block bootstrap: circular time intervals, drawn within each recording. D is the number of draws."""
 import numpy as np
 from ev import N, SEQ, TIME
-D, SQ = 10000, ("s02", "s03", "s04")
+from span import SEQS as SQ
+D = 10000
 def wC(sec, seed):
     rng = np.random.default_rng(seed); W = np.zeros((D, N))
     for q in SQ:

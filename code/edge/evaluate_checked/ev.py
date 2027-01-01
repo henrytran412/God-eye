@@ -1,19 +1,19 @@
-"""Independent re-implementation of the two metrics on development frames 540-2159. numpy only."""
+"""Independent re-implementation of the two metrics on development frames 540-2159 (or those of span.py). numpy only."""
 import os, sys, json, math
 import numpy as np
 from loadpkl import load
+from span import FIRST, END, SEQS
 C = os.environ["CHECKED_DATA"]                                       # obj_*.json, ev/label_2 and pkl: see README.md
-F = [r for q in ("s02", "s03", "s04") for r in json.load(open(f"{C}/obj_{q}.json"))]; assert [r["frame"] for r in F] == list(range(540, 2160))
+F = [r for q in SEQS for r in json.load(open(f"{C}/obj_{q}.json")) if FIRST <= r["frame"] < END]; assert [r["frame"] for r in F] == list(range(FIRST, END))
 SEQ = np.array([r["seq"] for r in F]); TIME = np.array([r["t"] for r in F]); N = len(F)
-SUB = {"all": np.ones(N), "s03": (SEQ == "s03")*1., "s04": (SEQ == "s04")*1.}
+SUB = {"all": np.ones(N), **{q: (SEQ == q)*1. for q in SEQS if (SEQ == q).sum() >= 100}}          # a recording with fewer frames has no row of its own
 CARS = ("car", "truck", "bus"); NAMES = {0: "car", 1: "truck", 2: "construction_vehicle", 3: "bus"}      # config order; others map to other classes
 
 def frames(name):
     if os.path.exists(f"{C}/pc/{name}.json"): return json.load(open(f"{C}/pc/{name}.json"))      # predictions assembled on the PC
     P, tok = load(f"{C}/pkl/{name}.pkl", True)
-    if len(P) == 2160: P, tok = P[540:], tok[540:]                     # the first 540 entries are dropped unread
-    assert len(P) == N and [int(t.rsplit("/", 1)[-1].split(".")[0]) for t in tok] == list(range(540, 2160)), "frame order"
-    return P
+    n = [int(t.rsplit("/", 1)[-1].split(".")[0]) for t in tok]; k = n.index(FIRST); assert n[k:k+N] == list(range(FIRST, END)), "frame order"
+    return P[k:k+N]                                                    # the other entries are not used
 
 # ---------------------------------------------------------------- centre distance
 def cd_prep(P, drop=None):

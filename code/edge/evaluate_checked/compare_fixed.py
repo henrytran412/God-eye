@@ -19,7 +19,7 @@ def init2():
     for n in (V, R): P[n] = ev.kitti_prep(ev.frames(n))
 if __name__ == "__main__":
     t0 = time.time(); init(); A = ev.SUB["all"]
-    for n in (R, V): print(f"{n:20s}", " ".join(f"{k} "+"/".join(f"{x:.2f}" for x in row(T[n], ev.SUB[k])) for k in ("all", "s03", "s04")))
+    for n in (R, V): print(f"{n:20s}", " ".join(f"{k} "+"/".join(f"{x:.2f}" for x in row(T[n], ev.SUB[k])) for k in ev.SUB))
     st = max(1, D//4); J = [(s, d, lo, lo+st) for s in (2, 5, 10) for d in (11, 22, 33) for lo in range(0, D, st)]; res = {}
     with ProcessPoolExecutor(12, initializer=init) as ex:
         for s, g, c in ex.map(boot, J): res.setdefault(s, []).append((g, c))

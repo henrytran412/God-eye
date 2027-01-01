@@ -1,4 +1,4 @@
-"""Vehicles inside our camera's picture that only the north LiDAR's label files hold. Development frames only.
+"""Vehicles inside our camera's picture that only the north LiDAR's label files hold. Frames 540-2159, or those of span.py.
 
 A north label is paired one-to-one with a south label (cars, vans, trucks, buses) by centre distance, nearest first, up to 2.5 m.
 What stays unpaired and projects into the picture is written. score_fixed.py lets the cars among them count neither for nor against.
@@ -7,14 +7,16 @@ What stays unpaired and projects into the picture is written. score_fixed.py let
 """
 import json, os, pathlib, sys
 import numpy as np
+from span import END, FIRST, SEQS
 KINDS = (("CAR", "VAN", "EMERGENCY_VEHICLE"), ("TRUCK", "BUS", "TRAILER"))
 def corners(x, y, z, l, w, h, yaw):
     c, s = np.cos(yaw), np.sin(yaw); return np.array([[x+c*a*l/2-s*e*w/2, y+s*a*l/2+c*e*w/2, z+u*h/2] for a in (1, -1) for e in (1, -1) for u in (1, -1)])
 def main(root, transforms, dst):
     T = np.array(json.load(open(transforms))["s03"]); stamp = lambda p: int(p.name[:10])+int(p.name[11:20])*1e-9; out, res = {}, []
-    for q in ("s02", "s03", "s04"):
+    for q in SEQS:
         N = sorted((pathlib.Path(root)/f"a9_dataset_r02_{q}"/f"a9_dataset_r02_{q}"/"labels_point_clouds"/"s110_lidar_ouster_north").glob("*.json"), key=stamp); tn = np.array([stamp(p) for p in N])
         for r in json.load(open(f"{os.environ['CHECKED_DATA']}/obj_{q}.json")):
+            if not FIRST <= r["frame"] < END: continue
             p = N[int(np.abs(tn-r["t"]).argmin())]; sx = np.array([o[2:4] for o in r["objs"] if o[1] in ("Car", "Van", "Truck", "Bus")]).reshape(-1, 2)
             R, t, K = map(np.array, (r["R"], r["tr"], r["K"])); cand = []
             for k, o in next(iter(json.loads(p.read_text())["openlabel"]["frames"].values()))["objects"].items():
@@ -30,6 +32,6 @@ def main(root, transforms, dst):
                 uv = X[X[:, 2] > .1]@K.T; uv = uv[:, :2]/uv[:, 2:]; b = [max(uv[:, 0].min(), 0), max(uv[:, 1].min(), 0), min(uv[:, 0].max(), 1920), min(uv[:, 1].max(), 1200)]
                 if b[2] > b[0] and b[3] > b[1]: out.setdefault(r["frame"], []).append([c[0], *c[1:], *map(float, b), q])
     json.dump(out, open(dst, "w")); L = [o for v in out.values() for o in v]; print("distance between paired labels: median %.2f m, 90%% %.2f m" % (np.median(res), np.quantile(res, .9)))
-    for q in ("s02", "s03", "s04"):
+    for q in SEQS:
         for ty in KINDS: M = [o for o in L if o[-1] == q and o[1] in ty]; print(q, "/".join(ty), len(M), "sightings of", len({o[0] for o in M}), "vehicles; with 5 or more north points", sum(o[9] >= 5 for o in M))
 if __name__ == "__main__": main(*sys.argv[1:4])

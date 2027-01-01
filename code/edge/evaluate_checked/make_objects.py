@@ -1,14 +1,15 @@
-"""Development frames only (540-2159; earlier files are never opened): every object the converter kept, in label-file order, plus calibration.
+"""Frames 540-2159, or those of span.py (the files of other frames are never opened): every object the converter kept, in label-file order, plus calibration.
 
   python make_objects.py raw/dataset/TUMTraf s03 $CHECKED_DATA/obj_s03.json
 """
 import json, pathlib, sys, math, re
-src, seq = pathlib.Path(sys.argv[1]), sys.argv[2]; off, skip = {"s02": (282, 258), "s03": (564, 0), "s04": (1597, 0)}[seq]
+from span import END, FIRST, SEQS, START
+src, seq = pathlib.Path(sys.argv[1]), sys.argv[2]; off = START[seq]; assert seq in SEQS, f"{seq} has none of the chosen frames"
 CAM = "s110_camera_basler_south1_8mm"; out = []; DZ = 5.23
 MAP = {"CAR": "Car", "VAN": "Van", "TRUCK": "Truck", "TRAILER": "Truck", "BUS": "Bus", "PEDESTRIAN": "Pedestrian", "BICYCLE": "Cyclist", "MOTORCYCLE": "Motorcyclist", "EMERGENCY_VEHICLE": "Car"}
 fs = sorted(src.glob(f"a9_dataset_r02_{seq}/a9_dataset_r02_{seq}/labels_point_clouds/s110_lidar_ouster_south/*.json"))
 for i, p in enumerate(fs):
-    if i < skip: continue
+    if not FIRST <= off+i < END: continue
     a, b = re.match(r"(\d+)_(\d+)", p.name).groups(); ol = json.loads(p.read_text(encoding="utf-8"))["openlabel"]
     T = ol["coordinate_systems"][CAM]["pose_wrt_parent"]["matrix4x4"]; T = T if isinstance(T[0], list) else [T[4*r:4*r+4] for r in range(4)]
     ip = ol["streams"][CAM]["stream_properties"]["intrinsics_pinhole"]; K = ip["camera_matrix_3x4"]; K = [r[:3] for r in K] if isinstance(K[0], list) else [K[4*r:4*r+3] for r in range(3)]
