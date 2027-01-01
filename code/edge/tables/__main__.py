@@ -22,6 +22,10 @@ FAILED = [("Positions averaged with PointPillars", "t4_combo", "k01_no_seeds"), 
 PUBLISHED = [("CPD, label generation only (no training), both LiDARs", "cpd_both", ["t4b"]),
              ("CPD, label generation only, settings adapted on DAIR, both LiDARs", "cpd_dair", ["t4b", "cpd_both"]),
              ("CPD, label generation only (no training), south LiDAR", "cpd_south", ["k01_no_seeds"])]
+# What each part adds: our best version with one part left out (jetson_patches/lidar_det/leave_out.sh). Only with --parts.
+WHOLE = ("Ours, nothing left out", "t4b")
+PARTS = [("without the second LiDAR", "l_north"), ("without the LiDAR detector's cars", "t1_both"), ("without tracking", "l_track"),
+         ("without the calibration repair", "l_calib"), ("without the road map", "l_road")]
 TITLE = dict(strict3d="Strict 3D", bev="BEV", centre="Centre distance", found="Cars found, one limit", equal="Every car equal", never="Cars never found")
 SCORER = dict(checked="Checked scoring", common="Common evaluator")
 NORTH = {True: "north-only cars excused", False: "without that rule"}
@@ -120,10 +124,13 @@ def main():
     p.add_argument("--keep", type=Path, required=True, help="folder for finished jobs, outside Git")
     p.add_argument("--final", help="prediction file of the final offline version")
     p.add_argument("--live", help="prediction file of the final live version")
+    p.add_argument("--parts", action="store_true", help="add the table with one part left out")
     p.add_argument("--draws", type=int, default=10000, help="random choices per block length")
     a = p.parse_args()
     steps = STEPS+[("Ours: final, offline", a.final), ("Ours: final, live", a.live)]
     names = [n for _, n in steps if n]+[x for r in FAILED for x in r[1:] if x not in [n for _, n in steps]]+[n for _, n, _ in PUBLISHED]
+    if a.parts:
+        names += [n for _, n in PARTS if n not in names]
     missing = [n for n in names if not (Path(os.environ["CHECKED_DATA"])/"pkl"/(n+".pkl")).is_file()]
     if missing:
         sys.exit("Missing prediction files: "+", ".join(n+".pkl" for n in missing))
@@ -140,6 +147,8 @@ def main():
     failed = [(f"{bases[ref]} {label}" if label[0] == "+" else label, name, [("unchanged", unchanged[1]), (f"its start, {ref}", ref)]) for label, name, ref in FAILED]
     published = [(label, name, [("unchanged", unchanged[1])]+[("CPD as published" if r == "cpd_both" else f"ours, {r}", r) for r in refs]) for label, name, refs in PUBLISHED]
     tables = [("Steps", rows), ("Steps that failed", failed), ("Published method without labels", published)]
+    if a.parts:
+        tables.append(("One part left out", [(*WHOLE, [])]+[(label, name, [("nothing left out", WHOLE[1])]) for label, name in PARTS]))
     (a.out/"comparison.md").write_text(markdown(done, tables), encoding="utf-8", newline="\n")
     each = [(t, l, n, r) for t, rs in tables for l, n, r in rs if n]
     write_csv(a.out/"values.csv", ["table", "row", "run", "scorer", "north_rule", "set", "measure", "value"],

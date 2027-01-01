@@ -5,6 +5,7 @@ cd code/edge
 export CHECKED_DATA=<folder described in evaluate_checked/README.md> NORTH_ONLY=$CHECKED_DATA/north_only.json
 python -m tables --out <folder> --keep <folder outside Git>
 python -m tables --out <folder> --keep <folder> --final NAME --live NAME     # with the final versions
+python -m tables --out <folder> --keep <folder> --parts                      # adds the table with one part left out, see parts-table.md
 python -m tables.scores                                                      # self-check, needs no data
 ```
 
