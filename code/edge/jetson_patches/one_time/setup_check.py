@@ -7,7 +7,8 @@ Everything is compared with the day recording s03, from which the road map, the 
   lidars    still points of the other LiDAR against the own one: does s03's alignment still hold?
   road      is the road where the map expects it? Height above the map, minus the same in s03, in the map's cells that both recordings see.
   time      each sweep's gap to its partner of the other LiDAR.
-  camera2   the same as camera for the mast's second camera (south2). If only this fails, the run goes on without that camera.
+  camera2   the same as camera for the mast's second camera (south2), and 95% of its pictures must lie within 75 ms of their sweep: a shift
+            by one picture would be 100 ms. Whatever is wrong with this camera, also a missing or broken picture, the run goes on without it.
 The limits are in LIMITS. Output: OUT/setup.json with all numbers, OUT/calib.json for final_both.sh, OUT/calib2.json for second_camera/ (only
 if camera2 passes). Exit code 1 if another check than camera2 fails.
 
@@ -26,7 +27,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent / "final"), str(HERE.parent / "lidar_det"), str(HERE.parent / "second_camera")]
 W, H, PICTURES, SWEEPS = 1920, 1200, 120, 140
-LIMITS = dict(patches=100, left_px=1., same_px=2., surface_cm=10., road_cm=10., gap_ms=100.)
+LIMITS = dict(patches=100, left_px=1., same_px=2., surface_cm=10., road_cm=10., gap_ms=100., pair_ms=75.)
 I4, DARK = np.eye(4), 50                       # DARK: median grey, of 255
 
 
@@ -98,6 +99,19 @@ def camera(ref, paths, K, l2c, pool):
     return (dict(patches=patches, left_px=round(left, 2), largest_move_px=round(move, 1), calibration="s03's" if same else "s03's, turned by the homography"), *((K, l2c) if same else turned(M, K, l2c)))
 
 
+PAIR = "picture_to_sweep_ms, median and 95%"
+
+
+def camera2(ref, paths, K, l2c, pool, gap_ms):
+    """camera() for the second camera. Nothing that is wrong with it may stop the run, so every error becomes a failed check."""
+    try:
+        if isinstance(paths, Exception):
+            raise paths
+        n, k, t = camera(ref, paths, K, l2c, pool); return {**n, PAIR: np.percentile(gap_ms, [50, 95]).round(1).tolist()}, k, t
+    except Exception as e:
+        return dict(patches=0, left_px=None, error=f"{type(e).__name__}: {str(e)[-200:]}"), K, l2c
+
+
 # ------------------------------------------------------------------ LiDARs
 def sweep(job):
     from detect import cloud
@@ -140,7 +154,7 @@ def road_height(P, ref, path):
 
 def verdict(n):
     """Names of the failed checks from one recording's numbers."""
-    bad = [k for k in ("camera", "camera2") if k in n and not (n[k]["patches"] >= LIMITS["patches"] and n[k]["left_px"] <= LIMITS["left_px"])]
+    bad = [k for k in ("camera", "camera2") if k in n and not (n[k]["patches"] >= LIMITS["patches"] and n[k]["left_px"] <= LIMITS["left_px"] and n[k].get(PAIR, (0, 0))[1] <= LIMITS["pair_ms"])]
     for k in ("pose", "lidars"):
         bad += [k] if any(n[k].get(b, (99, 0))[0] > LIMITS["surface_cm"] for b in ("road 20-40 m", "walls 20-40 m")) else []          # the plan's limit; nearer there are too few still walls
     bad += ["road"] if abs(n["road"].get("20-40 m", (99,))[0]) > LIMITS["road_cm"] else []
@@ -152,15 +166,21 @@ def main():
     for k in ("reference", "day", "day2", "gaps", "out"):
         ap.add_argument(f"--{k}")
     a = ap.parse_args(); import frames; import south2; from site_setup import resolve
-    s = resolve(json.load(open(a.site)), pathlib.Path(a.site).parent); tok = [f"image/{i:06d}.jpg" for i in range(*s["frames"])]; rec = frames.recordings(tok, s["index"]); names = [t[6:12] for t in tok]; frames.INDEX = s["index"]; one, two = [f"{s['root']}/{t}" for t in tok], south2.pictures(tok)
+    s = resolve(json.load(open(a.site)), pathlib.Path(a.site).parent); tok = [f"image/{i:06d}.jpg" for i in range(*s["frames"])]; rec = frames.recordings(tok, s["index"]); names = [t[6:12] for t in tok]; frames.INDEX = s["index"]; one = [f"{s['root']}/{t}" for t in tok]
+    try:
+        two = south2.pictures(tok)
+    except Exception as e:                                            # a picture is missing: only this camera's question is lost
+        two = e
     with Pool(4) as pool:
         if a.what == "reference":
+            if isinstance(two, Exception):
+                raise two
             lo, hi = rec["s03"]; n = names[lo:hi]; np.savez_compressed(a.ref, picture=mean_picture(one[lo:hi], pool), picture2=mean_picture(two[lo:hi], pool), own=still_points(s, n, "south", pool), north=still_points(s, n, "north", pool)); print("reference from", n[0], "to", n[-1]); return 0
         ref = np.load(a.reference); day, day2 = ([np.array(json.load(open(f))["s03"][k]) for k in ("K", "l2c")] for f in (a.day, a.day2)); gap = json.load(open(a.gaps)) if a.gaps else None; res, cal, cal2 = {}, {}, {}
         rows = json.load(open(s["index"])); t0 = [south2.stamp(rows[int(n)]["source"]) for n in names]
         for r, (lo, hi) in rec.items():
-            n = names[lo:hi]; c, k, t = camera(ref["picture"], one[lo:hi], *day, pool); c2, k2, t2 = camera(ref["picture2"], two[lo:hi], *day2, pool); e = 1e3 * np.abs([south2.stamp(p) - x for p, x in zip(two[lo:hi], t0[lo:hi])])
-            c2["picture_to_sweep_ms, median and 95%"] = np.percentile(e, [50, 95]).round(1).tolist()
+            n = names[lo:hi]; c, k, t = camera(ref["picture"], one[lo:hi], *day, pool); p2 = two if isinstance(two, Exception) else two[lo:hi]
+            e = None if p2 is two else 1e3 * np.abs([south2.stamp(p) - x for p, x in zip(p2, t0[lo:hi])]); c2, k2, t2 = camera2(ref["picture2"], p2, *day2, pool, e)
             own, north = (still_points(s, n, w, pool) for w in ("south", "north"))
             res[r] = dict(frames=[n[0], n[-1]], camera=c, camera2=c2, pose=gaps(own, ref["own"]), lidars=gaps(north, own), road=road_height(own, ref["own"], s["road"]))
             if gap:
@@ -184,7 +204,7 @@ if __name__ == "__main__":
     pix = lambda K, T: (lambda q: q[:, :2] / q[:, 2:])((X @ T.T)[:, :3] @ K.T); want = l2c.copy(); want[:3] = R @ l2c[:3]
     assert n >= 100 and left < .5 and np.abs(pix(k, t) - pix(K2, want)).max() < .5, (n, left, pix(k, t) - pix(K2, want)); assert largest_move(np.eye(3)) < 1e-9 < 20 < largest_move(M)
     good = dict(camera=dict(patches=150, left_px=.3), pose={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, lidars={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, road={"20-40 m": (2, -5, 9, 99)}, time=dict(largest_ms=97)); assert verdict(good) == []
-    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=1.1)), ("camera2", dict(patches=150, left_px=1.1)), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
+    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=1.1)), ("camera2", dict(patches=150, left_px=1.1)), ("camera2", {"patches": 150, "left_px": .3, PAIR: [99, 130]}), ("camera2", camera2(A, AssertionError("699 pictures for 700 sweeps"), K, l2c, None, None)[0]), ("camera2", camera2(A, ["no such picture.jpg"] * 3, K, l2c, None, None)[0]), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
         assert verdict({**good, key: val}) == [key], key
     import tempfile                                                   # the map is 20 cm off in some cells: the same road gives 0, a road 7 cm higher gives 7
     with tempfile.TemporaryDirectory() as d:

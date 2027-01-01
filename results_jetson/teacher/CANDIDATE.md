@@ -104,7 +104,7 @@ T4b is an offline version: it looks at the whole recording. I made our four vers
 - **It is uneven.** The worst day window lost 16 points in strict 3D, 31 in BEV, 13 in centre distance and 40 in cars found. Two of the eight lost 3 points or less everywhere.
 - **The cars are still found.** T4b has a box near the same share of the cars as before. It is their scores that fall.
 - **Why:** each car gets one score, the average over its whole visit. In a long recording, a car that waits far away at the red light gains from its drive past the mast. In 27 s only the waiting is seen. The median score of cars that hardly move falls from 0.56 to 0.32, and then false alarms rank above them.
-- **Test of this:** I gave the boxes from the short windows the scores from the long recordings. Centre distance came back to 58.4 and cars found to 78.5. Strict 3D came back only to 26.0 and BEV to 45.4. So there the boxes are worse too: their size and heading also come from the whole visit.
+- **Test of this:** I gave the boxes from the short windows the scores from the long recordings. Centre distance came back to 58.4 and cars found to 78.5. Strict 3D came back only to 26.0 and BEV to 45.4. So there the boxes are worse too: the heading of waiting cars also comes from the whole visit (see `SHORT_VISITS.md`; sizes do not differ).
 - My first guess was wrong. I had thought that waiting cars disappear into the still background.
 
 **What this means**
