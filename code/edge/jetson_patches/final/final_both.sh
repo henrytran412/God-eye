@@ -32,12 +32,14 @@ site(){ local f=$1 s=$2; shift 2; make "$f" "$F/run_site.py" site.json "$F/$s" "
 P=(propose.py "$C" --yolo yolo.json --size "$I/size_virtuallidar.json" --roadmap "$I/road_s03b.pkl"); [ -z "$(get calib)" ] || P+=(--calib "$I/calib.json")
 make det_own.pkl "$F/eval_repair.py" "$C" "$F/weights/$(basename "$PTQ")" --skip-eval --out OUTPUT        # our trucks, buses and people: the camera's own LiDAR only
 site yolo.json yolo_cache.py "$C" --weights "$F/weights/$(basename "$YOLO")" --imgsz 640 --out OUTPUT
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1        # the scripts ask for this themselves, but run_site.py loads NumPy first
 site base.props "${P[@]}" --out OUTPUT
 make heads.pkl "$F/headings.py" base.props $X --out OUTPUT
 make links.pkl "$F/links.py" base.props $X --clip "$I/clip_virtuallidar.json" --out OUTPUT
 [ "$BG" != "$W/bg.pkl" ] || site bg.pkl background.py "$C" --out OUTPUT
 site boxes.props "${P[@]}" --fuse --heads heads.pkl --links links.pkl --bg "$BG" --out OUTPUT
 make both.pkl "$F/assemble.py" boxes.props --base det_own.pkl --track $RANK $X --out OUTPUT
-make lidar.pkl "$F/detect.py" "$F/weights/$(basename "$PILLARS")" --root "$(get root)" --frames $(get frames) --lidars both --north "$NORTH" --road "$I/road_s03b.pkl" --out OUTPUT
+export CUBLAS_WORKSPACE_CONFIG=:4096:8                       # without --fixed-order the last digits differ from run to run
+make lidar.pkl "$F/detect.py" --fixed-order "$F/weights/$(basename "$PILLARS")" --root "$(get root)" --frames $(get frames) --lidars both --north "$NORTH" --road "$I/road_s03b.pkl" --out OUTPUT
 site ours.pkl refit.py lidar.pkl --base both.pkl --bg "$BG" --source "$I/source_score.json" --final "$F" --north "$NORTH" --out OUTPUT
 cp ours.pkl "$OUT.part"; mv "$OUT.part" "$OUT"; sha256sum "$OUT" both.pkl det_own.pkl lidar.pkl

@@ -61,6 +61,7 @@ def main():
     ap.add_argument("weights"); ap.add_argument("--root", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--split"); ap.add_argument("--frames", type=int, nargs=2)
     ap.add_argument("--lidars", choices=["south", "north", "both"], default="south"); ap.add_argument("--north")
+    ap.add_argument("--fixed-order", action="store_true", help="the GPU adds in a fixed order, so two runs give the same bits; needs CUBLAS_WORKSPACE_CONFIG=:4096:8")
     ap.add_argument("--road", help="road map; heights are shifted so that its plane lies where DAIR's road does")
     a = ap.parse_args()
     if a.split:
@@ -70,6 +71,7 @@ def main():
     else:
         assert "tumtraf" not in a.root or a.frames[0] >= 540 or os.environ.get("FINAL_HELDOUT") == "approved", "frames 0-539 are held out"
         frames = [f"{i:06d}" for i in range(*a.frames)]
+    torch.use_deterministic_algorithms(a.fixed_order)
     plane = road_plane(a.road) if a.road else np.array([0, 0, SOURCE_ROAD])
     lift = lambda p: (SOURCE_ROAD - p[:, :2] @ plane[:2] - plane[2]).astype(np.float32)
     net = PointPillars(a.weights); out, ms, points = {}, [], []

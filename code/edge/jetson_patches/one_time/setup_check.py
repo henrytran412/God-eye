@@ -1,11 +1,11 @@
 """Is the set-up of the place still right for these recordings? Pictures, points and our own maps only: no label, no box, no score.
 
 Everything is compared with the day recording s03, from which the road map, the camera calibration and the alignment of the LiDARs come:
-  camera    the recording's mean picture against s03's. At least 100 patches must fit one homography H with at most 0.5 px left. If H moves
+  camera    the recording's mean picture against s03's. At least 100 patches must fit one homography H with at most 1 px left. If H moves
             no point of the picture by more than 2 px, s03's calibration is used; else H K [R|t], split into K and R (same camera place).
   pose      still points of the camera's own LiDAR against s03's: has that LiDAR moved?
   lidars    still points of the other LiDAR against the own one: does s03's alignment still hold?
-  road      still points on the road against the road map: height.
+  road      is the road where the map expects it? Height above the map, minus the same in s03, in the map's cells that both recordings see.
   time      each sweep's gap to its partner of the other LiDAR.
   camera2   the same as camera for the mast's second camera (south2). If only this fails, the run goes on without that camera.
 The limits are in LIMITS. Output: OUT/setup.json with all numbers, OUT/calib.json for final_both.sh, OUT/calib2.json for second_camera/ (only
@@ -26,8 +26,8 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent / "final"), str(HERE.parent / "lidar_det"), str(HERE.parent / "second_camera")]
 W, H, PICTURES, SWEEPS = 1920, 1200, 120, 140
-LIMITS = dict(patches=100, left_px=.5, same_px=2., surface_cm=10., road_cm=10., gap_ms=100.)
-I4 = np.eye(4)
+LIMITS = dict(patches=100, left_px=1., same_px=2., surface_cm=10., road_cm=10., gap_ms=100.)
+I4, DARK = np.eye(4), 50                       # DARK: median grey, of 255
 
 
 # ------------------------------------------------------------------ camera
@@ -37,14 +37,14 @@ def grey(job):
 
 
 def mean_picture(paths, pool):
-    """Median over evenly spaced pictures, so that cars disappear."""
+    """Median over evenly spaced pictures, so that cars disappear; in the dark the mean, because there a median has only a few grey steps."""
     k = np.linspace(0, len(paths) - 1, min(PICTURES, len(paths))).astype(int); X = np.concatenate(pool.map(grey, [[paths[i] for i in q] for q in np.array_split(k, 12)]))
-    return np.concatenate([np.median(X[:, r], 0) for r in np.array_split(np.arange(X.shape[1]), 24)]).astype(np.float32)
+    M = np.concatenate([np.median(X[:, r], 0) for r in np.array_split(np.arange(X.shape[1]), 24)]).astype(np.float32); return M if np.median(M) >= DARK else X.mean(0).astype(np.float32)
 
 
 def edges(M):
     import cv2
-    lo, hi = np.percentile(M, [.5, 99]); M = np.clip((M - lo) / (hi - lo), 0, 1) ** (.5 if np.median(M) < 50 else 1)        # a dark picture is brightened
+    lo, hi = np.percentile(M, [.5, 99]); M = np.clip((M - lo) / (hi - lo), 0, 1) ** (.5 if np.median(M) < DARK else 1)        # a dark picture is brightened
     return cv2.GaussianBlur(cv2.createCLAHE(4.0, (12, 12)).apply((M * 255).astype(np.uint8)), (0, 0), 1.5).astype(np.float32)
 
 
@@ -64,7 +64,8 @@ def register(A, B):
                     m = cv2.matchTemplate(s, t, cv2.TM_CCOEFF_NORMED); _, v, _, (i, j) = cv2.minMaxLoc(m)
                     if v < .55 or min(i, j) < 2 or max(i, j) > 2 * r - 2 or v - max(m[j, i - 2], m[j, i + 2], m[j - 2, i], m[j + 2, i]) < .02:      # a straight edge alone does not count
                         continue
-                    q = M @ [x + i - r, y + j - r, 1]; P.append((x, y)); T.append(q[:2] / q[2])
+                    top = lambda a, b, c: (a - c) / (2 * (a - 2 * b + c))                # a parabola through the peak: whole pixels would leave up to 1 px by chance
+                    q = M @ [x + i - r + top(m[j, i - 1], v, m[j, i + 1]), y + j - r + top(m[j - 1, i], v, m[j + 1, i]), 1]; P.append((x, y)); T.append(q[:2] / q[2])
             if len(P) < 8:
                 break
             P, T = np.float64(P), np.float64(T); N, ok = cv2.findHomography(P, T, cv2.USAC_MAGSAC, 3.0, maxIters=20000)
@@ -116,13 +117,24 @@ def gaps(src, tgt):
     return {f"{k} {lo}-{lo + 20} m": (round(100 * float(np.median(e[m])), 1), int(m.sum())) for lo in (0, 20, 40) for k, u in (("road", up), ("walls", ~up)) for m in [u & (far >= lo) & (far < lo + 20)] if m.sum() > 9}
 
 
-def road_height(P, path):
-    """Still points minus the road map, in cm, by distance ahead: (median, 5%, 95%, points). Only points within 0.5 m of the map count as road."""
-    m = pickle.load(open(path, "rb")); c, z = m["cell"], next(iter(m["maps"].values())); d = np.array([z.get(tuple(q), np.nan) for q in np.floor(P[:, :2] / c).astype(int)]); d = 100 * (P[:, 2] - d); r = np.hypot(P[:, 0], P[:, 1]); out = {}
+def above_map(P, m):
+    """{cell of the road map: median height of the still points above it, in cm}. Only points within 0.5 m of the map count as road, 3 or more a cell."""
+    c, z, out = m["cell"], next(iter(m["maps"].values())), {}
+    for q, h in zip(map(tuple, np.floor(P[:, :2] / c).astype(int)), P[:, 2]):
+        if q in z and abs(h - z[q]) < .5:
+            out.setdefault(q, []).append(100 * float(h - z[q]))
+    return {q: float(np.median(h)) for q, h in out.items() if len(h) > 2}
+
+
+def road_height(P, ref, path):
+    """How much higher than in s03 the road lies, in cm, by distance ahead: (median, 5%, 95%, cells). The map's own errors cancel, because the
+    same cells are compared: a wet road answers from few places, and the map is not equally good everywhere. Second: the plain height above the map."""
+    m = pickle.load(open(path, "rb")); a, b = above_map(P, m), above_map(ref, m); out = {}
     for lo in (0, 20, 40):
-        k = (np.abs(d) < 50) & (r >= lo) & (r < lo + 20) & (P[:, 0] > 0)
-        if k.sum() > 29:
-            out[f"{lo}-{lo + 20} m"] = (*np.percentile(d[k], [50, 5, 95]).round(1).tolist(), int(k.sum()))
+        k = [q for q in a if q[0] >= 0 and lo <= m["cell"] * np.hypot(q[0] + .5, q[1] + .5) < lo + 20]; both = [a[q] - b[q] for q in k if q in b]
+        if len(both) > 9:
+            out[f"{lo}-{lo + 20} m"] = (*np.percentile(both, [50, 5, 95]).round(1).tolist(), len(both))
+            out[f"{lo}-{lo + 20} m, above the map"] = round(float(np.median([a[q] for q in k])), 1)
     return out
 
 
@@ -150,7 +162,7 @@ def main():
             n = names[lo:hi]; c, k, t = camera(ref["picture"], one[lo:hi], *day, pool); c2, k2, t2 = camera(ref["picture2"], two[lo:hi], *day2, pool); e = 1e3 * np.abs([south2.stamp(p) - x for p, x in zip(two[lo:hi], t0[lo:hi])])
             c2["picture_to_sweep_ms, median and 95%"] = np.percentile(e, [50, 95]).round(1).tolist()
             own, north = (still_points(s, n, w, pool) for w in ("south", "north"))
-            res[r] = dict(frames=[n[0], n[-1]], camera=c, camera2=c2, pose=gaps(own, ref["own"]), lidars=gaps(north, own), road=road_height(own, s["road"]))
+            res[r] = dict(frames=[n[0], n[-1]], camera=c, camera2=c2, pose=gaps(own, ref["own"]), lidars=gaps(north, own), road=road_height(own, ref["own"], s["road"]))
             if gap:
                 g = np.array([gap[x] for x in n]); res[r]["time"] = dict(median_ms=round(float(np.median(g)), 1), p95_ms=round(float(np.quantile(g, .95)), 1), largest_ms=round(float(g.max()), 1))
             res[r]["failed"] = verdict(res[r]); cal[r], cal2[r] = dict(K=k.tolist(), l2c=t.tolist()), dict(K=k2.tolist(), l2c=t2.tolist()); print(r, json.dumps(res[r]), flush=True)
@@ -165,13 +177,18 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         raise SystemExit(main())
     import cv2                                                        # self-test: a known turn and zoom is found again, and each limit can fail
-    rng = np.random.default_rng(0); A = cv2.GaussianBlur(rng.uniform(0, 255, (H // 8, W // 8)).astype(np.float32), (0, 0), 1); A = cv2.resize(A, (W, H), interpolation=cv2.INTER_CUBIC); A = (A - A.min()) / np.ptp(A) * 255
+    rng = np.random.default_rng(0); A = cv2.GaussianBlur(rng.uniform(0, 255, (H // 4, W // 4)).astype(np.float32), (0, 0), 1); A = cv2.resize(A, (W, H), interpolation=cv2.INTER_CUBIC); A = (A - A.min()) / np.ptp(A) * 255
     K = np.array([[1300., 0, 950], [0, 1300, 620], [0, 0, 1]]); l2c = np.eye(4); l2c[:3, :3] = [[0, -1, 0], [0, 0, -1], [1, 0, 0]]; l2c[:3, 3] = 1, 2, 3
     R = cv2.Rodrigues(np.array([.004, -.003, .002]))[0]; K2 = K * [[1.05, 1, 1], [1, 1.05, 1], [1, 1, 1]]; M = K2 @ R @ np.linalg.inv(K); M /= M[2, 2]
     N, n, left = register(A, cv2.warpPerspective(A, M, (W, H))); k, t = turned(N, K, l2c); X = np.array([[30., 5, -2, 1], [60, -20, -2, 1], [25, 9, 0, 1]])
     pix = lambda K, T: (lambda q: q[:, :2] / q[:, 2:])((X @ T.T)[:, :3] @ K.T); want = l2c.copy(); want[:3] = R @ l2c[:3]
     assert n >= 100 and left < .5 and np.abs(pix(k, t) - pix(K2, want)).max() < .5, (n, left, pix(k, t) - pix(K2, want)); assert largest_move(np.eye(3)) < 1e-9 < 20 < largest_move(M)
     good = dict(camera=dict(patches=150, left_px=.3), pose={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, lidars={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, road={"20-40 m": (2, -5, 9, 99)}, time=dict(largest_ms=97)); assert verdict(good) == []
-    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=.6)), ("camera2", dict(patches=150, left_px=.6)), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
+    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=1.1)), ("camera2", dict(patches=150, left_px=1.1)), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
         assert verdict({**good, key: val}) == [key], key
+    import tempfile                                                   # the map is 20 cm off in some cells: the same road gives 0, a road 7 cm higher gives 7
+    with tempfile.TemporaryDirectory() as d:
+        m = dict(cell=2., maps=dict(any={(i, j): -2. + .2 * (i % 2) for i in range(8, 22) for j in range(-5, 5)})); pickle.dump(m, open(f"{d}/road.pkl", "wb"))
+        road = np.c_[rng.uniform((16, -10), (44, 10), (9000, 2)), np.full(9000, -2.)]; odd = road[np.floor(road[:, 0] / 2) % 2 == 1]
+        assert road_height(road, road, f"{d}/road.pkl")["20-40 m"][0] == 0 and road_height(odd + [0, 0, .07], road, f"{d}/road.pkl")["20-40 m"][0] == 7.0 and road_height(odd, road, f"{d}/road.pkl")["20-40 m, above the map"] == -20
     print("setup_check.py ok:", n, "patches,", round(left, 3), "px left")

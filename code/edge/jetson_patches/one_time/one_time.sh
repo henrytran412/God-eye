@@ -1,7 +1,7 @@
 #!/bin/bash
 # The one-time test (frames 0-539) and its rehearsal (development frames 1327-1866 stand in), from raw points to the table. On the Jetson.
 #   bash one_time.sh --frozen                 the list for FROZEN.sha256: code, set-up files, weights, container. Runs nothing
-#   bash one_time.sh --rehearsal              everything, in out/one_time/rehearsal/attempt_N
+#   bash one_time.sh --rehearsal              everything, in out/one_time/rehearsal/attempt_N; RUN.status there has a line before and after each step
 #   bash one_time.sh                          the test. Needs PROTOCOL.md without blanks and its SHA-256 in APPROVED, both beside this file
 #   bash one_time.sh [--rehearsal] --score    only the scoring again, on the same predictions, if it did not finish
 # Order: refusals; north LiDAR's points; set-up check without labels (a failure stops the run, one of the second camera only drops that row);
@@ -17,10 +17,10 @@ frozen(){ (cd "$E" && find . -type f ! -path '*/__pycache__/*' ! -name FROZEN.sh
 MODE=test; FROM=0; HELD="FINAL_HELDOUT=approved"; RECORDINGS="s01 s02"; SCORE=""
 for a in "$@"; do case $a in
   --frozen) frozen; exit 0 ;;
-  --rehearsal) MODE=rehearsal; FROM=1327; HELD=""; RECORDINGS="s03 s04" ;;
+  --rehearsal) MODE=rehearsal; FROM=${REHEARSE_FROM:-1327}; HELD=""; RECORDINGS="s03 s04" ;;
   --score) SCORE=1 ;;
   *) die "unknown argument $a" ;; esac; done
-TO=$((FROM + 540)); BASE=$G/out/one_time/$MODE; MARK=$BASE/SCORING_STARTED
+TO=$((FROM + 540)); [ $MODE = test ] || [ "$FROM" -ge 540 ] || die "a rehearsal must not touch frames 0-539"; BASE=$G/out/one_time/$MODE; MARK=$BASE/SCORING_STARTED
 if [ $MODE = test ]; then
   [ -f "$HERE/PROTOCOL.md" ] && [ -f "$HERE/APPROVED" ] || die "no PROTOCOL.md or no APPROVED beside this script"
   ! grep -q '____' "$HERE/PROTOCOL.md" || die "the protocol still has blanks"
