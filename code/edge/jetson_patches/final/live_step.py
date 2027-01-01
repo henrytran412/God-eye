@@ -47,6 +47,15 @@ for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, pt
 CUBE = np.array([(a, b, c) for a in (-.5, .5) for b in (-.5, .5) for c in (0., 1.)])
 
 
+def full_clock():
+    """Asks Linux to run this program's threads at the highest clock the power mode allows, and only while they compute (uclamp). Needs no rights and changes nothing for
+    other programs. Without it the clock falls while the program waits for the GPU, and the box step takes 1.7 times as long. Later threads inherit it. Returns whether it was granted."""
+    import platform
+    import struct
+    number = dict(aarch64=274, x86_64=314).get(platform.machine()); ask = ctypes.create_string_buffer(struct.pack("<IIQiIQQQII", 56, 0, 0x38, 0, 0, 0, 0, 0, 1024, 1024)); call = ctypes.CDLL(None, use_errno=True).syscall           # sched_setattr: keep all but the lowest clock
+    return number is not None and all([call(number, int(k), ask, 0) == 0 for k in os.listdir("/proc/self/task")])
+
+
 def percentile(Q, column, p):
     """np.percentile(Q[:, column], 100 * p) of a contiguous (n, 3) float64 array."""
     room = np.empty(len(Q))                                 # a name of its own: C must not outlive it
