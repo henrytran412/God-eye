@@ -6,7 +6,7 @@ common evaluator compares two versions on each pair, exactly as it will in the t
   shown   share of window pairs with the whole 95% interval above zero at 2, 5 and 10 s blocks, with and without the north-only rule
   margin  how far the lowest interval end lies below the change, median and 90%: about the gain that is needed to be shown
 
-  python one_time/power.py [draws]          in code/edge/jetson_patches, with CHECKED_DATA and NORTH_ONLY as for the scorers; 4 processes
+  python one_time/power.py [draws [out.json [new:ref ...]]]     in code/edge/jetson_patches, CHECKED_DATA and NORTH_ONLY as for the scorers; 4 processes
 """
 import json
 import os
@@ -22,7 +22,8 @@ from evaluate.matching import build
 from evaluate.records import tumtraf
 
 LONG, SHORT = 282, 258                            # frames of s01 and s02 in the test
-PAIRS = (("t4b", "det_south"), ("t4b", "det_both"), ("t4b", "t4_alone_both"), ("t4b", "k01_no_seeds"), ("t4b", "t1_both"), ("det_both", "det_south"))
+PAIRS = (("t4b", "det_south"), ("t4b", "det_both"), ("t4b", "t4_alone_both"), ("t4b", "k01_no_seeds"), ("t4b", "t1_both"), ("det_both", "det_south"), ("v8_cut", "t4b"), ("v8_cut", "det_south"))
+PAIRS = [tuple(a.split(":")) for a in sys.argv[3:]] or PAIRS
 MEASURES = ("3d@0.5", "bev@0.5", "centre", "recall")
 F = {}
 
