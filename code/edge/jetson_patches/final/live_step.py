@@ -38,7 +38,7 @@ def library():
 
 
 C = library(); ptr, num, whole = ctypes.c_void_p, ctypes.c_double, ctypes.c_int
-for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, ptr, whole, ptr, *[num] * 8, whole, ptr), ("ground", None, ptr, num, ptr, whole, ptr, num, num, ptr), ("cluster", whole, ptr, ptr, whole, ptr),
+for name, back, *args in (("fuse", None, ptr, whole, ptr, ptr, num, num, num, ptr, whole, ptr, *[num] * 6, ptr, whole, whole, ptr), ("ground", None, ptr, num, ptr, whole, ptr, num, num, ptr), ("cluster", whole, ptr, ptr, whole, ptr),
                           ("percentile", num, ptr, whole, whole, num, ptr), ("project", whole, ptr, whole, ptr, num, num, ptr, ptr), ("inside", whole, ptr, whole, *[num] * 5, ptr)):
     getattr(C, name).argtypes, getattr(C, name).restype = args, back
 CUBE = np.array([(a, b, c) for a in (-.5, .5) for b in (-.5, .5) for c in (0., 1.)])
@@ -60,13 +60,13 @@ def rows(K, l2c):
     return np.r_[(K @ l2c[:3, :3]).ravel(), K @ l2c[:3, 3]]
 
 
-def fuse(Q, box2d, z, size, M, WH, head=(math.nan, 1.)):
-    """fusefit.fit without prior; with head (heading, spread) as with prior=[(heading, spread, 1)], hard=True."""
+def fuse(Q, box2d, z, size, M, WH, prior=(), hard=False):
+    """fusefit.fit."""
     q, (w, l, h) = np.array(box2d, float), (float(s) for s in size); sd = fusefit.EDGE * np.tile([max(q[2] - q[0], 1), max(q[3] - q[1], 1)], 2)
     m = np.array([percentile(Q, 0, .5), percentile(Q, 1, .5)]); best = np.array([*(m + m / max(np.linalg.norm(m), 1e-6)), 0.])
     margin, fsd = next((a, s) for n, a, s in fusefit.MARGIN if len(Q) < n); fsd = np.hypot(fsd, fusefit.AZ_STEP * np.linalg.norm(Q[:, :2].mean(0)) / 12 ** .5)
-    S, pts = np.ascontiguousarray(fusefit.SHAPE * [l, w, h]), np.ascontiguousarray(Q[:, :2])
-    C.fuse(pts.ctypes.data, len(pts), q.ctypes.data, sd.ctypes.data, float(z), w, l, S.ctypes.data, len(S), M.ctypes.data, *WH, margin, fsd, fusefit.MISS_FACE, fusefit.MISS_EDGE, *head, not math.isnan(head[0]), best.ctypes.data)
+    S, pts, lean = np.ascontiguousarray(fusefit.SHAPE * [l, w, h]), np.ascontiguousarray(Q[:, :2]), np.array(prior, float)
+    C.fuse(pts.ctypes.data, len(pts), q.ctypes.data, sd.ctypes.data, float(z), w, l, S.ctypes.data, len(S), M.ctypes.data, *WH, margin, fsd, fusefit.MISS_FACE, fusefit.MISS_EDGE, lean.ctypes.data, len(lean), hard, best.ctypes.data)
     return np.array([best[0], best[1], z, w, l, h, best[2]])
 
 
@@ -213,26 +213,19 @@ class Live:
 
     def output(self, t, p):
         """assemble.py --track --lag 0 --sure --georank for this frame. Every live box has the prior's size, so a track's median size is that too."""
-        k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); return smooth(self.second, t, p)
-
-
-def smooth(tracker, t, p, hits=5, sizes=False):
-    """assemble.delayed with --lag 0 --sure for this frame: place, heading and confidence from the track so far. sizes: also the median size."""
-    out = []
-    for tr, j in tracker.step(t, p):
-        x, V = tr["post"]; v = x[2:]
-        if np.hypot(*v) > 2.0 and geom.sure_speed(v, V):
-            tr["fast"] = tr.get("fast", 0) + 1
-            if tr["fast"] >= 3:
-                tr["way"] = np.arctan2(v[1], v[0])
-        if j < 0:
-            continue
-        r = p[j].astype(float); mono = r[10] == 1; w = r[9] * (.3 if mono else 1.)
-        tr["sum"] = s = tr.get("sum", 0) + np.array([1, r[9] * (.6 if mono else 1.), w * np.sin(2 * r[6]), w * np.cos(2 * r[6])])
-        if sizes:
-            tr.setdefault("sizes", []).append(r[3:6].copy()); r[3:6] = np.median(tr["sizes"], 0)
-        out.append([*x[:2], *r[2:6], tr["way"] if "way" in tr else .5 * np.arctan2(s[2], s[3]), 0, 0, s[1] / s[0] * min(1., s[0] / hits), 0])
-    return np.array(out, np.float32).reshape(-1, 11)
+        k = p[:, 10] == 0; p[k, 9] *= np.sqrt(p[k, 12]) * (.5 + .5 * np.minimum(p[k, 11] / 10, 1)); out = []
+        for tr, j in self.second.step(t, p):
+            x, V = tr["post"]; v = x[2:]
+            if np.hypot(*v) > 2.0 and geom.sure_speed(v, V):
+                tr["fast"] = tr.get("fast", 0) + 1
+                if tr["fast"] >= 3:
+                    tr["way"] = np.arctan2(v[1], v[0])
+            if j < 0:
+                continue
+            r = p[j].astype(float); mono = r[10] == 1; w = r[9] * (.3 if mono else 1.)
+            tr["sum"] = s = tr.get("sum", 0) + np.array([1, r[9] * (.6 if mono else 1.), w * np.sin(2 * r[6]), w * np.cos(2 * r[6])])
+            out.append([*x[:2], *r[2:6], tr["way"] if "way" in tr else .5 * np.arctan2(s[2], s[3]), 0, 0, s[1] / s[0] * min(1., s[0] / 5), 0])
+        return np.array(out, np.float32).reshape(-1, 11)
 
 
 def recordings(config):
@@ -277,9 +270,10 @@ def test():
     import fusefit_fast
     from sklearn.cluster import DBSCAN
     rng, n, priors, worst = np.random.default_rng(0), 0, 0, 0.
-    for pts, q, z, size, K, l2c, WH, _, hard in fusefit_fast.cases(400):                       # 1 to 400 points, outliers, wrong 2D boxes, cars behind the camera
-        head = (rng.uniform(-4, 4), rng.uniform(.05, .3)) if hard else (math.nan, 1.); old = fusefit.fit(pts, q, z, size, K, l2c, WH, *(([(*head, 1.)], True) if hard else ()))
-        Q = np.c_[pts, np.zeros(len(pts))]; worst = max(worst, np.abs(old - fuse(Q, q, z, size, rows(K, l2c), WH, head)).max()); n += 1; priors += hard
+    for pts, q, z, size, K, l2c, WH, prior, hard in fusefit_fast.cases(400):                       # 1 to 400 points, outliers, wrong 2D boxes, cars behind the camera
+        Q = np.c_[pts, np.zeros(len(pts))]; n += 1
+        for lean in ((), prior or ()):
+            worst = max(worst, np.abs(fusefit.fit(pts, q, z, size, K, l2c, WH, lean, hard) - fuse(Q, q, z, size, rows(K, l2c), WH, lean, hard)).max()); priors += len(lean) > 0
         if n % 2 and min(q[2] - q[0], q[3] - q[1]) > 5:            # a camera along the x axis makes sideways moves free, so only rounding picks the place: turn it
             l2c = l2c @ np.array([[.96, -.28, 0, 0], [.28, .96, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]); bx = np.array([*(pts.mean(0) + rng.normal(0, 1, 2)), z, *size[:2], size[2], rng.uniform(0, 3), 0, 0], np.float32); kw = dict(yaw_grid=np.deg2rad(np.arange(0, 180, 15)), span_m=4.)
             worst = max(worst, np.abs(slow_refine(bx, q, np.zeros((0, 3)), K, l2c, *WH, **kw) - ground(bx, q, None, K, l2c, *WH, **kw)).max())

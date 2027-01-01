@@ -18,20 +18,17 @@ import os
 import pickle
 import sys
 import time
-from types import SimpleNamespace
 
 import numpy as np
 
 if len(sys.argv) == 1:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "final"))
 import fusefit
-import fusefit_fast
 import geom
 import live_step as S
 import refit as M
 
-T = S.T
-FIT = SimpleNamespace(fit=fusefit_fast.fit, extents=fusefit.extents)
+T, KV = S.T, np.array(M.KV)
 PATH, OLD = 3., 2.2                                         # metres of way for a direction of travel, and the seconds it may take
 REACH = 3.                                                  # metres: how near an earlier driver must have passed (headings.py)
 SPREAD, AGREE = np.deg2rad(5.8), np.deg2rad(15)             # spread of drivers at one place (headings.py); when two directions are the same
@@ -128,12 +125,34 @@ class Closer(S.Live):
         D = self.seen.step(t, r, lambda j, x, tr: settle(tr["path"].head, self.places.at(*x[:2]), tr["lately"]))
         p, heads = self.boxes(t, pts, boxes2d); ours = self.ours.step(t, p, lambda j, x, tr: heads[j])[:, :10]
         F, L = np.r_[ours, F], np.r_[np.zeros(len(ours), int), L]; once = D.copy(); once[:, 9] = 1           # only the fit's part is averaged; the detector's confidence comes after it
-        B = self.added.step(t, M.refit(self.sweeps[t], self.still(self.sweeps[t]), once, F, L, self.road, T, FIT), lambda *_: None)
+        B = self.added.step(t, self.refit(self.sweeps[t], once, F, L), lambda *_: None)
         if len(B):
             B[:, 9] *= D[np.hypot(B[:, None, 0] - D[None, :, 0], B[:, None, 1] - D[None, :, 1]).argmin(1), 9]
         for n in self.new:                                  # from the next frame on
             self.places.add(*n)
         return ours, M.finish(B, D, F, L, *calib)[:, :10]
+
+    def near(self, P, x, grow):
+        """Row numbers of the points P in the box x, made larger by grow on each side."""
+        return self.room[:S.C.inside(P.ctypes.data, len(P), x[0], x[1], x[6], x[4] / 2 + grow, x[3] / 2 + grow, self.room.ctypes.data)]
+
+    def refit(self, P, D, F, L):
+        """refit.refit: the detector's cars D fitted to the points P, as rows of propose.py. F, L: our boxes and their labels."""
+        out, free = [], np.ones(len(P), bool)
+        for f in F[np.isin(L, (M.CAR, 1, 3))].astype(float):
+            free[self.near(P, f, .5)] = False
+        for x, new in zip(D.astype(float), M.new_cars(D, F, L)):
+            k = self.near(P, x, M.GROW); Q = P[k[free[k]] if new else k]; got = None
+            for C in (Q[~self.still(Q)], Q) if len(Q) else ():
+                if got is None and len(C) >= 5:
+                    got = S.cluster(C, self.road, 0.)
+            if got is None:
+                continue
+            V = M.side_view(x); q = fusefit.extents(x[:1], x[1:2], x[2], x[6:7], *x[3:6], KV, V, M.WHV)[0][0]
+            b = S.fuse(got[0], q, np.float32(got[1]), (T.CAR_W, T.CAR_L, T.CAR_H), S.rows(KV, V), M.WHV, [(x[6], M.SPREAD, 1.)], True)
+            if np.hypot(*(b[:2] - x[:2])) < M.MAX_CAR:
+                n, iou, r = len(got[0]), M.agreement(b, x), np.zeros(19); r[:7], r[9], r[11], r[12] = b, x[9] * np.sqrt(iou) * (.5 + .5 * min(n / 10, 1)), n, iou; out.append(r)
+        return np.array(out, np.float32).reshape(-1, 19)
 
     def boxes(self, t, pts, boxes2d):
         """Live.step up to the second pass, led by the heading. Returns ranked rows of propose.py and a heading or None for each."""
@@ -160,7 +179,7 @@ class Closer(S.Live):
 
     def led(self, got, b2, conf, seen, extra, prior):
         """Live.row with headings (heading, spread, weight) that lead the fit."""
-        b = np.zeros(9, np.float32); b[:7] = FIT.fit(got[0], b2, np.float32(got[1]), (T.CAR_W, T.CAR_L, T.CAR_H), self.K, self.l2c, self.WH, prior)
+        b = np.zeros(9, np.float32); b[:7] = S.fuse(got[0], b2, np.float32(got[1]), (T.CAR_W, T.CAR_L, T.CAR_H), self.M, self.WH, prior)
         n = len(set(map(tuple, got[0].tolist())) & set(map(tuple, seen.tolist()))) if len(extra) else len(got[0]); return [*b, conf, 0, n, self.overlap(b.tolist(), b2), *b2, 0, S.percentile(got[0], 2, .97) - b[2]]
 
     def links(self, t, p):

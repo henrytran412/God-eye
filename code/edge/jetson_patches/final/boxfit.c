@@ -1,5 +1,5 @@
 /* The three slow loops of the live box step, with the answers of the Python they replace. live_step.py compiles and calls this.
-   fuse     fusefit.fit without a heading prior, or with one and hard=True
+   fuse     fusefit.fit
    ground   label_free_teacher.refine_with_2d without LiDAR points (ground-plane boxes)
    cluster  the largest DBSCAN cluster, eps 0.9, min_samples 4, as scikit-learn numbers them
    project, inside, percentile   plain loops over a sweep
@@ -76,17 +76,18 @@ static double side(const Side *s, double x, double y, double margin, double fsd,
 }
 
 /* best: x, y, yaw, in and out. q: 2D box, sd: spread of its edges. margin, fsd: the near side's margin and spread.
-   head, turn_sd: heading prior (fusefit.heading_cost with one row), NAN for none. hard: only the left and right edge count.
+   lean: nl rows heading, spread, weight (fusefit.heading_cost). hard: only the left and right edge count.
    Near-side costs need exp and log. They lie within log 2 below cap = min(r^2 / 2 - log A, -log B), so most places are ruled out without them. */
 #define GRID (25 * 25)
 void fuse(const double *pts, int n, const double *q, const double *sd, double z, double w, double l, const double *S, int ns,
-          const double *M, double W, double H, double margin, double fsd, double missf, double misse, double head, double turn_sd, int hard, double *best) {
+          const double *M, double W, double H, double margin, double fsd, double missf, double misse, const double *lean, int nl, int hard, double *best) {
     static const double span[3] = {3., .3, .1}, step[3] = {.25, .1, .025}, y0[3] = {0, -5, -1}, dy[3] = {5, 1.25, .5};
     static const int nx[3] = {25, 7, 9}, na[3] = {36, 9, 5};
     const Cam cam = {M, W, H};
     const double in = .92 - log(1 - missf), la = -log((1 - missf) / 2.5066), lb = -log(missf / (4 / fsd)), floors = (hard ? -2 : -4) * log((1 - misse) / 2.5066 + misse / 20.);      /* floors: the least the 2D edges can cost */
     double top = INFINITY, turn[36][3 * MAXC], *v = malloc((n + 36 * GRID) * sizeof *v), *low = v + n;      /* low: lower bound of the side costs */
-    Side sides[36][2]; double prior[36];
+    Side sides[36][2]; double prior[36], sum = 0;
+    for (int i = 0; i < nl; i++) sum += lean[3 * i + 2];
     for (int g = 0; g < 3; g++) {
         const int A = na[g], N = nx[g], NN = N * N;
         double X[GRID], Y[GRID], value = INFINITY, cap = INFINITY, least = INFINITY; int win = -1, first = 0;
@@ -94,8 +95,12 @@ void fuse(const double *pts, int n, const double *q, const double *sd, double z,
         for (int a = 0; a < A; a++) {
             double yaw = best[2] + (y0[g] + a * dy[g]) * (M_PI / 180), c = cos(yaw), s = sin(yaw), *o = low + a * NN;
             turned(M, S, ns, yaw, z, turn[a]);
-            double d = fmod(yaw - head + M_PI / 2, M_PI); if (d < 0) d += M_PI;
-            d = (d - M_PI / 2) / turn_sd; prior[a] = isnan(head) ? 0 : -log(.9 * exp(-.5 * d * d) / (turn_sd * 2.5066) + .1 / M_PI);
+            double p = 0;
+            for (const double *t = lean; t < lean + 3 * nl; t += 3) {
+                double d = fmod(yaw - t[0] + M_PI / 2, M_PI); if (d < 0) d += M_PI;
+                d = (d - M_PI / 2) / t[1]; p += t[2] / sum * exp(-.5 * d * d) / (t[1] * 2.5066);
+            }
+            prior[a] = nl ? -log(.9 * p + .1 / M_PI) : 0;
             for (int i = 0; i < NN; i++) o[i] = prior[a];
             for (int k = 0; k < 2; k++) {
                 Side *t = &sides[a][k]; *t = (Side){k ? -s : c, k ? c : s, (k ? w : l) / 2, 0, 0};
