@@ -143,6 +143,7 @@ T4b is an offline version: it looks at the whole recording. I made our four vers
 | `final/final_both.sh`, `final/site_setup.py`, `final/run_site.py`, `final/tumtraf.json` | The program and TUMTraf's site file |
 | `one_time/one_time.sh` | The one-time test and its rehearsal |
 | `one_time/setup_check.py` | Is the set-up still right for a recording? Without labels |
+| `one_time/v11.sh` | Version 11, each recording alone, and the two rows from its run. Needs `v11_maps/` beside it: `road.pkl` (`road_s03c.pkl`) and `places.pkl` (made with `--only s03 s04`), not in git |
 | `one_time/camera2.sh` | The second question: cars from the second camera |
 | `one_time/table.py` | The table with the verdicts |
 | `one_time/windows.sh`, `one_time/power.py` | Our versions from short windows alone; the chance of each claim |
