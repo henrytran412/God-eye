@@ -38,7 +38,7 @@ These are goals, not promises. All scores are out of 100, higher is better.
 - [ ] **You:** e-mail the [V2X-Real team at UCLA](https://mobility-lab.seas.ucla.edu/v2x-real). May we use the data for a paper, and where is the calibration of the roadside cameras? *Optional now that we have RESOLVE.*
 - [ ] **You:** ask Prof. Liu three things. Is ITSC 2027 the right target? May the supervised ceiling, planned for January and February in the proposal, move to February or March? Can we get a GPU from February: which card, how many hours, and may our datasets be stored there?
 - [x] Fix the [scoring](notes/PLAN_TO_FEB_2027.md#fix-the-scoring-first), then rescore the old versions with it. *#14*
-- [ ] Find out which single error costs the most in both final versions. *Done offline: missed cars cost most, above all at night. With both LiDARs, the height of the box bottom costs most by day. The live-style version is still open.*
+- [x] Find out which single error costs the most in both final versions. *Missed cars, in both, above all at night. With both LiDARs, the height of the box bottom costs most by day. The live-style version also loses through the heading of waiting cars.*
 - [x] Copy the second LiDAR and camera of the development recordings to the Jetson.
 
 ### 28 December – 3 January: second LiDAR
