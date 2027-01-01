@@ -124,7 +124,7 @@ Four sweeps of a fifth mast are too few for a line.
 
 ## Weak points, seen after the numbers
 
-- **The rule is coarse.** It asks whether the detector breaks. The claim of #37 asks less: whether matching helps clearly. A clear loss of 20 points that is not a break therefore leads to "no gain". I saw this only with the numbers in front of me, so the rule and the prediction stay. If the claim holds after all, the prediction was wrong, and we say so.
+- **The rule is coarse.** **The same test took 22 points in strict 3D and 18 in centre distance from the detector at RESOLVE's level.** That is a clear loss, and it speaks against our own prediction of "no gain". It asks whether the detector breaks. The claim of #37 asks less: whether matching helps clearly. A clear loss of 20 points that is not a break therefore leads to "no gain". I saw this only with the numbers in front of me, so the rule and the prediction stay. If the claim holds after all, the prediction was wrong, and we say so.
 - **One sentence under "Limits" compared the wrong LiDAR.** The value 3,975 belongs to RESOLVE's second LiDAR. The brightest tenth of the camera's own LiDAR starts at 428, and DAIR's times 8.5 at 833. So for the own LiDAR the test is not too mild at the bright end.
 - **V2XFusion's strict 3D is low even at factor 1** (53.6, against 95.3 in centre distance). I checked that the boxes are read correctly: centre, length and heading fit the labels (medians within 0.01 m and 0.3 degrees). The boxes are too narrow (median 0.25 m) and too low (0.32 m).
 - **The two masts with the fewest sweeps lose most.** I did not look for the reason.
