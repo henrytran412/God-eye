@@ -22,6 +22,8 @@ Fixed by the lead on 1 January, 05:20, before any score, and written here before
 3. **Short recordings,** because both final tests are short: the 11 windows of 27 s, both versions made from each window alone. By day the mean strict 3D is higher, and it is higher in at least 5 of the 8 day windows. Centre distance is at most 0.5 lower. At night strict 3D is at most 1 lower. The map leaves out everybody who is seen in the window.
 4. **If 2 and 3 hold, version 11 is the offline version for the freeze.** Otherwise T4b stays, and no part goes in alone: no version is left to find out which one it was.
 
+**One mark was changed on 1 January, 05:52, by the lead, before any score and before the boxes were made.** It is the last part of mark 3, the night windows. It now says no only if strict 3D falls by more than 1 *whichever single car is left out*. The reason: T4b against `t1_both`, a step that had passed, gives -3.5 there in the checked scorer and +12.7 in the common evaluator, because few cars decide at night. The change makes this mark easier to meet. All others stay as fixed at 05:20.
+
 **Who judges:** Hulk's program `judge_v11.py` (#47), so that nobody grades their own work. It reads mark 3 like mark 2: the checked scorer decides, in both settings of the north rule.
 
 ## The recipe
