@@ -190,6 +190,7 @@ def drawn(R, T, days, draws=10000):
     res, D = dict(R), {name: paired_all(T, PAIRS, groups(T["ours"].keys, of), draws) for name, of in (("recordings", {r: r for r in days}), ("days", days))}
     for a, b in PAIRS:
         for name in D: res[f"{a} minus {b}, {name} drawn"] = D[name][a, b]
+    res["slow way"] = {name: v["slow"] for name, v in D.items() if v.get("slow")}          # {how drawn: {system: why fast.py did not trust itself}}
     res["marks"] = marks(res); return res
 
 

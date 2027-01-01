@@ -130,7 +130,8 @@ def head(D, C, X):
 
 def text(res):
     """The result in words and tables. res: {camera: {combination: result}}"""
-    L, w = [], lambda v: f"{v:.1f}"
+    w = lambda v: f"{v:.1f}"; L = [f"- Camera {k}, {n}, {how} drawn, {s}: drawn the slow way, because {why}. The numbers are those of the slow way." for k, R in res.items() for n, v in R.items() for how, x in v["slow way"].items() for s, why in x.items()]
+    L = ["### How the intervals were drawn", "", *(L or ["No combination needed the slow way."]), ""]
     for k, R in res.items():
         for light in ("day", "dusk and night"):
             key = f"{light} | {S.MAIN}"
