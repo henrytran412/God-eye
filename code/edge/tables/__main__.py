@@ -17,7 +17,7 @@ STEPS = [("V2XFusion unchanged, south LiDAR", "r0_baseline"), ("V2XFusion unchan
          ("PointPillars from DAIR, south LiDAR", "t4_alone_south"), ("PointPillars from DAIR, north LiDAR", "t4_alone_north"), ("PointPillars from DAIR, both LiDARs", "t4_alone_both"),
          ("Ours: 2D boxes and south LiDAR", "k01_no_seeds"), ("Ours: + north LiDAR", "t1_both"), ("Ours: + PointPillars proposals", "t4b")]
 # Steps that failed, each with the version it started from.
-FAILED = [("Positions averaged with PointPillars", "t4_combo", "k01_no_seeds"), ("+ second camera", "t2_south2", "t1_both"), ("+ beam score", "v9_beams", "t4b")]
+FAILED = [("Positions averaged with PointPillars", "t4_combo", "k01_no_seeds"), ("+ second camera", "t2_south2", "t1_both"), ("+ uncut points", "v7a", "t4b"), ("+ second camera", "v8_cut", "t4b"), ("+ beam score", "v9_beams", "t4b")]
 TITLE = dict(strict3d="Strict 3D", bev="BEV", centre="Centre distance", found="Cars found, one limit", equal="Every car equal", never="Cars never found")
 SCORER = dict(checked="Checked scoring", common="Common evaluator")
 NORTH = {True: "north-only cars excused", False: "without that rule"}

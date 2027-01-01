@@ -461,3 +461,11 @@ evaluator2,t4b,t1_both,common,on,all,found,5,low,4.48
 evaluator2,t4b,t1_both,common,on,all,found,5,high,9.60
 evaluator2,t4b,t1_both,common,on,all,found,10,low,3.75
 evaluator2,t4b,t1_both,common,on,all,found,10,high,10.14
+COMBINED,v7a,,checked,on,all,strict3d,,,34.96
+COMBINED,v7a,,checked,on,all,bev,,,62.82
+COMBINED,v7a,,checked,on,all,centre,,,58.58
+COMBINED,v7a,,checked,on,night,found,,,72.2
+COMBINED,v8_cut,,checked,on,all,strict3d,,,35.54
+COMBINED,v8_cut,,checked,on,all,bev,,,62.45
+COMBINED,v8_cut,,checked,on,all,centre,,,60.15
+COMBINED,v8_cut,,checked,on,night,found,,,67.9

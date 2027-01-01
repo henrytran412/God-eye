@@ -144,6 +144,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 |---|---:|---:|---:|---:|---:|---:|
 | Positions averaged with PointPillars | 18.2 / 14.0 / 38.6 | 49.2 / 47.9 / 52.6 | 58.2 / 59.7 / 53.0 | 73.9 / 75.9 / 66.7 | 54.9 / 55.5 / 50.5 | 20 / 16 / 2 |
 | Ours: + north LiDAR + second camera | 32.0 / 31.1 / 51.7 | 56.1 / 56.5 / 60.6 | 58.7 / 61.5 / 59.8 | 71.5 / 79.6 / 39.6 | 67.8 / 73.8 / 39.0 | 10 / 4 / 3 |
+| Ours: + PointPillars proposals + uncut points | 31.4 / 29.9 / 46.6 | 55.6 / 54.8 / 65.3 | 58.6 / 58.8 / 60.9 | 77.0 / 79.4 / 72.2 | 59.1 / 61.8 / 57.1 | 18 / 13 / 1 |
+| Ours: + PointPillars proposals + second camera | 31.1 / 29.8 / 46.1 | 56.9 / 56.9 / 64.7 | 60.1 / 61.3 / 62.3 | 76.3 / 79.2 / 67.9 | 62.2 / 64.7 / 55.1 | 12 / 7 / 2 |
 | Ours: + PointPillars proposals + beam score | 28.9 / 27.0 / 43.0 | 53.8 / 53.7 / 61.2 | 56.6 / 57.0 / 58.7 | 71.5 / 73.6 / 66.3 | 48.6 / 49.5 / 51.9 | 29 / 23 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -152,6 +154,10 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Positions averaged with PointPillars | its start, k01_no_seeds | **-7.1 (-12.4 to -0.9)** | **+9.4 (+5.1 to +13.3)** | **+9.6 (+5.9 to +12.8)** | **+8.6 (+5.0 to +11.9)** | **+31.7 (+18.6 to +46.7)** |
 | Ours: + north LiDAR + second camera | unchanged | **+30.7 (+21.7 to +39.3)** | **+51.4 (+40.3 to +60.7)** | **+51.3 (+43.5 to +59.0)** | **+48.6 (+37.7 to +61.8)** | **+34.5 (+24.4 to +55.5)** |
 | Ours: + north LiDAR + second camera | its start, t1_both | **+2.3 (+0.8 to +4.5)** | **+8.6 (+4.8 to +11.6)** | **+8.9 (+6.1 to +11.9)** | **+4.3 (+0.9 to +9.6)** | +4.7 (+0.0 to +27.7) |
+| Ours: + PointPillars proposals + uncut points | unchanged | **+30.1 (+21.4 to +38.9)** | **+50.9 (+40.6 to +60.7)** | **+51.2 (+42.4 to +60.4)** | **+54.1 (+44.1 to +64.6)** | **+67.0 (+55.0 to +77.0)** |
+| Ours: + PointPillars proposals + uncut points | its start, t4b | +1.3 (-0.4 to +2.7) | **+2.8 (+0.6 to +4.7)** | **+2.8 (+1.3 to +4.5)** | **+2.4 (+0.8 to +4.1)** | **+6.3 (+0.4 to +13.5)** |
+| Ours: + PointPillars proposals + second camera | unchanged | **+29.8 (+21.0 to +38.2)** | **+52.2 (+41.7 to +62.3)** | **+52.7 (+44.6 to +60.9)** | **+53.4 (+42.4 to +64.5)** | **+62.7 (+52.2 to +73.0)** |
+| Ours: + PointPillars proposals + second camera | its start, t4b | +1.0 (-0.2 to +1.3) | **+4.2 (+1.6 to +6.5)** | **+4.4 (+2.5 to +5.8)** | **+1.7 (+0.5 to +3.3)** | +2.1 (+0.0 to +6.4) |
 | Ours: + PointPillars proposals + beam score | unchanged | **+27.5 (+18.8 to +37.7)** | **+49.1 (+38.2 to +59.6)** | **+49.2 (+40.3 to +59.0)** | **+48.6 (+37.9 to +60.6)** | **+61.1 (+49.5 to +73.0)** |
 | Ours: + PointPillars proposals + beam score | its start, t4b | -1.3 (-3.0 to +0.7) | +1.1 (-1.0 to +2.5) | +0.8 (-0.8 to +2.6) | **-3.0 (-5.6 to -0.3)** | +0.5 (-0.3 to +4.6) |
 
@@ -161,6 +167,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 |---|---:|---:|---:|---:|---:|---:|
 | Positions averaged with PointPillars | 17.8 / 13.6 / 38.4 | 46.8 / 45.0 / 52.1 | 54.0 / 54.7 / 52.0 | 72.1 / 74.6 / 63.7 | 52.4 / 53.8 / 45.6 | 23 / 17 / 3 |
 | Ours: + north LiDAR + second camera | 29.7 / 28.8 / 51.3 | 50.2 / 50.4 / 60.1 | 49.4 / 50.8 / 58.7 | 69.3 / 77.5 / 38.0 | 58.6 / 64.6 / 34.4 | 21 / 13 / 4 |
+| Ours: + PointPillars proposals + uncut points | 29.5 / 28.1 / 46.6 | 50.7 / 49.5 / 65.2 | 51.3 / 50.4 / 60.8 | 76.0 / 78.7 / 69.7 | 57.4 / 60.3 / 52.1 | 21 / 15 / 2 |
+| Ours: + PointPillars proposals + second camera | 28.9 / 27.7 / 46.0 | 51.1 / 50.6 / 64.6 | 51.0 / 51.0 / 62.1 | 74.3 / 77.7 / 64.6 | 56.3 / 60.2 / 45.7 | 21 / 14 / 3 |
 | Ours: + PointPillars proposals + beam score | 26.2 / 24.0 / 43.0 | 48.2 / 47.7 / 61.1 | 48.3 / 47.2 / 58.6 | 70.3 / 72.7 / 65.7 | 46.6 / 48.7 / 51.3 | 32 / 25 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -169,6 +177,10 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Positions averaged with PointPillars | its start, k01_no_seeds | **-6.6 (-11.9 to -0.8)** | **+10.1 (+5.8 to +13.4)** | **+11.5 (+7.2 to +14.6)** | **+8.7 (+4.0 to +12.2)** | **+30.2 (+7.0 to +45.4)** |
 | Ours: + north LiDAR + second camera | unchanged | **+28.4 (+20.5 to +36.3)** | **+46.0 (+33.8 to +57.0)** | **+43.0 (+32.2 to +54.0)** | **+46.4 (+28.3 to +56.8)** | **+32.8 (+23.2 to +41.4)** |
 | Ours: + north LiDAR + second camera | its start, t1_both | **+1.8 (+0.5 to +3.8)** | **+7.3 (+3.5 to +10.2)** | **+6.4 (+3.4 to +9.8)** | +2.8 (-8.5 to +6.5) | +3.0 (-2.3 to +13.9) |
+| Ours: + PointPillars proposals + uncut points | unchanged | **+28.2 (+20.5 to +36.3)** | **+46.5 (+35.2 to +57.9)** | **+44.8 (+33.6 to +56.4)** | **+53.1 (+41.5 to +63.5)** | **+64.5 (+51.5 to +76.2)** |
+| Ours: + PointPillars proposals + uncut points | its start, t4b | +1.2 (-0.4 to +2.6) | **+2.7 (+0.6 to +4.5)** | **+2.7 (+1.2 to +4.4)** | **+2.6 (+0.7 to +7.5)** | +5.6 (-0.3 to +35.5) |
+| Ours: + PointPillars proposals + second camera | unchanged | **+27.6 (+19.8 to +35.3)** | **+46.9 (+35.2 to +58.5)** | **+44.5 (+33.5 to +55.9)** | **+51.4 (+28.5 to +62.4)** | **+59.5 (+27.6 to +71.0)** |
+| Ours: + PointPillars proposals + second camera | its start, t4b | +0.6 (-0.7 to +1.0) | **+3.1 (+0.3 to +5.6)** | +2.4 (-0.4 to +4.7) | +0.8 (-12.9 to +2.5) | +0.6 (-28.5 to +5.5) |
 | Ours: + PointPillars proposals + beam score | unchanged | **+24.9 (+17.4 to +33.4)** | **+44.0 (+32.6 to +56.3)** | **+41.9 (+30.9 to +53.8)** | **+47.4 (+37.5 to +58.8)** | **+60.6 (+48.6 to +72.0)** |
 | Ours: + PointPillars proposals + beam score | its start, t4b | **-2.1 (-4.1 to -0.3)** | +0.2 (-1.6 to +1.7) | -0.3 (-1.7 to +1.3) | -3.2 (-5.5 to +4.9) | +1.7 (-0.3 to +30.2) |
 
@@ -178,6 +190,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 |---|---:|---:|---:|---:|---:|---:|
 | Positions averaged with PointPillars | 18.9 / 13.2 / 54.6 | 68.3 / 67.2 / 64.5 | 58.2 / 59.8 / 53.0 | 73.9 / 75.9 / 66.7 | 54.9 / 55.5 / 50.5 | 20 / 16 / 2 |
 | Ours: + north LiDAR + second camera | 35.4 / 32.6 / 57.2 | 60.3 / 62.9 / 60.0 | 58.7 / 61.5 / 59.8 | 71.5 / 79.6 / 39.6 | 67.8 / 73.8 / 39.0 | 10 / 4 / 3 |
+| Ours: + PointPillars proposals + uncut points | 35.0 / 33.5 / 54.1 | 62.8 / 63.5 / 68.0 | 58.6 / 58.8 / 60.9 | 77.0 / 79.4 / 72.2 | 59.1 / 61.8 / 57.1 | 18 / 13 / 1 |
+| Ours: + PointPillars proposals + second camera | 35.5 / 33.5 / 54.4 | 62.5 / 62.9 / 66.4 | 60.2 / 61.4 / 62.3 | 76.3 / 79.2 / 67.9 | 62.2 / 64.7 / 55.1 | 12 / 7 / 2 |
 | Ours: + PointPillars proposals + beam score | 33.0 / 30.3 / 54.6 | 62.8 / 64.0 / 66.5 | 56.6 / 57.1 / 58.7 | 71.5 / 73.6 / 66.3 | 48.6 / 49.5 / 51.9 | 29 / 23 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -186,6 +200,10 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Positions averaged with PointPillars | its start, k01_no_seeds | **-8.6 (-15.9 to -2.7)** | **+18.9 (+11.7 to +25.6)** | **+9.5 (+5.8 to +12.8)** | **+8.6 (+4.8 to +11.7)** | **+31.7 (+18.4 to +46.7)** |
 | Ours: + north LiDAR + second camera | unchanged | **+33.5 (+21.5 to +45.7)** | **+55.9 (+43.3 to +67.8)** | **+51.4 (+43.6 to +59.1)** | **+48.6 (+37.7 to +63.0)** | **+34.5 (+24.5 to +59.5)** |
 | Ours: + north LiDAR + second camera | its start, t1_both | -0.2 (-0.4 to +1.3) | -0.3 (-0.9 to +2.0) | **+9.0 (+6.2 to +11.9)** | **+4.3 (+1.0 to +10.4)** | +4.7 (+0.0 to +30.2) |
+| Ours: + PointPillars proposals + uncut points | unchanged | **+33.1 (+21.2 to +45.8)** | **+58.5 (+46.6 to +69.9)** | **+51.2 (+42.4 to +60.5)** | **+54.1 (+44.2 to +64.7)** | **+67.0 (+55.1 to +77.0)** |
+| Ours: + PointPillars proposals + uncut points | its start, t4b | -0.7 (-2.0 to +0.2) | -0.0 (-0.9 to +2.1) | **+2.8 (+1.3 to +4.5)** | **+2.4 (+0.8 to +4.1)** | **+6.3 (+0.5 to +13.6)** |
+| Ours: + PointPillars proposals + second camera | unchanged | **+33.6 (+21.6 to +46.6)** | **+58.1 (+45.6 to +69.6)** | **+52.8 (+44.7 to +60.9)** | **+53.4 (+42.5 to +64.7)** | **+62.7 (+52.3 to +73.1)** |
+| Ours: + PointPillars proposals + second camera | its start, t4b | -0.2 (-0.3 to +0.1) | -0.4 (-0.9 to +1.3) | **+4.4 (+2.5 to +5.9)** | **+1.7 (+0.5 to +3.4)** | +2.1 (+0.0 to +6.4) |
 | Ours: + PointPillars proposals + beam score | unchanged | **+31.1 (+18.1 to +45.8)** | **+58.5 (+44.5 to +70.9)** | **+49.3 (+40.4 to +59.1)** | **+48.6 (+37.9 to +61.1)** | **+61.1 (+49.7 to +73.2)** |
 | Ours: + PointPillars proposals + beam score | its start, t4b | -2.7 (-5.2 to +0.3) | -0.0 (-3.0 to +3.3) | +0.9 (-0.8 to +2.6) | -3.1 (-5.4 to +0.1) | +0.5 (-0.3 to +5.0) |
 
@@ -195,6 +213,8 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 |---|---:|---:|---:|---:|---:|---:|
 | Positions averaged with PointPillars | 18.5 / 12.8 / 54.5 | 64.8 / 62.8 / 64.2 | 54.0 / 54.7 / 52.0 | 72.1 / 74.6 / 63.7 | 52.4 / 53.8 / 45.6 | 23 / 17 / 3 |
 | Ours: + north LiDAR + second camera | 33.0 / 30.4 / 57.2 | 52.7 / 54.7 / 60.0 | 49.5 / 50.8 / 58.7 | 69.3 / 77.5 / 38.0 | 58.6 / 64.6 / 34.4 | 21 / 13 / 4 |
+| Ours: + PointPillars proposals + uncut points | 32.8 / 31.5 / 54.1 | 56.4 / 56.7 / 68.0 | 51.3 / 50.4 / 60.8 | 76.0 / 78.7 / 69.7 | 57.4 / 60.3 / 52.1 | 21 / 15 / 2 |
+| Ours: + PointPillars proposals + second camera | 33.2 / 31.3 / 54.4 | 54.9 / 55.1 / 66.4 | 51.0 / 51.1 / 62.1 | 74.3 / 77.7 / 64.6 | 56.3 / 60.2 / 45.7 | 21 / 14 / 3 |
 | Ours: + PointPillars proposals + beam score | 29.4 / 26.9 / 54.6 | 55.0 / 56.1 / 66.5 | 48.4 / 47.3 / 58.6 | 70.3 / 72.7 / 65.7 | 46.6 / 48.7 / 51.3 | 32 / 25 / 2 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
@@ -203,5 +223,9 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | Positions averaged with PointPillars | its start, k01_no_seeds | **-7.9 (-15.2 to -2.4)** | **+19.3 (+12.4 to +25.5)** | **+11.5 (+7.1 to +14.5)** | **+8.2 (+3.9 to +12.0)** | **+30.2 (+7.0 to +45.3)** |
 | Ours: + north LiDAR + second camera | unchanged | **+31.1 (+20.3 to +41.4)** | **+49.0 (+34.9 to +62.7)** | **+43.0 (+32.3 to +54.0)** | **+46.4 (+28.3 to +56.9)** | **+32.8 (+23.2 to +41.5)** |
 | Ours: + north LiDAR + second camera | its start, t1_both | -0.5 (-1.0 to +0.9) | -1.4 (-2.8 to +1.2) | **+6.4 (+3.4 to +9.9)** | +2.8 (-8.5 to +6.5) | +3.0 (-2.3 to +13.9) |
+| Ours: + PointPillars proposals + uncut points | unchanged | **+30.9 (+20.4 to +41.8)** | **+52.6 (+39.0 to +66.0)** | **+44.9 (+33.6 to +56.5)** | **+53.1 (+41.5 to +63.6)** | **+64.5 (+51.6 to +76.2)** |
+| Ours: + PointPillars proposals + uncut points | its start, t4b | -0.8 (-1.9 to +0.2) | +0.0 (-0.8 to +1.9) | **+2.7 (+1.1 to +4.4)** | **+2.6 (+0.7 to +7.5)** | +5.6 (-0.4 to +35.5) |
+| Ours: + PointPillars proposals + second camera | unchanged | **+31.3 (+20.6 to +42.4)** | **+51.2 (+37.3 to +64.6)** | **+44.6 (+33.6 to +55.9)** | **+51.4 (+28.5 to +62.5)** | **+59.5 (+27.6 to +71.0)** |
+| Ours: + PointPillars proposals + second camera | its start, t4b | **-0.4 (-0.9 to -0.0)** | -1.4 (-3.0 to +0.0) | +2.4 (-0.4 to +4.7) | +0.8 (-12.9 to +2.5) | +0.6 (-28.5 to +5.5) |
 | Ours: + PointPillars proposals + beam score | unchanged | **+27.5 (+16.8 to +39.9)** | **+51.2 (+37.0 to +66.4)** | **+42.0 (+31.0 to +53.9)** | **+47.4 (+37.5 to +59.0)** | **+60.6 (+48.7 to +72.1)** |
 | Ours: + PointPillars proposals + beam score | its start, t4b | **-4.2 (-6.4 to -0.9)** | -1.4 (-3.3 to +1.9) | -0.2 (-1.7 to +1.3) | -3.2 (-5.5 to +4.9) | +1.7 (-0.3 to +30.2) |
