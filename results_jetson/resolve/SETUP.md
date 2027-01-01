@@ -166,4 +166,4 @@ The beams are coarser sideways than at TUMTraf: 0.70 degrees instead of 0.18. Up
 
 ## Order of the scripts
 
-In `code/edge/resolve/`, all with the RESOLVE folder as first argument: `data.py`, `choose.py`, `still.py`, `moved.py`, `lidars.py`, `paint.py`, `cameras.py fit`, `cameras.py test`, `prepare.py calibration`, `tracks.py`, `boxes2d.py`, `clock.py pairs`, `clock.py fit`, `empty.py maps`, `empty.py pooling`, `prepare.py pipeline`, `bright.py`, `returns.py`, `convert.py`. For the open recording: `entry_labels.py`, `entry_check.py`. On the Jetson: `infos.py` and `resolve.yaml`.
+In `code/edge/resolve/`, all with the RESOLVE folder as first argument: `data.py`, `choose.py`, `still.py`, `moved.py`, `lidars.py`, `paint.py`, `cameras.py fit`, `cameras.py test`, `prepare.py calibration`, `tracks.py`, `boxes2d.py`, `clock.py pairs`, `clock.py fit`, `empty.py maps`, `empty.py pooling`, `prepare.py pipeline`, `bright.py`, `returns.py`, `convert.py`, and on the Jetson `directions.sh` for the map of driving directions ([SITE.md](SITE.md), section 6). For the open recording: `entry_labels.py`, `entry_check.py`. On the Jetson: `infos.py` and `resolve.yaml`.
