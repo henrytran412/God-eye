@@ -32,7 +32,7 @@ Same frames as before (540-2159), everything made again from pictures and points
 | 2D boxes, still background, headings, links between frames | | identical files |
 | Our version with both LiDARs (`t1_both`) | 14,846 | identical |
 | LiDAR detector (PointPillars) | 17,293 | last digits differ |
-| **T4b** | 18,028 | 18,027 before. One weak box is new (score 0.14). Of the others 15,433 are identical, 2,577 differ by less than 1 cm or only in the score, and 4 boxes of one weak track (score 0.23) moved by 5 to 17 cm |
+| **T4b** | 18,028 | 18,027 before. One weak box is new (score 0.14). Of the others 15,446 are identical, 2,577 differ by less than 1 cm or only in the score, and 4 boxes of one weak track (score 0.23) moved by 5 to 17 cm |
 
 **Why the last digits differ.** The LiDAR detector adds up each cell's points on the GPU, in no fixed order. On 120 frames, two identical runs gave other last digits in 116. With a fixed order all 120 were equal in every bit. So T4b's stored file cannot be made again bit for bit, by anyone. The program now uses the fixed order.
 
@@ -56,7 +56,7 @@ All 1,620 frames on the Jetson, one job at a time. This is the offline version. 
 | Set-up, with the fingerprints of all files | 11 s | |
 | Unchanged detector (gives our trucks, buses and people) | 1,026 s | 1.9 GB |
 | 2D boxes (YOLO) | 151 s | 1.0 GB |
-| Our boxes with both LiDARs | 311 s | 0.8 GB |
+| Our boxes with both LiDARs | 311 s | 1.0 GB |
 | LiDAR detector | 203 s | 1.2 GB |
 | T4b's fit | 113 s | 0.6 GB |
 | **Together** | **1,815 s, 30 minutes** | **1.9 GB** |
@@ -101,7 +101,7 @@ T4b is an offline version: it looks at the whole recording. I made our four vers
 | `k01_no_seeds` by day, long recordings | 22.6 | 41.1 | 56.0 | 73.5 |
 | `k01_no_seeds` by day, 27 s alone | 19.5 | 37.3 | 47.5 | 53.9 |
 
-- **It is uneven.** The worst day window lost 16 points in strict 3D, 31 in BEV, 13 in centre distance and 40 in cars found. Two of the eight lost 3 points or less everywhere.
+- **It is uneven.** The worst day window lost 16 points in strict 3D, 31 in BEV, 12 in centre distance and 40 in cars found. Two of the eight lost 3 points or less everywhere.
 - **The cars are still found.** T4b has a box near the same share of the cars as before. It is their scores that fall.
 - **Why:** each car gets one score, the average over its whole visit. In a long recording, a car that waits far away at the red light gains from its drive past the mast. In 27 s only the waiting is seen. The median score of cars that hardly move falls from 0.56 to 0.32, and then false alarms rank above them.
 - **Test of this:** I gave the boxes from the short windows the scores from the long recordings. Centre distance came back to 58.4 and cars found to 78.5. Strict 3D came back only to 26.0 and BEV to 45.4. So there the boxes are worse too: their size and heading also come from the whole visit.
