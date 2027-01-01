@@ -235,12 +235,16 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | | Strict 3D | BEV | Centre distance | Cars found, one limit | Every car equal | Cars never found |
 |---|---:|---:|---:|---:|---:|---:|
 | CPD, label generation only (no training), both LiDARs | 2.4 / 1.3 / 7.7 | 7.6 / 6.1 / 9.9 | 1.8 / 1.5 / 1.4 | 13.3 / 13.2 / 9.2 | 19.1 / 18.1 / 10.8 | 43 / 36 / 5 |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | 1.4 / 0.4 / 7.3 | 11.2 / 9.9 / 10.8 | 8.7 / 9.0 / 4.5 | 25.0 / 25.7 / 17.4 | 20.9 / 18.6 / 15.6 | 33 / 28 / 4 |
 | CPD, label generation only (no training), south LiDAR | 0.0 / 0.0 / 0.0 | 1.8 / 1.9 / 0.0 | 0.0 / 0.0 / 0.0 | 6.7 / 6.5 / 3.6 | 11.7 / 10.5 / 5.3 | 58 / 48 / 6 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
 |---|---|---|---|---|---|---|
 | CPD, label generation only (no training), both LiDARs | unchanged | +1.0 (-1.9 to +4.1) | +2.9 (-3.1 to +7.5) | **-5.6 (-9.9 to -1.0)** | **-9.6 (-15.0 to -4.6)** | +4.1 (-2.0 to +11.0) |
 | CPD, label generation only (no training), both LiDARs | ours, t4b | **-27.8 (-36.0 to -20.3)** | **-45.2 (-58.4 to -33.9)** | **-53.9 (-62.2 to -44.6)** | **-61.3 (-71.6 to -50.6)** | **-56.6 (-67.8 to -47.5)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | unchanged | +0.1 (-2.5 to +2.0) | **+6.5 (+1.4 to +10.2)** | +1.4 (-3.7 to +7.2) | +2.1 (-11.0 to +8.8) | **+12.3 (+2.0 to +20.0)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | ours, t4b | **-28.7 (-37.9 to -20.7)** | **-41.5 (-53.6 to -31.5)** | **-47.0 (-55.1 to -38.4)** | **-49.6 (-60.5 to -41.9)** | **-48.4 (-56.7 to -42.2)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | CPD as published | -1.0 (-3.7 to +0.5) | +3.7 (-0.3 to +7.1) | **+7.0 (+1.7 to +11.7)** | +11.7 (-0.6 to +18.3) | **+8.2 (+2.7 to +13.7)** |
 | CPD, label generation only (no training), south LiDAR | unchanged | **-1.3 (-3.4 to -0.4)** | -2.8 (-8.0 to +0.3) | **-7.4 (-11.2 to -3.4)** | **-16.2 (-21.6 to -10.9)** | -1.6 (-5.2 to +1.6) |
 | CPD, label generation only (no training), south LiDAR | ours, k01_no_seeds | **-25.3 (-33.1 to -17.2)** | **-37.9 (-46.6 to -29.3)** | **-48.6 (-54.6 to -42.7)** | **-58.6 (-67.5 to -50.4)** | **-31.4 (-43.1 to -15.2)** |
 
@@ -249,12 +253,16 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | | Strict 3D | BEV | Centre distance | Cars found, one limit | Every car equal | Cars never found |
 |---|---:|---:|---:|---:|---:|---:|
 | CPD, label generation only (no training), both LiDARs | 2.3 / 1.2 / 7.7 | 7.4 / 5.9 / 9.9 | 1.7 / 1.4 / 1.4 | 13.3 / 13.2 / 9.2 | 19.1 / 18.1 / 10.8 | 43 / 36 / 5 |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | 1.3 / 0.3 / 7.3 | 10.4 / 9.0 / 10.8 | 7.8 / 7.8 / 4.5 | 25.0 / 25.7 / 17.4 | 20.9 / 18.6 / 15.6 | 33 / 28 / 4 |
 | CPD, label generation only (no training), south LiDAR | 0.0 / 0.0 / 0.0 | 1.8 / 1.9 / 0.0 | 0.0 / 0.0 / 0.0 | 6.7 / 6.5 / 3.6 | 11.7 / 10.5 / 5.3 | 58 / 48 / 6 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
 |---|---|---|---|---|---|---|
 | CPD, label generation only (no training), both LiDARs | unchanged | +1.0 (-1.9 to +4.1) | +3.2 (-2.7 to +7.6) | **-4.8 (-9.1 to -0.4)** | **-9.6 (-15.1 to -4.8)** | +4.1 (-2.0 to +10.9) |
 | CPD, label generation only (no training), both LiDARs | ours, t4b | **-26.0 (-34.0 to -19.1)** | **-40.6 (-55.6 to -28.0)** | **-46.9 (-58.3 to -34.9)** | **-60.2 (-70.9 to -44.5)** | **-54.8 (-66.7 to -24.7)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | unchanged | +0.0 (-2.5 to +1.9) | **+6.2 (+1.5 to +9.6)** | +1.4 (-3.4 to +6.3) | +2.1 (-11.7 to +8.4) | **+12.3 (+1.9 to +19.6)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | ours, t4b | **-27.0 (-35.4 to -19.7)** | **-37.5 (-51.3 to -26.2)** | **-40.8 (-52.0 to -29.4)** | **-48.5 (-61.6 to -36.9)** | **-46.6 (-56.9 to -18.9)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | CPD as published | -1.0 (-3.7 to +0.5) | +3.1 (-0.7 to +6.5) | **+6.1 (+1.3 to +10.2)** | +11.7 (-1.2 to +18.0) | **+8.2 (+2.6 to +13.3)** |
 | CPD, label generation only (no training), south LiDAR | unchanged | **-1.3 (-3.4 to -0.3)** | -2.4 (-7.4 to +0.5) | **-6.4 (-10.3 to -2.8)** | **-16.2 (-21.6 to -10.9)** | -1.6 (-5.2 to +1.6) |
 | CPD, label generation only (no training), south LiDAR | ours, k01_no_seeds | **-24.4 (-31.7 to -16.7)** | **-34.9 (-43.8 to -26.6)** | **-42.5 (-50.6 to -35.8)** | **-56.7 (-66.2 to -48.8)** | **-29.9 (-41.4 to -14.6)** |
 
@@ -263,12 +271,16 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | | Strict 3D | BEV | Centre distance | Cars found, one limit | Every car equal | Cars never found |
 |---|---:|---:|---:|---:|---:|---:|
 | CPD, label generation only (no training), both LiDARs | 2.6 / 1.9 / 9.4 | 6.7 / 6.1 / 10.7 | 1.8 / 1.5 / 1.4 | 13.6 / 13.3 / 9.2 | 19.8 / 18.1 / 10.8 | 43 / 36 / 5 |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | 1.9 / 0.8 / 8.7 | 9.1 / 6.7 / 17.4 | 8.7 / 9.0 / 4.5 | 25.0 / 25.7 / 17.4 | 20.9 / 18.6 / 15.6 | 33 / 28 / 4 |
 | CPD, label generation only (no training), south LiDAR | 0.2 / 0.3 / 1.4 | 1.1 / 2.4 / 3.2 | 0.0 / 0.0 / 0.0 | 6.7 / 6.5 / 3.6 | 11.7 / 10.5 / 5.3 | 58 / 48 / 6 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
 |---|---|---|---|---|---|---|
 | CPD, label generation only (no training), both LiDARs | unchanged | +0.7 (-3.0 to +6.6) | +2.3 (-4.7 to +9.4) | **-5.6 (-9.9 to -1.0)** | **-9.4 (-14.8 to -4.3)** | +4.1 (-2.0 to +12.8) |
 | CPD, label generation only (no training), both LiDARs | ours, t4b | **-33.1 (-43.4 to -21.9)** | **-56.2 (-71.1 to -41.8)** | **-54.0 (-62.2 to -44.6)** | **-61.0 (-71.6 to -49.8)** | **-56.6 (-67.6 to -46.4)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | unchanged | +0.0 (-3.2 to +2.5) | +4.8 (-1.2 to +10.7) | +1.4 (-3.7 to +7.2) | +2.1 (-4.4 to +8.9) | **+12.3 (+2.2 to +20.3)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | ours, t4b | **-33.8 (-45.9 to -22.2)** | **-53.7 (-67.6 to -39.6)** | **-47.0 (-55.2 to -38.4)** | **-49.6 (-57.7 to -41.5)** | **-48.4 (-55.1 to -41.9)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | CPD as published | -0.7 (-5.3 to +1.0) | +2.4 (-1.5 to +5.6) | **+7.0 (+1.7 to +11.7)** | **+11.4 (+4.2 to +18.3)** | **+8.2 (+1.9 to +13.7)** |
 | CPD, label generation only (no training), south LiDAR | unchanged | **-1.7 (-4.1 to -0.3)** | -3.2 (-7.8 to +0.3) | **-7.4 (-11.2 to -3.4)** | **-16.2 (-21.6 to -10.9)** | -1.6 (-5.2 to +1.6) |
 | CPD, label generation only (no training), south LiDAR | ours, k01_no_seeds | **-27.2 (-41.6 to -15.6)** | **-48.3 (-59.3 to -34.7)** | **-48.7 (-54.7 to -42.7)** | **-58.6 (-67.5 to -50.5)** | **-31.4 (-43.2 to -15.3)** |
 
@@ -277,11 +289,15 @@ Cells: all / day / night. Changes: 10 s blocks, 95%. Bold: the same side of zero
 | | Strict 3D | BEV | Centre distance | Cars found, one limit | Every car equal | Cars never found |
 |---|---:|---:|---:|---:|---:|---:|
 | CPD, label generation only (no training), both LiDARs | 2.6 / 1.9 / 9.4 | 6.5 / 5.8 / 10.7 | 1.7 / 1.4 / 1.4 | 13.3 / 13.2 / 9.2 | 19.2 / 18.1 / 10.8 | 43 / 36 / 5 |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | 1.9 / 0.7 / 8.7 | 8.2 / 5.6 / 17.4 | 7.8 / 7.8 / 4.5 | 25.0 / 25.7 / 17.4 | 20.9 / 18.6 / 15.6 | 33 / 28 / 4 |
 | CPD, label generation only (no training), south LiDAR | 0.2 / 0.3 / 1.4 | 1.1 / 2.4 / 3.2 | 0.0 / 0.0 / 0.0 | 6.7 / 6.5 / 3.6 | 11.7 / 10.5 / 5.3 | 58 / 48 / 6 |
 
 | Change | Against | Strict 3D | BEV | Centre distance | Cars found, one limit | Cars found, night |
 |---|---|---|---|---|---|---|
 | CPD, label generation only (no training), both LiDARs | unchanged | +0.7 (-3.0 to +6.4) | +2.7 (-4.0 to +9.5) | **-4.8 (-9.1 to -0.4)** | **-9.6 (-14.9 to -4.6)** | +4.1 (-2.0 to +11.9) |
 | CPD, label generation only (no training), both LiDARs | ours, t4b | **-31.0 (-40.7 to -20.8)** | **-49.9 (-67.5 to -33.5)** | **-47.0 (-58.3 to -34.9)** | **-60.1 (-70.9 to -43.9)** | **-54.8 (-66.7 to -24.2)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | unchanged | -0.0 (-3.2 to +2.4) | +4.5 (-0.9 to +9.9) | +1.4 (-3.4 to +6.3) | +2.1 (-4.4 to +8.8) | **+12.3 (+2.2 to +20.3)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | ours, t4b | **-31.8 (-42.6 to -21.3)** | **-48.1 (-64.6 to -32.3)** | **-40.8 (-52.0 to -29.4)** | **-48.5 (-57.0 to -35.0)** | **-46.6 (-54.1 to -17.6)** |
+| CPD, label generation only, settings adapted on DAIR, both LiDARs | CPD as published | -0.7 (-5.2 to +0.9) | +1.8 (-2.1 to +4.9) | **+6.1 (+1.3 to +10.2)** | **+11.7 (+4.3 to +18.5)** | **+8.2 (+2.4 to +13.8)** |
 | CPD, label generation only (no training), south LiDAR | unchanged | **-1.7 (-4.1 to -0.3)** | -2.7 (-7.0 to +0.6) | **-6.4 (-10.3 to -2.8)** | **-16.2 (-21.6 to -10.9)** | -1.6 (-5.2 to +1.6) |
 | CPD, label generation only (no training), south LiDAR | ours, k01_no_seeds | **-26.3 (-39.8 to -15.2)** | **-44.4 (-55.8 to -31.0)** | **-42.5 (-50.7 to -35.8)** | **-57.2 (-66.5 to -48.9)** | **-29.9 (-41.6 to -14.7)** |
