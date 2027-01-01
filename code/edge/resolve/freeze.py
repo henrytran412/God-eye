@@ -70,7 +70,7 @@ def main():
     if isinstance(near, str): missing.append(f"the code around ours could not be looked at: {near}"); near = {}
     missing += [f"{n}: not the one of around.txt" for n in sorted({**near, **f["listed"]}) if near.get(n) != f["listed"].get(n)]
     # --- is the repository ready?
-    if d := [l for l in git("status", "--porcelain").splitlines() if git("diff", "HEAD", "--stat", "--", l[3:])]: missing.append(f"changes that are not committed: {', '.join(l[3:] for l in d)}")
+    if d := [n for n in git("diff", "HEAD", "--numstat").splitlines()] + git("ls-files", "--others", "--exclude-standard").splitlines(): missing.append(f"changes that are not committed: {', '.join(n.split(chr(9))[-1] for n in d)}")
     if git("rev-parse", "origin/main") != head: missing.append(f"this is branch {git('rev-parse', '--abbrev-ref', 'HEAD')}, the freeze is made on main")
     for p in json.loads(sh("gh", "pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefOid") or "[]"):
         if subprocess.run(["git", "merge-base", "--is-ancestor", p["headRefOid"], "HEAD"], cwd=ROOT, capture_output=True).returncode == 0: missing.append(f"pull request #{p['number']} is a part of this code and not merged yet ({p['title']})")
