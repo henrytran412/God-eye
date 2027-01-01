@@ -32,7 +32,9 @@ int encode(const float *Q, int n, const float *W, const float *norm, int *where,
     for (int i = 0; i < n; i++) {
         const float *p = Q + 4 * i; slot[i] = -1;
         if (!(p[0] > LO[0] && p[0] < HI[0] && p[1] > LO[1] && p[1] < HI[1] && p[2] > LO[2] && p[2] < HI[2])) continue;
-        int c = (int)((p[1] - LO[1]) * (1 / CELL)) * NX + (int)((p[0] - LO[0]) * (1 / CELL)), v = where[c] - 1;      /* the GPU divides by a number this way */
+        int c = (int)((p[1] - LO[1]) * (1 / CELL)) * NX + (int)((p[0] - LO[0]) * (1 / CELL)), v;      /* the GPU divides by a number this way */
+        if (c >= NX * NY) continue;                          /* y = 39.679996, the last number below the border, is rounded up into row 496. PyTorch fails there */
+        v = where[c] - 1;
         if (v < 0) { v = m++; where[c] = m; cell[v] = c; num[v] = 0; sum[3 * v] = sum[3 * v + 1] = sum[3 * v + 2] = 0; }
         if (num[v] == MOST) continue;                       /* a pillar keeps its first 32 points */
         slot[i] = v; num[v]++;
