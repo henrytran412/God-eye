@@ -9,7 +9,9 @@ window alone, because an offline version learns from its recording; the detector
   cover   share of day pairs whose interval holds the mean change of all day pairs: 95% if the intervals are wide enough
 The chances are upper limits: the windows overlap and share their cars, and our versions were chosen on these recordings.
 
-  python one_time/power.py WINDOWS OUT.json [draws]     in code/edge/jetson_patches, CHECKED_DATA and NORTH_ONLY as for the scorers; 4 processes
+A claim about a version that has no boxes in WINDOWS is left out. WINDOWS/<row>.pkl takes the place of a stored detector file.
+
+  python one_time/power.py WINDOWS OUT.json [draws]     in code/edge/jetson_patches, CHECKED_DATA and NORTH_ONLY as for the scorers; 2 processes
 """
 import json
 import os
@@ -27,7 +29,7 @@ from evaluate.records import detections, tumtraf
 from evaluate_checked import loadpkl
 
 LENGTH, DAY, NIGHT = 270, (564, 673, 782, 891, 1000, 1109, 1218, 1327), (1597, 1743, 1890)
-STORED, OURS, F = dict(det_own="r0_baseline", det_both="det_both", pillars="t4_alone_both"), ("k01_no_seeds", "t1_both", "t4b", "t4b_cam"), {}
+STORED, F = dict(det_own="r0_baseline", det_both="det_both", pillars="t4_alone_both"), {}
 KINDS = ("two day windows", "day and night")
 
 
@@ -36,11 +38,17 @@ def pairs():
     return [(0, a, b) for a, b in combinations(DAY, 2) if b - a >= LENGTH] + [(1, a, b) for a in DAY for b in NIGHT]
 
 
+def asked(folder):
+    """The claims whose versions are there"""
+    return [c for c in CLAIMS if all(n in STORED or os.path.exists(f"{folder}/{DAY[0]}/{n}.pkl") for n in c[:2])]
+
+
 def init(folder):
     """F[version][first frame]: the window's frames with the version's boxes."""
     for n, file in STORED.items():
+        if os.path.exists(f"{folder}/{n}.pkl"): file = os.path.abspath(f"{folder}/{n}")
         f = {x["frame"]: x for x in tumtraf(os.environ["CHECKED_DATA"], file, os.environ["NORTH_ONLY"])}; F[n] = {a: [f[i] for i in range(a, a + LENGTH)] for a in DAY + NIGHT}
-    for n in OURS:
+    for n in {n for c in asked(folder) for n in c[:2]} - set(STORED):
         F[n] = {}
         for a in DAY + NIGHT:
             P, tok = loadpkl.load(f"{folder}/{a}/{n}.pkl", True); assert [int(t[6:12]) for t in tok] == list(range(a, a + LENGTH)), (n, a)
@@ -49,11 +57,11 @@ def init(folder):
 
 def one(job):
     """{(claim, measure): (changes, lower ends, upper ends, smallest change without any one car)}, rows = main and second scoring."""
-    (kind, a, b), draws = job; out = {}; name = lambda w, q: [dict(x, seq=q) for x in w]
+    (kind, a, b), draws, claims = job; out = {}; name = lambda w, q: [dict(x, seq=q) for x in w]
     for north in (True, False):
         T = {n: build(name(f[a], "a") + name(f[b], "b"), north=north) for n, f in F.items()}; L = {n: np.array([[v[m] for m in list(MEASURES)[:3]] + [np.nan] for v in (without(t, i) for i in range(len(t.ids)))]) for n, t in T.items()}; keys = T["t4b"].keys; W = [np.r_[np.ones((1, len(keys)), int), weights(keys, s, 11, draws)] for s in BLOCKS]
         D = {n: np.array([[[v[m] for m in MEASURES] for v in (draw(t, w) for w in x)] for x in W]) for n, t in T.items()}          # block length, draw, measure
-        for i, (p, q, *_) in enumerate(CLAIMS):
+        for i, (p, q, *_) in enumerate(claims):
             d = D[p] - D[q]; lo, hi = np.percentile(d[:, 1:], [2.5, 97.5], axis=1)
             for j, m in enumerate(MEASURES):
                 x = out.setdefault((i, m), ([], [], [], [])); x[0].append(d[0, 0, j]); x[1].append(lo[:, j]); x[2].append(hi[:, j]); x[3].append((L[p] - L[q])[:, j].min())
@@ -61,9 +69,9 @@ def one(job):
 
 
 if __name__ == "__main__":
-    draws = int(sys.argv[3]) if len(sys.argv) > 3 else 200
-    with ProcessPoolExecutor(4, initializer=init, initargs=(sys.argv[1],)) as ex:
-        R = list(ex.map(one, [(w, draws) for w in pairs()]))
+    draws = int(sys.argv[3]) if len(sys.argv) > 3 else 200; every = CLAIMS; CLAIMS = asked(sys.argv[1]); assert CLAIMS == list(every[:len(CLAIMS)]), "only the last claims may be left out"
+    with ProcessPoolExecutor(2, initializer=init, initargs=(sys.argv[1],)) as ex:
+        R = list(ex.map(one, [(w, draws, CLAIMS) for w in pairs()]))
     N = [sum(k == kind for k, _ in R) for kind in (0, 1)]; print(f"{N[0]} pairs of {KINDS[0]}, {N[1]} of {KINDS[1]}, {draws} draws\n")
     res, links, cover, chain = [], [], [], [np.ones(n, bool) for n in N]
     print("| | Claim | Measure | Gain by day, median (range) | Gain, day and night | Shown, day / day and night | Margin, day / day and night* |\n|---|---|---|---:|---:|---:|---:|")

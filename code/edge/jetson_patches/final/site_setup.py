@@ -8,6 +8,7 @@ Site file (JSON). Paths are relative to its own folder; a key that is left out h
   road        root/road.pkl       road map
   background  root/bg.pkl         still background, or "own": background.py makes it from the recording itself
   calib       null                corrected camera calibration, if the one in root/calib is not the right one
+  places      null                driving directions from earlier recordings (places.py), for cars that are not seen driving
 
   python3 site_setup.py SITE.json WORK        needs PTQ, YOLO and PILLARS (the three weight files); refuses if WORK holds another set-up
 """
@@ -58,7 +59,7 @@ def resolve(site, folder):
     folder = pathlib.Path(folder).resolve(); s = dict(site); s["root"] = str((folder / s.get("root", ".")).resolve()); root = pathlib.Path(s["root"])
     for k, name in (("north", "north"), ("index", "frame_index.json"), ("road", "road.pkl"), ("background", "bg.pkl")):
         s[k] = s[k] if k == "background" and s.get(k) == "own" else str((folder / s[k]).resolve()) if s.get(k) else str(root / name)
-    s["calib"] = str((folder / s["calib"]).resolve()) if s.get("calib") else None
+    for k in ("calib", "places"): s[k] = str((folder / s[k]).resolve()) if s.get(k) else None
     (a, b), (w, h) = s["frames"], s["picture"]; assert 0 <= a < b and w > 0 and h > 0
     return s
 
@@ -100,7 +101,7 @@ def main(site, work):
     for p in (HERE / "inputs/size_virtuallidar.json", HERE / "inputs/clip_virtuallidar.json", det / "source_score.json"):
         shutil.copyfile(p, code / "inputs" / p.name)
     shutil.copyfile(s["road"], code / "inputs/road_s03b.pkl")                     # the name refit.py looks for, whatever the site
-    for k in ("calib", "background"):
+    for k in ("calib", "background", "places"):
         if s[k] not in (None, "own"):
             shutil.copyfile(s[k], code / "inputs" / f"{k}{pathlib.Path(s[k]).suffix}")
     for k in ("PTQ", "YOLO", "PILLARS"):
@@ -131,8 +132,8 @@ def main(site, work):
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         a = resolve(dict(frames=[3000, 3100], picture=[1920, 1080]), "/x"); R = str(pathlib.Path("/x").resolve()); j = lambda *p: str(pathlib.Path(R, *p))
-        assert a["root"] == R and a["north"] == j("north") and a["road"] == j("road.pkl") and a["background"] == j("bg.pkl") and a["index"] == j("frame_index.json") and a["calib"] is None
-        b = resolve(dict(frames=[540, 2160], picture=[1920, 1200], root="/d", north="/n", road="inputs/r.pkl", background="own", calib="inputs/c.json"), "/x")
+        assert a["root"] == R and a["north"] == j("north") and a["road"] == j("road.pkl") and a["background"] == j("bg.pkl") and a["index"] == j("frame_index.json") and a["calib"] is a["places"] is None
+        b = resolve(dict(frames=[540, 2160], picture=[1920, 1200], root="/d", north="/n", road="inputs/r.pkl", background="own", calib="inputs/c.json", places="p.pkl"), "/x"); assert b["places"] == j("p.pkl")
         assert b["background"] == "own" and b["road"] == j("inputs", "r.pkl") and b["calib"] == j("inputs", "c.json") and b["index"] == str(pathlib.Path("/d").resolve() / "frame_index.json") and b["north"] == str(pathlib.Path("/n").resolve())
         print("site_setup.py ok")
     else:

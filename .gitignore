@@ -55,3 +55,7 @@ proposal/private/*
 
 # Word's lock files for open documents
 ~$*
+
+# maps made from the dataset, beside one_time.sh (v11.sh, live12.sh)
+code/edge/jetson_patches/one_time/v11_maps/
+code/edge/jetson_patches/one_time/live_maps/

@@ -95,13 +95,13 @@ def opt(seq, **k):
     return SimpleNamespace(**{**TRACKER, "seq": seq, **k})
 
 
-def tracks(det, src, times, seq, assemble):
+def tracks(det, src, times, seq, assemble, went=None):
     """The detector's cars after the final version's tracker, as in combine.py: x y z w l h yaw 0 0 confidence kind."""
     P = []
     for b, s, c in det.values():
         k = (c == 2) & (b[:, 4] <= src["max_car_length"]); r = np.zeros((k.sum(), 19), np.float32)
         r[:, :7], r[:, 9] = b[k], np.interp(s[k], src["score_q"], src["conf_q"]); P.append(r)
-    return assemble.tracked(P, times, opt(seq))
+    return assemble.tracked(P, times, opt(seq, places=went))
 
 
 def refit(P, still, D, F, L, road, T, fusefit):
@@ -142,6 +142,7 @@ def one(job):
 def main():
     global G
     ap = argparse.ArgumentParser(); ap.add_argument("dets"); ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--places", default="", help="driving directions from earlier recordings (final/places.py), for cars that are not seen driving")
     for k in ("base", "bg", "source", "final", "north", "out"):
         ap.add_argument(f"--{k}", required=True)
     ap.add_argument("--live", action="store_true"); ap.add_argument("--road", help="road map; default: the final version's, from the day recording")
@@ -153,6 +154,7 @@ def main():
     import assemble
     import frames
     import fusefit
+    import places
     import propose as Q
     from detect import calib
     d = pickle.load(open(a.dets, "rb")); det, root = d["boxes"], d["args"]["root"]; base = mmcv.load(a.base); tokens = [r["metas"]["token"] for r in base]
@@ -161,7 +163,7 @@ def main():
     z = json.load(open(f"{a.final}/inputs/size_virtuallidar.json")); Q.T.CAR_L, Q.T.CAR_W, Q.T.CAR_H = (z[k]["median"] for k in ("length", "width", "height"))
     m = pickle.load(open(a.road or f"{a.final}/inputs/road_s03b.pkl", "rb")); Q.T.CELL = m["cell"]
     G = SimpleNamespace(root=root, north=a.north, bg=pickle.load(open(a.bg, "rb")), road=Q.Near(next(iter(m["maps"].values()))), Q=Q, fusefit=fusefit)
-    D = tracks(det, json.load(open(a.source)), times, seq, assemble)
+    D = tracks(det, json.load(open(a.source)), times, seq, assemble, places.load(a.places, tokens))
     ours = [(np.c_[r["boxes_3d"].tensor.numpy(), r["scores_3d"].numpy()], r["labels_3d"].numpy()) for r in base]
     with Pool(a.workers) as pool:                                        # forked: the workers share G
         R = pool.map(one, [(f, d, r, *o) for f, d, r, o in zip(names, D, of, ours)], chunksize=8)

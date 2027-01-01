@@ -1,5 +1,5 @@
 #!/bin/bash
-# A row without a claim: the candidate, but a car that waits while the recording begins or ends counts as seen twice (assemble.steady, 10 s).
+# A row without a claim: T4b, but a car that waits while the recording begins or ends counts as seen twice (assemble.steady, 10 s).
 #   BOXES=t4b.pkl OUT=t4b_wait.pkl bash waiting.sh        BOXES.work is the work folder of final_both.sh. Runs inside the container
 # Only the scores of our cars change, so the last two steps of final_both.sh are run again on its own files.
 set -euo pipefail

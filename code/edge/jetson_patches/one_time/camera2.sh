@@ -1,8 +1,8 @@
 #!/bin/bash
-# The second question's version: the candidate plus the second camera's cars, by T2's and version 8's own steps. Runs inside the container.
+# The second question's version: T4b plus the second camera's cars, by T2's and version 8's own steps. Runs inside the container.
 #   BOXES=t4b.pkl CALIB2=calib2.json OUT=t4b_cam.pkl bash camera2.sh        BOXES.work is the work folder of final_both.sh
 # 2D boxes on the second camera's pictures; the final version's boxes from them, with the same points, road and background; cars that our
-# version with both LiDARs does not have (join.py); of these the ones with 5 or more returns and no car of the candidate within 2 m.
+# version with both LiDARs does not have (join.py); of these the ones with 5 or more returns and no car of T4b within 2 m.
 set -euo pipefail
 J=$(cd "$(dirname "$0")/.." && pwd); B=$BOXES.work; W=$OUT.work; mkdir "$W"; C=$B/configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/site.yaml
 get(){ python3 -c "import json; print(json.load(open('$B/site.json'))['$1'])"; }
