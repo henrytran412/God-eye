@@ -5,10 +5,14 @@ system keeps, for each measure and each group of frames, how many hits and false
 weights, in whole numbers and therefore exact. The last steps are those of evaluate/metrics.py, operation by operation. Every system is drawn once per
 grouping and not once per pair, because score.paired starts from the same seed each time.
 
-  paired_all(T, pairs, g, draws, seed)     {(a, b): what score.paired(T[a], T[b], g, draws, seed) returns}
+Every draw is counted a second time by recount(), another way: box by box, without groups and products. One different digit in one draw, or anything
+that fails, and the system is drawn with the evaluator's own draw(). The result says so.
+
+  paired_all(T, pairs, g, draws, seed)     {(a, b): what score.paired(T[a], T[b], g, draws, seed) returns, "slow": {system: why it was drawn the slow way}}
   python fast.py                           the test: against evaluate.bootstrap.draw and score.paired, to the last digit (needs code/edge on the path)
 """
 import warnings
+from bisect import bisect_right
 
 import numpy as np
 
@@ -62,19 +66,48 @@ class System:
         out[total == 0] = 0; return out
 
 
+def recount(table, g, W):
+    """draw() for each row of W, counted again apart from System: box by box in the order of confidence, and np.interp gets real points of the curve.
+    Three draws share the three parts of one 64-bit number, so that the weights are read and summed up once for all three."""
+    d, n, parts, out = g[table.frame], W.shape[1], [], np.zeros((len(W), len(NAMES))); labels, frames = np.array([table.count[g == i].sum() for i in range(n)]), np.bincount(g, minlength=n); part = lambda x, k: x >> 21 * k & 2 ** 21 - 1
+    assert (W @ np.bincount(d, minlength=n)).max() < 2 ** 21, "too many boxes for three draws in one number"
+    for row in table.owner:
+        use = row != IGNORE; hit = row[use] >= 0; parts.append((d[use][hit], d[use][~hit], np.r_[np.cumsum(~hit)[hit], (~hit).sum()]))          # the groups of hits and of false alarms, and how many false alarms stand before each hit and in all
+    sure, unsure = (-table.score[k] for k in (table.owner[2] >= 0, table.owner[2] == FP)); room = np.zeros((3, len(d) + 1), np.int64)          # used again and again: new arrays would cost four times as long
+    for i in range(0, len(W), 3):
+        three, totals = W[i:i + 3], W[i:i + 3] @ labels; w = sum(x.astype(np.int64) << 21 * k for k, x in enumerate(three)); shares = [np.arange(1, x + 1) / max(x, 1) for x in totals]
+        for m, (right, wrong, before) in enumerate(parts):
+            T, F = np.cumsum(w[right], out=room[0, :len(right)]), room[1, :len(wrong) + 1]; np.cumsum(w[wrong], out=F[1:]); B = F[before[:-1]] if m > 3 else None          # hits up to each hit, false alarms up to each false alarm
+            for k, (total, share) in enumerate(zip(totals, shares)):
+                t = room[2, :len(T)]; np.bitwise_and(np.right_shift(T, 21 * k, out=t), 2 ** 21 - 1, out=t); K = int(t[-1]) if len(t) else 0
+                if not total or not K:
+                    continue
+                if m < 4:
+                    j = np.minimum(np.searchsorted(share, GRID, "right"), K); h = np.unique(np.r_[j, j + 1, K]); h = h[h <= K]; a, b = (part(F[before[np.searchsorted(t, x)]], k) for x in (h, h + 1))          # false alarms before hit h and before hit h + 1
+                    h, f = np.repeat(h, 2), np.c_[np.where(h > 0, a, 0), b].ravel(); real = h + f > 0; v = (np.maximum(np.interp(GRID, h[real] / total, h[real] / (h + f)[real], right=0) - .1, 0) / .9).mean() * 100          # two points each: hit h, and the last box before hit h + 1
+                else:
+                    at = np.searchsorted(t, np.minimum(np.searchsorted(share, R40), K) + 1); at = at[at < len(t)]; t = t[at[0]:] if len(at) else t[:0]          # the hit that reaches each share
+                    best = np.maximum.reduceat(t / (t + part(B[len(B) - len(t):], k)), at - at[0]) if len(at) else at; v = np.r_[np.maximum.accumulate(best[::-1])[::-1], np.zeros(len(R40) - len(at))].mean() * 100
+                out[i + k, m] = v
+                if m == 2:
+                    f = bisect_right(range(len(wrong)), int(three[k] @ frames), key=lambda q: part(int(F[q + 1]), k)); x = np.searchsorted(sure, unsure[f]) if f < len(unsure) else len(t); out[i + k, 9] = 100 * int(t[x - 1]) / total if x else 0
+    out[:, 8] = [np.mean(v) for v in out[:, :4]]; return out
+
+
 def paired_all(T, pairs, g, draws=10000, seed=11, batch=200):
-    """score.paired for many pairs of systems. T: {system: table}, g: group number of each frame. If anything goes wrong here, or a digit differs from draw(),
-    the slow way is taken: this runs when the labels are open, and must not stop."""
-    rng = np.random.default_rng(seed); n = g.max() + 1; W = np.array([np.bincount(rng.integers(n, size=n), minlength=n) for _ in range(draws)]); W = np.r_[np.ones((1, n), int), 1 - np.eye(n, dtype=int), W]; V = {}          # all once, without each group, then the draws
-    for name in {s for p in pairs for s in p}:
+    """score.paired for many pairs of systems. T: {system: table}, g: group number of each frame. This runs when the labels are open: it must not stop, and must not be wrong in silence."""
+    rng = np.random.default_rng(seed); n = g.max() + 1; W = np.array([np.bincount(rng.integers(n, size=n), minlength=n) for _ in range(draws)]); W = np.r_[np.ones((1, n), int), 1 - np.eye(n, dtype=int), W]; V, why = {}, {}          # all once, without each group, then the draws
+    for name in {s: 0 for p in pairs for s in p}:
         slow = lambda w: list(draw(T[name], w[g]).values())
         try:
-            s = System(T[name], g, n); V[name] = np.concatenate([s.values(W[i:i + batch]) for i in range(0, len(W), batch)]); wrong = any(slow(W[i]) != V[name][i].tolist() for i in (0, 1, n + 1, len(W) - 1)) and "another digit than draw()"
+            s = System(T[name], g, n); V[name] = np.concatenate([s.values(W[i:i + batch]) for i in range(0, len(W), batch)]); wrong = (V[name] != recount(T[name], g, W)).any(1).sum()
+            if wrong: why[name] = f"{wrong} of {len(W)} draws differ between the two ways of counting"
+            elif any(slow(W[i]) != V[name][i].tolist() for i in (0, 1, n + 1, len(W) - 1)): why[name] = "both ways of counting differ from the evaluator"
         except Exception as e:
-            wrong = repr(e)
-        if wrong:
-            warnings.warn(f"fast.py, {name}: {wrong}. Drawn the slow way"); V[name] = np.array([slow(w) for w in W])
-    out = {}
+            why[name] = " ".join(repr(e).split())
+        if name in why:
+            warnings.warn(f"fast.py, {name}: {why[name]}. Drawn the slow way"); V[name] = np.array([slow(w) for w in W])
+    out = {"slow": why}
     for a, b in pairs:
         D = V[a] - V[b]; alone = D[1:n + 1].min(0) if n > 1 else np.full(len(NAMES), np.nan); out[a, b] = {k: dict(change=float(p), alone=float(l), **bounds(c)) for k, p, c, l in zip(NAMES, D[0], D[n + 1:].T, alone)}
     return out
@@ -108,15 +141,20 @@ def test():
         W = np.r_[np.ones((1, k), int), np.zeros((1, k), int), 1 - np.eye(k, dtype=int), np.eye(k, dtype=int) * 3, [np.bincount(rng.integers(k, size=k), minlength=k) for _ in range(12)]]; V = System(t, g, k).values(W)
         for w, v in zip(W, V):
             want = draw(t, w[g]); assert tuple(want) == NAMES and list(want.values()) == v.tolist(), (trial, w, want, v); n += 1
+        assert recount(t, g, W).tolist() == V.tolist(), trial
     T = {s: made_up(rng, 6, 20, 4, 5, q, c) for s, q, c in (("a", .8, 20), ("b", .6, 0), ("c", .3, 3))}
     for s in T: T[s].count = T["a"].count
     for g in (np.repeat(np.arange(6), 20), np.repeat([0, 0, 1, 1, 1, 2], 20), np.zeros(120, int)):
         got = paired_all(T, [("a", "b"), ("a", "c"), ("c", "b")], g, 60, 5)
+        assert got.pop("slow") == {}
         for p in got: assert repr(got[p]) == repr(slowly(T[p[0]], T[p[1]], g, 60, 5)), p
-    off = type("Off", (System,), dict(values=lambda s, w, right=System.values: right(s, w) + 1e-13))      # a fault in the fast way: the result must not change
-    for fault in (lambda *a: 1 / 0, off):
+    def off(by, at):                                                                      # a fault in the fast way, in every draw or in a single one: the result must not change, and it must say so
+        def values(self, w, right=System.values): v = right(self, w); v[at] += by; return v
+        return type("Off", (System,), dict(values=values))
+    for fault, words in ((lambda *a: 1 / 0, "ZeroDivisionError"), (off(1e-13, slice(None)), "27 of 27 draws"), (off(5., (13, 4)), "1 of 27 draws")):
         with mock.patch.dict(globals(), System=fault), warnings.catch_warnings(record=True) as said:
-            warnings.simplefilter("always"); assert repr(paired_all(T, [("a", "b")], g, 20, 5)["a", "b"]) == repr(slowly(T["a"], T["b"], g, 20, 5)) and len(said) == 2
+            warnings.simplefilter("always"); got = paired_all(T, [("a", "b")], g, 25, 5); assert repr(got["a", "b"]) == repr(slowly(T["a"], T["b"], g, 25, 5)) and len(said) == 2 and all(words in got["slow"][x] for x in "ab"), got["slow"]
+    assert paired_all(T, [("a", "b")], g, 25, 5)["slow"] == {}
     print(f"fast.py ok: {n} draws of 400 made-up tables and 9 pairs, every digit as evaluate.bootstrap.draw gives it")
 
 
