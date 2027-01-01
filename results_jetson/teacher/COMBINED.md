@@ -100,7 +100,7 @@ The rule, the pass marks, the choice of base for version 8 and the hashes of all
 
 - The idea of uncut points came from a diagnosis with labels on 122 sweeps.
 - The lead set the limit of 5 points after seeing T2's scores. The reason itself needs no label: 64% of T2's added day boxes hold no point at all.
-- The lead had already counted T4b and the second camera together for the second scoring: 68 against 64 night cars found. Version 8 reaches 64.6. I did not look into the difference.
+- The lead had already counted T4b and the second camera together for the second scoring: 68 against 64 night cars found. Version 8 reaches 64.6. The 68 was the union of two versions, each at its own limit and without the 5-point rule, so it did not pay for the false alarms of both: it was an upper limit, not a forecast.
 
 ## Checks without target labels
 
