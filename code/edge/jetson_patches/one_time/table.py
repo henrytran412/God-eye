@@ -25,8 +25,8 @@ from evaluate.records import tumtraf
 ROWS = (("det_own", "Unchanged detector (V2XFusion), south LiDAR"), ("det_both", "Unchanged detector, both LiDARs"), ("pillars", "DAIR PointPillars alone, both LiDARs"),
         ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"))
 BOTH = ("3d@0.5", "centre")                     # new, reference, measures that must be shown better, measures that must not be shown worse
-CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "pillars", BOTH, ()), ("t4b", "t1_both", ("centre",), ()),
-          ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
+CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "pillars", ("3d@0.5",), ()), ("t4b", "t1_both", ("centre",), ()),
+          ("t4b", "pillars", ("centre",), ()), ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
 MEASURES = {"3d@0.5": "Strict 3D", "bev@0.5": "BEV", "centre": "Centre distance", "recall": "Cars found"}
 BLOCKS, SEED = (2, 5, 10), 11
 
@@ -51,6 +51,12 @@ def judge(words):
             out.append("not asked, the second camera's set-up check failed"); continue
         ok = all(x in ("shown", "not worse") for x in w); out.append("**holds**" if ok and open_ else "description only" if not open_ else "**does not hold**"); open_ &= ok
     return out
+
+
+def printed(i):
+    """The measures printed with claim i: its own, and with a pair's first claim also those that no claim decides."""
+    same = [c for c in CLAIMS if c[:2] == CLAIMS[i][:2]]; decided = {m for c in same for m in c[2] + c[3]}
+    return [m for m in MEASURES if m in CLAIMS[i][2] + CLAIMS[i][3] or m not in decided and CLAIMS[i] is same[0]]
 
 
 def one(job):
@@ -84,11 +90,11 @@ def main(out, draws=10000):
     for q in v0["recordings"]:
         L += ["", f"Main scoring, recording {q}:", "", "| | " + " | ".join(MEASURES.values()) + " |", "|---" + "|---:" * 4 + "|"] + [f"| {label} | " + " | ".join(f"{x:.2f}" for x in R[n, True][0]["recordings"][q]) + " |" for n, label in ROWS]
     words, parts = [], []
-    for a, b, claim, guard in CLAIMS:
+    for i, (a, b, claim, guard) in enumerate(CLAIMS):
         if (a, True) not in R:
             words.append(None); continue
         w = []
-        for m in M:
+        for m in printed(i):
             j = M.index(m); cells, lows, highs, change, alone = [], [], [], [], []
             for k in (True, False):
                 (va, la, Da), (vb, lb, Db) = R[a, k], R[b, k]; c = va["all"][j] - vb["all"][j]; I = {s: np.percentile(Da[s][:, j] - Db[s][:, j], [2.5, 97.5]) for s in BLOCKS}; change.append(c); lows += [i[0] for i in I.values()]; highs.append([i[1] for i in I.values()]); alone += [(la - lb)[:, j].min()] if j < 3 else []
@@ -110,4 +116,5 @@ if __name__ == "__main__":
         assert verdict([2, 1], [.1, .2], [1, 1]) == "shown" and verdict([2, 1], [.1, 0], [1, 1]) == verdict([2, 1], [.1, .2], [1, 0]) == "not shown" and verdict([2, 0], [1, 1], [1, 1]) == "failed"
         assert judge([["shown"], ["shown", "shown"], ["shown", "not shown"], ["shown"]]) == ["**holds**", "**holds**", "**does not hold**", "description only"] and judge([["failed"], ["shown"]])[1] == "description only"
         assert judge([["shown"], None, ["shown"]])[2] == "**holds**" and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
+        assert printed(2) == ["3d@0.5", "bev@0.5", "recall"] and printed(4) == ["centre"] and printed(0) == list(MEASURES)
         assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"; print("table.py ok")

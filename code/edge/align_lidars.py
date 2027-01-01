@@ -95,11 +95,10 @@ def main(root, out):
     K[:3, :3], K[:3, 3] = Rotation.from_rotvec([0.01, -0.01, 0.02]).as_matrix(), [0.2, -0.1, 0.1]
     assert np.abs(fit(np.eye(4), (a - K[:3, 3]) @ K[:3, :3], a) - K).max() < 0.01
 
-    stamp = lambda p: float(p.name[:10]) + float(p.name[11:20]) * 1e-9
     res, data = {}, {}
     for seq in ("s03", "s04"):
         b = pathlib.Path(root) / f"a9_dataset_r02_{seq}" / f"a9_dataset_r02_{seq}"
-        S, N = (sorted((b / "point_clouds" / x).glob("*.pcd"), key=stamp) for x in (SOUTH, NORTH))
+        S, N = (sorted((b / "point_clouds" / x).glob("*.pcd")) for x in (SOUTH, NORTH))  # by name, not by time: some files are 1 ns apart, which a float cannot hold, and then the disk's order decided
         k = np.linspace(0, min(len(S), len(N)) - 1, SWEEPS).astype(int)
         with ProcessPoolExecutor(8) as ex:
             s, n = (list(ex.map(cloud, [f[i] for i in k], chunksize=8)) for f in (S, N))

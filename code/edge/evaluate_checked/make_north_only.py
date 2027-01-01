@@ -14,7 +14,8 @@ def corners(x, y, z, l, w, h, yaw):
 def main(root, transforms, dst):
     T = np.array(json.load(open(transforms))["s03"]); stamp = lambda p: int(p.name[:10])+int(p.name[11:20])*1e-9; out, res = {}, []
     for q in SEQS:
-        N = sorted((pathlib.Path(root)/f"a9_dataset_r02_{q}"/f"a9_dataset_r02_{q}"/"labels_point_clouds"/"s110_lidar_ouster_north").glob("*.json"), key=stamp); tn = np.array([stamp(p) for p in N])
+        # by name, not by time: some files are 1 ns apart, which a float cannot hold, and then the disk's order decided
+        N = sorted((pathlib.Path(root)/f"a9_dataset_r02_{q}"/f"a9_dataset_r02_{q}"/"labels_point_clouds"/"s110_lidar_ouster_north").glob("*.json")); tn = np.array([stamp(p) for p in N])
         for r in json.load(open(f"{os.environ['CHECKED_DATA']}/obj_{q}.json")):
             if not FIRST <= r["frame"] < END: continue
             p = N[int(np.abs(tn-r["t"]).argmin())]; sx = np.array([o[2:4] for o in r["objs"] if o[1] in ("Car", "Van", "Truck", "Bus")]).reshape(-1, 2)

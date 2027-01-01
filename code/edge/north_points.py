@@ -35,7 +35,7 @@ def main(root, transforms, out, frames="540 2160"):
     jobs, gap = [], {}
     for seq in seqs:
         b = pathlib.Path(root) / f"a9_dataset_r02_{seq}" / f"a9_dataset_r02_{seq}" / "point_clouds"
-        S, N = (sorted((b / x).glob("*.pcd"), key=stamp) for x in (SOUTH, NORTH))
+        S, N = (sorted((b / x).glob("*.pcd")) for x in (SOUTH, NORTH))  # by name, not by time: some files are 1 ns apart, which a float cannot hold, and then the disk's order decided
         t = np.array([stamp(n) for n in N])
         for i, s in enumerate(S):
             if lo <= START[seq] + i < hi:
