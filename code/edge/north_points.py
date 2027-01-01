@@ -1,6 +1,6 @@
 """The north LiDAR's points for every development frame, in the frame the pipeline uses (south LiDAR, z + 5.23 m).
 
-Writes one float32 xyz .npy per original frame number, 540-2159; earlier frames are never opened. Each south sweep
+Writes one float32 x y z intensity .npy per original frame number, 540-2159; earlier frames are never opened. Each south sweep
 gets the north sweep nearest in time. s03's transform is used for all: its fit has the most still points.
 
   python code/edge/north_points.py raw/dataset/TUMTraf transforms.json out_dir
@@ -19,7 +19,9 @@ Z_SHIFT, FIRST = 5.23, {"s02": 282, "s03": 564, "s04": 1597}  # as in tumtraf_to
 
 def one(job):
     src, dst, T = job
-    np.save(dst, (cloud(src) @ T[:3, :3].T + T[:3, 3] + [0, 0, Z_SHIFT]).astype(np.float32))
+    p = cloud(src, 4)
+    p[:, :3] = p[:, :3] @ T[:3, :3].T + T[:3, 3] + [0, 0, Z_SHIFT]
+    np.save(dst, p.astype(np.float32))
 
 
 def main(root, transforms, out):

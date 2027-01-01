@@ -19,12 +19,12 @@ SOUTH, NORTH, CAM = "s110_lidar_ouster_south", "s110_lidar_ouster_north", "s110_
 VOX, SWEEPS, OFTEN = 0.2, 280, 0.3  # a wet road returns only some of the beams, so 30% is enough
 
 
-def cloud(path):
+def cloud(path, cols=3):
     raw = pathlib.Path(path).read_bytes()
     i = raw.index(b"DATA ascii") + 11
     n = len(next(x for x in raw[:i].split(b"\n") if x.startswith(b"FIELDS")).split()) - 1
-    p = np.array(raw[i:].split(), dtype=np.float64).reshape(-1, n)[:, :3]
-    r = np.linalg.norm(p, axis=1)
+    p = np.array(raw[i:].split(), dtype=np.float64).reshape(-1, n)[:, :cols]
+    r = np.linalg.norm(p[:, :3], axis=1)
     return p[(r > 3) & (r < 90)]
 
 
@@ -74,10 +74,17 @@ def fit(T, src, tgt):
 
 
 def test(T, src, tgt):
-    q, t, n = pairs(T, src, tgt, cKDTree(tgt), *surfaces(tgt), 0.5)
-    e, up = np.abs(((q - t) * n).sum(1)), np.abs(n[:, 2]) > 0.8
-    return {k: [round(100 * float(np.median(e[m])), 1), round(100 * float(np.quantile(e[m], .9)), 1), int(m.sum())]
-            for k, m in (("road", up), ("walls", ~up)) if m.any()}
+    """Gap along the surface normal, in cm, by distance from the south LiDAR. Matches up to 1.5 m count, so poor
+    ones show. Road tests height and tilt; only walls test sideways shifts, and there are few beyond 40 m."""
+    q, t, n = pairs(T, src, tgt, cKDTree(tgt), *surfaces(tgt), 1.5)
+    e, up, far = np.abs(((q - t) * n).sum(1)), np.abs(n[:, 2]) > 0.8, np.hypot(q[:, 0], q[:, 1])
+    out = []
+    for lo, hi in ((0, 20), (20, 40), (40, 60)):
+        for k, m in (("road", up), ("walls", ~up)):
+            m = m & (far >= lo) & (far < hi)
+            if m.sum() > 9:
+                out.append(f"{lo}-{hi} m {k} {100 * np.median(e[m]):.1f} (n {m.sum()})")
+    return ", ".join(out)
 
 
 def main(root, out):
@@ -104,7 +111,7 @@ def main(root, out):
         data[seq] = still(n[0::2]), still(s[0::2])
         T = fit(T0, still(n[1::2]), still(s[1::2]))
         res[seq] = T
-        print(f"{seq}: still points north {len(data[seq][0])}, south {len(data[seq][1])}  [median cm, 90% cm, points]")
+        print(f"{seq}: still points north {len(data[seq][0])}, south {len(data[seq][1])}  [median gap in cm]")
         print("  shipped", test(T0, *data[seq]), "\n  fitted ", test(T, *data[seq]))
     D = np.linalg.inv(res["s03"]) @ res["s04"]
     far = np.array([[40, 0, -7, 1.]])
