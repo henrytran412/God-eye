@@ -57,9 +57,11 @@ All get the same converted frames: our calibration, our clock and the repaired s
 
 The same code and the same constants as on TUMTraf: sizes, limits, weights, the confidence formula. All of it is fixed by the commit and the file hashes at the end.
 
-Only the **automatic set-up** differs. It is learned from unlabelled recordings of the place by the scripts of [SETUP.md](SETUP.md): camera calibration, clock, LiDAR repair, road height, empty road and one factor for brightness. It uses all 202 recordings, also those of the test. That is allowed, because no label is read, and it must be said in the paper.
+Only the **automatic set-up** differs. It is learned from unlabelled recordings of the place by the scripts of [SETUP.md](SETUP.md): camera calibration, clock, LiDAR repair, road height with the repair rule of TUMTraf, empty road, one factor for brightness and, since 1 January 2027, a map of driving directions. Except for the directions it uses all 202 recordings, also those of the test. That is allowed, because no label is read, and it must be said in the paper.
 
 One difference in use: our offline version normally learns the empty road from the recording itself. In 10 s a waiting car looks like a part of the road, so here it takes the shared map of the place.
+
+**Driving directions** (version 11). A car that waits and is not seen driving takes the direction in which others drove at its place. The map of these directions is learned **only from recordings outside the test** whose start is at least 5 minutes away from the start of every test recording. These are 127. So no box of ours on a test recording is needed for the set-up, and no car of the test can confirm itself. One map for each camera, made by `final/places.py` with the constants of TUMTraf. Where nobody drove within 3 m, or the drivers' direction is 30 degrees or more away from the car's own, the rule does nothing.
 
 **Brightness.** At RESOLVE the factor is a step of the set-up, for our method and for the detectors we compare with alike. At TUMTraf our method used the brightness as shipped, also for its LiDAR detector. The frozen method is not changed there. The rule was corrected once, after the dry run and before any label of the test was opened: from 0.053 to 0.060, because the first version mixed two kinds of median.
 
@@ -164,7 +166,7 @@ Read with care: cars of one recording share light and calibration, which this es
 
 1. 17 January: the version is frozen. Commit and hashes go into the blanks below.
 2. The set-up is rebuilt from the raw files with the frozen scripts.
-3. All systems run on all test recordings, both cameras, in the runs fixed in section 10: ours with `final/final_both.sh`, the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
+3. All systems run on all test recordings, both cameras: ours with `final/alone.sh`, which calls `final/final_both.sh` for each recording alone (section 10), the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
 4. The user says yes, in writing.
 5. `score.py run` is started once, with `RESOLVE_LABELS=approved`. Without this it refuses every recording but the open one.
 6. Everything it prints goes into the report, whatever it shows.
@@ -185,12 +187,15 @@ No system was scored. `score.py check` used made-up predictions.
 
 ## 10. Blanks, filled at the freeze
 
-- Commit: ____ Name of the frozen version: ____ (candidate today: T4b)
+- Commit: ____ Name of the frozen version: ____ (candidate since 1 January 2027: version 11)
 - Hashes of `final/`, `lidar_det/`, `code/edge/resolve/` and of the weights: ____
 - Brightness: **one factor for the place, 0.060,** for our method and for the detectors we compare with. Decided on 1 January 2027.
-- **Which recordings are made in one run.** This can change our boxes, because a waiting car takes its heading from cars that drive at the same place, in any recording of the run. In the rehearsal at TUMTraf, 462 of 831 boxes of one recording got other hints when a second one was in the run. Decided on 1 January 2027: **all day recordings of a camera are made in one run, and all of dusk and night in another.**
-  - If the map of driving directions (branch `driving-directions`) passes its gate before the freeze, the directions become a step of the set-up, made once from all unlabelled recordings of the place. The grouping then matters less, but it still matters: in that code the cars of the run keep a share of 0.3, and the map leaves out every driver that is seen in the run. So the grouping stays fixed as above.
-  - Is the map used: ____
+- **Each recording is made alone.** Decided by the lead on 1 January 2027, 08:57, before any label of the test was opened. It replaces the plan of the same day, 04:10: all day recordings of a camera in one run, dusk and night in another. The reasons:
+  - Version 11 was judged that way, and the locked recordings at TUMTraf are made that way. So both tests use the same method.
+  - The big run was meant to give waiting cars the directions of cars in other recordings. The map of driving directions (section 3) does that now.
+  - Section 5 draws whole recordings as if they were independent. Made alone, they are.
+  - The price: the drivers of the other test recordings no longer help. Checked with one half of the days against the other, such a map knows 99.7% of the places where cars drive in camera 4's picture up to 50 m, and 99.8% in camera 2's ([SITE.md](SITE.md), section 6).
+- **The map of driving directions is used.** Its code is committed and hashed before the map is made, and does not change afterwards.
 - Car size: **fixed, 4.26 x 1.87 x 1.55 m.** Decided on 31 December 2026: the rule for measuring it at the place failed its check ([SITE.md](SITE.md), section 3).
 - The user's yes, date: ____
 
