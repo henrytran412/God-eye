@@ -17,3 +17,12 @@ It needs Python 3.10 or newer and NumPy. It writes `comparison.md`, `values.csv`
 - **Check against our notes.** `quoted.csv` holds numbers copied from the notes in `results_jetson/teacher`. `differences.csv` lists every one that is not the same after rounding.
 
 To add a row, add a line to `STEPS`, `FAILED` or `PUBLISHED` in `__main__.py`.
+
+## Three figures
+
+```bash
+python -m tables.figures --out <folder> --keep <the same folder as for the table>
+python -m tables.figures --out <folder> --keep <folder> --final NAME --live NAME     # with the final versions
+```
+
+It needs Matplotlib too. It writes `steps`, `found` and `night-cars` as PDF and PNG, 3.5 inches wide, and `night-cars.csv`. The values come from the table's kept jobs, and it stops if a curve does not pass through the table's value. All three use the common evaluator with the north-only cars excused. What they show: [figures.md](../../../results_jetson/teacher/figures.md).

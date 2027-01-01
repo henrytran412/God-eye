@@ -64,7 +64,7 @@ Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,bev,
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,centre,8.3476,6.9486,9.8133,6.4547,10.3812,6.0034,10.9752
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,all,found,12.4799,10.6512,14.4016,10.0415,14.9838,9.5693,15.6119
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,strict3d,-0.2907,-0.8630,0.4736,-1.1686,0.5525,-1.5659,0.6523
-Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,bev,3.7147,1.7091,4.3376,1.5426,4.5332,1.2775,4.8348
+Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,bev,3.7147,1.7090,4.3376,1.5426,4.5332,1.2775,4.8348
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,centre,8.3782,6.6437,10.0291,6.0862,10.7595,5.6073,11.5523
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,day,found,11.3458,9.4937,13.2723,8.8718,13.9203,8.3876,14.6481
 Steps,"V2XFusion unchanged, both LiDARs",det_both,r0_baseline,common,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
@@ -154,7 +154,7 @@ Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,o
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,strict3d,0.2190,0.0183,1.4180,0.0000,1.9570,0.0000,2.4759
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,bev,24.1561,13.2915,35.1823,10.5293,37.7329,11.7550,38.7537
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,centre,24.6771,17.6274,30.8448,15.3738,32.2936,13.4273,33.4462
-Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9137
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9136
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,strict3d,-0.7847,-1.9782,-0.2991,-2.3508,0.0297,-2.8245,0.1407
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,bev,11.0600,7.5130,13.8193,6.7663,14.6144,6.1743,15.0813
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,all,centre,23.5064,20.9954,26.2182,20.1142,27.1074,19.2632,27.9088
@@ -166,7 +166,7 @@ Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,strict3d,0.5396,0.2038,1.2284,0.1669,1.2817,0.1258,1.4685
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,bev,6.9782,3.4226,12.6474,3.0158,13.6256,2.8907,15.0866
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,centre,24.6771,17.6275,30.8448,15.3739,32.2937,13.4274,33.4462
-Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9137
+Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,common,on,night,found,48.4638,41.2134,56.2806,40.3863,56.8031,38.6178,56.9136
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,strict3d,-1.6012,-3.0461,-0.6232,-3.4972,-0.4544,-4.0949,-0.2968
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,bev,21.9020,17.6068,27.6333,15.8583,29.6205,14.8279,30.1085
 Steps,"PointPillars from DAIR, south LiDAR",t4_alone_south,r0_baseline,checked,off,all,centre,22.6168,20.1624,25.3429,19.2198,26.3543,18.4018,27.1626
@@ -300,7 +300,7 @@ Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checke
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,centre,-3.7163,-8.6744,1.5620,-10.0283,3.4626,-11.1409,4.0115
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,checked,on,night,found,-17.0466,-23.7893,-11.2959,-25.8862,-9.4922,-27.3020,-8.0905
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,strict3d,2.5214,1.1739,4.7791,0.7289,5.8527,0.4558,6.5758
-Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,bev,-4.4626,-7.3181,-1.1044,-8.6782,-0.1115,-10.0154,1.0322
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,bev,-4.4626,-7.3181,-1.1044,-8.6781,-0.1115,-10.0154,1.0322
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,centre,-3.8081,-5.9742,-1.6166,-6.6995,-0.9048,-7.2999,-0.2374
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,all,found,-2.1128,-4.8427,0.5520,-5.5189,1.2383,-5.9742,1.7336
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,on,day,strict3d,1.6183,0.2398,4.2305,0.0214,5.3458,-0.1409,6.1940
@@ -332,7 +332,7 @@ Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,centre,-5.5470,-7.8909,-3.1754,-8.6052,-2.4418,-9.2412,-1.8058
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,day,found,-0.2921,-3.4582,2.7378,-4.4237,3.7758,-5.1148,4.5052
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,strict3d,8.4489,4.8318,13.4693,3.5330,14.7393,1.8861,16.6486
-Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,bev,9.6633,1.7998,16.2215,-1.3217,17.9113,-5.6823,20.6510
+Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,bev,9.6633,1.7998,16.2215,-1.3217,17.9113,-5.6822,20.6510
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,centre,-3.7912,-8.7343,1.4484,-10.0485,3.3057,-11.1273,3.8801
 Steps,"PointPillars from DAIR, north LiDAR",t4_alone_north,t4_alone_south,common,off,night,found,-16.2537,-23.9020,-10.6013,-26.3051,-9.0285,-27.9731,-7.6208
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,on,all,strict3d,1.0722,-1.1320,4.0306,-2.0609,5.6229,-3.0744,6.7152
@@ -360,7 +360,7 @@ Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,centre,33.9621,25.9829,41.2714,23.3788,43.0789,19.7452,44.7231
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,on,night,found,50.5451,42.3076,59.0215,40.4506,60.4169,38.4241,60.8419
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,strict3d,1.0483,-1.1377,3.9519,-2.0571,5.5233,-3.0754,6.5992
-Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,bev,38.7104,32.5696,43.0970,30.8160,44.6104,29.2358,45.4617
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,bev,38.7104,32.5696,43.0970,30.8160,44.6104,29.2358,45.4616
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,centre,28.6779,25.6615,31.8783,24.4223,33.2197,23.1256,34.3390
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,all,found,31.6562,27.6704,35.6871,25.7323,37.6251,24.0319,39.4089
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,checked,off,day,strict3d,0.2682,-2.1282,3.9918,-3.0543,5.9208,-4.1282,7.2999
@@ -380,7 +380,7 @@ Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,centre,27.2297,23.9160,30.6865,22.6185,32.1028,21.5083,33.4669
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,day,found,28.1734,23.6986,32.6549,21.5801,34.9227,19.4328,37.1352
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,strict3d,16.3520,11.5139,22.4433,9.9425,24.0711,8.6691,24.9532
-Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,bev,33.5628,26.7177,40.0882,25.6061,40.9871,25.0323,41.3447
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,bev,33.5628,26.7177,40.0882,25.6061,40.9871,25.0323,41.3448
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,centre,33.7020,25.7549,40.9915,23.1798,42.7772,19.5345,44.5522
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,r0_baseline,common,off,night,found,48.3647,40.5076,56.6508,38.7387,57.9243,36.4495,58.3482
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,checked,on,all,strict3d,1.4668,0.3826,2.3874,0.2419,3.0836,0.1548,3.7218
@@ -424,7 +424,7 @@ Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,centre,11.0378,9.2123,12.8644,8.6800,13.4110,8.0313,14.1166
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,all,found,9.9910,8.2338,12.0391,7.8683,12.2990,7.5896,12.5101
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,strict3d,1.5842,0.4704,2.9972,0.2898,3.5528,0.2209,4.1928
-Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,bev,13.4289,10.6500,16.6654,9.7074,17.7018,8.6669,18.9035
+Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,bev,13.4289,10.6499,16.6654,9.7074,17.7018,8.6669,18.9035
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,centre,9.8655,8.0558,11.7958,7.4991,12.4295,6.8303,13.0528
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,day,found,8.4700,6.5914,10.5512,6.2387,10.7511,5.8017,10.8330
 Steps,"PointPillars from DAIR, both LiDARs",t4_alone_both,t4_alone_north,common,off,night,strict3d,7.3637,3.9732,11.1562,3.8907,11.9673,3.8094,11.7892
@@ -452,7 +452,7 @@ Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,bev,
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,centre,42.7322,37.7830,47.9803,36.1098,49.7688,35.1698,51.7243
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,day,found,46.0121,40.0984,52.5260,37.1778,55.5182,34.2629,59.1607
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,strict3d,32.1886,22.3062,39.7642,17.4282,42.3324,12.3965,44.7528
-Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,bev,32.4320,24.8885,42.0989,20.0000,44.6470,17.3750,44.9051
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,bev,32.4320,24.8885,42.0989,20.0000,44.6471,17.3750,44.9051
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,centre,26.7699,17.2038,35.4228,13.0122,38.3392,8.6111,40.0379
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,on,night,found,29.8315,21.2021,37.6389,17.3174,39.8796,12.4832,41.4894
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,all,strict3d,24.5945,18.3844,32.2157,15.4587,35.3642,13.1331,38.3737
@@ -469,7 +469,7 @@ Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,checked,off,night,found,28.3449,20.2423,35.8823,16.6663,38.0702,11.9950,40.1425
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,strict3d,23.1023,18.1092,27.2773,16.2755,29.1034,15.1557,30.2371
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,bev,32.5106,27.0638,37.4703,25.3742,39.3782,24.5042,40.2541
-Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,centre,36.0067,31.5836,40.9540,29.9321,42.8381,28.8598,44.3232
+Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,centre,36.0067,31.5836,40.9540,29.9321,42.8381,28.8598,44.3231
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,all,found,40.4655,35.6877,46.4000,33.2037,48.9126,30.7633,51.6505
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,strict3d,20.1643,14.9896,25.2083,12.9759,27.2593,12.2111,28.7292
 Steps,Ours: 2D boxes and south LiDAR,k01_no_seeds,r0_baseline,common,off,day,bev,31.0390,24.8771,37.0840,23.0760,39.2694,22.3469,40.0910
@@ -549,15 +549,15 @@ Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,centre,45.0149,39.36
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,day,found,48.4161,42.5803,54.8560,39.6915,57.7919,36.8740,61.1826
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,strict3d,32.3169,22.3489,39.9577,17.3623,42.5000,12.0452,45.0000
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,bev,32.4926,24.9532,42.0560,19.9836,44.7344,17.3080,45.0000
-Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,centre,26.8943,17.1984,35.5479,12.9478,38.5580,8.5229,40.2097
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,centre,26.8943,17.1984,35.5479,12.9477,38.5580,8.5229,40.2097
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,common,on,night,found,29.8315,21.2581,37.7447,17.4358,40.0493,12.5339,41.7733
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,strict3d,31.5843,24.9984,37.1561,22.2267,39.7677,20.6062,41.5894
-Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,bev,50.3321,42.1314,57.4617,38.7860,60.6647,35.7209,63.2481
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,bev,50.3321,42.1314,57.4616,38.7860,60.6647,35.7209,63.2481
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,centre,36.5963,30.8264,42.5318,28.2467,44.9832,26.2861,46.9443
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,all,found,43.5989,38.4887,49.1096,35.7516,51.5125,33.0838,54.1663
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,strict3d,28.2451,22.8771,35.7929,20.1762,38.3481,18.4786,40.1608
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,bev,50.3428,42.4888,58.3601,38.7567,61.9309,35.7973,64.4256
-Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,centre,38.2723,31.4443,44.9642,28.4771,47.9159,26.3321,50.3615
+Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,centre,38.2723,31.4443,44.9642,28.4772,47.9159,26.3321,50.3615
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,day,found,47.8319,41.8630,54.3293,38.6227,57.2389,35.3926,60.3458
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,strict3d,57.2656,41.7857,72.0611,34.2052,77.3466,24.2995,77.5000
 Steps,Ours: + north LiDAR,t1_both,r0_baseline,checked,off,night,bev,59.9531,44.8785,72.5000,39.4643,77.4545,32.1177,77.5000
@@ -632,7 +632,7 @@ Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,bev,57.7995,
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,centre,46.6141,41.0548,52.1718,38.5701,54.5695,37.1023,56.8893
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,day,found,50.6852,44.6179,57.1142,41.6906,60.1481,38.5119,63.6527
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
-Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9063
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,on,night,found,60.6541,52.5423,69.6488,50.6286,71.1740,49.0217,71.8861
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,all,strict3d,28.8086,23.8633,34.0936,21.7282,36.0692,20.4929,37.6829
@@ -644,7 +644,7 @@ Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,bev,46.9042,4
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,centre,46.5901,41.0287,52.1345,38.5285,54.5348,37.0788,56.8740
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,day,found,50.6628,44.5846,57.1109,41.5590,60.1290,38.5119,63.6422
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,strict3d,42.7302,30.0872,55.8993,23.3919,59.7845,16.2802,61.6445
-Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,bev,60.7072,49.8674,71.8539,46.2841,74.8264,43.2398,76.6956
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,bev,60.7072,49.8673,71.8539,46.2841,74.8264,43.2398,76.6956
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9064
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,on,night,found,60.6541,52.5338,69.6414,50.6153,71.1712,48.9933,71.8797
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,all,strict3d,31.7238,25.4892,37.9926,22.7601,40.7582,21.0296,42.7669
@@ -656,7 +656,7 @@ Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,bev,52.0821
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,centre,39.9020,33.1178,46.8741,30.0815,49.8818,27.7760,52.6530
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,day,found,49.9438,43.7838,56.3958,40.4709,59.4672,36.9234,62.8612
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
-Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,centre,58.0526,47.7873,68.1938,44.6075,71.0120,40.9602,72.8791
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,checked,off,night,found,58.8702,38.6514,68.6922,32.2617,70.4616,29.9905,70.9837
 Steps,Ours: + PointPillars proposals,t4b,r0_baseline,common,off,all,strict3d,27.0018,22.5283,32.0590,20.6194,33.7237,19.5218,35.1763
@@ -719,6 +719,294 @@ Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,strict3d,10.47
 Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,bev,28.1525,20.3645,35.6881,18.3657,38.1022,15.8017,38.0236
 Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,centre,31.2221,24.2130,39.0183,21.7216,41.5253,18.8182,42.0352
 Steps,Ours: + PointPillars proposals,t4b,t1_both,common,off,night,found,29.0387,9.5878,37.5420,3.1553,40.3574,1.4044,41.3092
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,all,strict3d,32.7724,26.7875,40.6107,23.8098,43.9657,21.9409,46.6596
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,all,bev,58.5681,51.6832,65.2565,48.6313,67.7357,46.3490,69.6574
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,all,centre,48.3912,43.5567,53.3262,41.4089,55.3667,39.8232,57.2153
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,all,found,51.6383,46.3093,57.1522,43.8812,59.6548,41.2098,62.5048
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,day,strict3d,31.2617,24.9962,39.7573,22.0478,43.1675,19.8715,46.0382
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,day,bev,57.8297,51.4610,65.7750,48.1571,68.8077,45.9955,70.5432
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,day,centre,46.5865,41.0167,52.1319,38.5475,54.5642,37.0735,56.8684
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,day,found,50.6628,44.6083,57.0822,41.6869,60.1271,38.5003,63.6273
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9063
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,on,night,found,60.6541,52.5423,69.6488,50.6286,71.1740,49.0217,71.8861
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,all,strict3d,28.7811,23.8363,34.0027,21.7172,36.0042,20.4203,37.6286
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,all,bev,48.0533,42.4696,53.8641,40.1292,55.9765,38.4383,57.9966
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,all,centre,48.3602,43.5271,53.2914,41.3720,55.3454,39.7856,57.1987
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,all,found,51.6204,46.2999,57.0444,43.8298,59.5982,41.1603,62.3818
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,day,strict3d,26.8844,22.0780,33.0864,20.0140,35.2469,18.6756,36.9585
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,day,bev,46.9334,40.4263,52.7182,37.9075,55.0647,36.2542,57.2865
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,day,centre,46.5623,40.9896,52.1128,38.5153,54.5220,37.0504,56.8514
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,day,found,50.6403,44.5788,57.0822,41.5572,60.0897,38.5003,63.5884
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,night,strict3d,42.7302,30.0872,55.8993,23.3919,59.7845,16.2802,61.6445
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,night,bev,60.7053,49.8667,71.8512,46.2767,74.8219,43.2333,76.6956
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,night,centre,58.1702,48.0185,68.2756,44.8779,71.0277,41.3363,72.9064
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,on,night,found,60.6541,52.5226,69.6414,50.6153,71.1712,48.9933,71.8797
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,all,strict3d,30.7558,25.4700,37.9987,22.6945,40.7500,21.0393,42.7254
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,all,bev,52.5720,45.0560,60.3099,41.6565,63.3941,38.7866,65.8669
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,all,centre,42.1946,36.1821,48.3822,33.4733,51.1370,31.2331,53.4152
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,all,found,50.5461,43.8892,56.1409,39.7111,58.5775,36.2373,61.4755
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,day,strict3d,29.3765,23.7139,37.0427,20.9991,39.7795,19.0841,42.0352
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,day,bev,52.0800,44.6951,60.6120,40.9462,64.0129,37.9131,66.5701
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,day,centre,39.8734,33.0718,46.8169,30.0167,49.8477,27.7110,52.6276
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,day,found,49.9888,43.8021,56.3966,40.5144,59.4553,36.9203,62.8614
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,night,strict3d,54.5129,36.3728,70.8226,27.3451,76.4766,16.8935,78.9251
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,night,centre,58.0526,47.7873,68.1938,44.6075,71.0120,40.9602,72.8791
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,checked,off,night,found,58.8702,38.6758,68.6922,32.2630,70.4616,30.0770,70.9837
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,all,strict3d,26.9749,22.4972,31.9931,20.5872,33.6697,19.4812,35.1282
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,all,bev,43.7899,37.6784,50.2229,34.9904,52.9188,32.9667,55.4292
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,all,centre,42.1682,36.1666,48.3629,33.4521,51.0879,31.1995,53.3915
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,all,found,50.5461,43.8892,56.0762,39.7111,58.4963,36.2373,61.3647
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,day,strict3d,25.1762,20.6349,30.8698,18.8490,32.6803,17.7628,34.0594
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,day,bev,42.5177,35.5476,49.0107,32.8426,51.7740,30.4678,54.6467
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,day,centre,39.8532,33.0570,46.7920,30.0034,49.8059,27.6986,52.5987
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,day,found,49.9888,43.7704,56.3520,40.5144,59.4287,36.9203,62.7948
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,night,strict3d,42.7195,30.0736,55.8666,23.3518,59.7470,16.2341,61.6252
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,night,bev,60.6451,49.8007,71.7985,46.1602,74.7775,43.1312,76.6880
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,night,centre,58.0526,47.7873,68.1938,44.6075,71.0120,40.9602,72.8791
+Steps,"Ours: the same, each recording made alone",t4b_alone,r0_baseline,common,off,night,found,58.8702,38.6758,68.5972,32.2630,70.4242,30.0770,70.9760
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,all,strict3d,-1.0318,-0.9833,0.1601,-0.9150,0.2081,-0.9366,0.2248
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,all,bev,0.0608,-0.0957,0.2871,-0.0825,0.2527,-0.0823,0.2563
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,all,centre,0.0064,-0.1317,0.0600,-0.1166,0.0390,-0.1179,0.0349
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,all,found,-0.0358,-0.3556,0.4191,-0.2906,0.4205,-0.2906,0.4238
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,day,strict3d,0.2194,-0.0087,1.1137,-0.0005,0.6011,0.0013,0.6143
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,day,bev,0.0302,-0.0824,0.3236,-0.0585,0.3054,-0.0526,0.3200
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,day,centre,-0.0275,-0.1563,0.0497,-0.1416,0.0251,-0.1426,0.0183
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,day,found,-0.0225,-0.0737,0.0000,-0.0780,0.0000,-0.0830,0.0425
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,night,bev,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,night,centre,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,on,night,found,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,all,strict3d,-0.0275,-0.2250,0.0657,-0.2448,0.0830,-0.2572,0.0823
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,all,bev,0.0087,-0.0897,0.2789,-0.0934,0.2852,-0.1032,0.2792
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,all,centre,0.0053,-0.1310,0.0596,-0.1159,0.0388,-0.1172,0.0345
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,all,found,-0.0358,-0.3622,0.4062,-0.2909,0.4144,-0.2911,0.4201
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,day,strict3d,-0.0314,-0.2436,0.1076,-0.2663,0.1267,-0.3078,0.1617
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,day,bev,0.0292,-0.1307,0.2844,-0.1190,0.2867,-0.1361,0.3023
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,day,centre,-0.0278,-0.1543,0.0501,-0.1399,0.0256,-0.1408,0.0186
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,day,found,-0.0225,-0.0737,0.0000,-0.0788,0.0000,-0.0830,0.0440
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,night,bev,-0.0019,-0.0132,0.0000,-0.0118,0.0000,-0.0110,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,night,centre,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,on,night,found,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,all,strict3d,-0.9680,-0.9192,0.1492,-0.8575,0.1881,-0.8844,0.2014
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,all,bev,0.0032,-0.1051,0.2410,-0.0887,0.1914,-0.0969,0.1784
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,all,centre,-0.0053,-0.1311,0.0398,-0.1188,0.0228,-0.1227,0.0224
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,all,found,0.0179,-0.0917,0.1448,-0.0816,0.1459,-0.0888,0.3434
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,day,strict3d,0.1972,-0.0097,1.0297,-0.0017,0.5479,0.0011,0.5424
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,day,bev,-0.0021,-0.0974,0.2302,-0.0824,0.2181,-0.0970,0.2187
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,day,centre,-0.0286,-0.1530,0.0318,-0.1424,0.0116,-0.1465,0.0081
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,day,found,0.0449,-0.0702,0.1886,-0.0704,0.1576,-0.0762,0.1556
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,night,bev,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,night,centre,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,checked,off,night,found,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,all,strict3d,-0.0269,-0.2171,0.0555,-0.2330,0.0702,-0.2494,0.0700
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,all,bev,0.0061,-0.0803,0.2227,-0.0789,0.2301,-0.0878,0.2429
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,all,centre,-0.0062,-0.1301,0.0397,-0.1178,0.0225,-0.1213,0.0221
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,all,found,0.0179,-0.0910,0.1450,-0.0765,0.1393,-0.0836,0.1962
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,day,strict3d,-0.0308,-0.2351,0.0936,-0.2547,0.1080,-0.2868,0.1428
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,day,bev,0.0108,-0.1166,0.2227,-0.1079,0.2226,-0.1234,0.2460
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,day,centre,-0.0288,-0.1517,0.0321,-0.1406,0.0115,-0.1446,0.0081
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,day,found,0.0449,-0.0698,0.1895,-0.0689,0.1615,-0.0748,0.1574
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,night,strict3d,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,night,bev,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,night,centre,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,t4b,common,off,night,found,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,all,strict3d,33.7127,26.9407,40.4399,23.8615,43.7605,21.9111,46.3141
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,all,bev,58.5134,51.8458,65.3120,48.9079,67.8224,46.7628,69.7099
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,all,centre,49.3880,44.3746,54.6622,42.2261,56.8935,40.4997,58.9200
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,all,found,51.9248,46.8161,57.6708,44.3403,60.2403,41.7353,63.2925
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,day,strict3d,31.3824,25.2255,39.6502,22.1055,43.1125,20.0942,45.8453
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,day,bev,57.8800,51.6076,65.9418,48.4616,68.9298,46.1330,70.7979
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,day,centre,47.2448,41.4539,53.3247,38.8711,55.8234,37.2480,58.4760
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,day,found,50.4830,44.4393,57.0321,41.4492,60.0576,38.4124,63.6269
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,night,strict3d,55.4174,38.0156,71.0204,29.0676,76.4089,18.4963,78.5707
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,night,bev,68.7082,54.4839,79.6178,51.1895,81.7076,48.1628,81.1342
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,night,centre,61.2320,51.3140,71.3112,47.8693,74.3132,44.1278,75.6664
+Steps,"Ours: final, offline",v11,r0_baseline,checked,on,night,found,64.1229,55.4315,73.6264,53.2746,75.6214,51.0065,75.8805
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,all,strict3d,28.5370,23.6082,33.7896,21.3964,35.7883,20.2804,37.4830
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,all,bev,48.6187,43.2052,54.6128,40.8730,56.8131,39.4035,58.9308
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,all,centre,49.3600,44.3437,54.6298,42.1982,56.8676,40.4771,58.8741
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,all,found,51.9248,46.8050,57.5758,44.3202,60.1664,41.7316,63.1273
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,day,strict3d,27.0510,22.2270,33.5115,19.9899,35.8653,18.7090,37.7203
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,day,bev,47.3339,41.0627,53.5417,38.5691,56.0061,36.9858,58.2505
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,day,centre,47.2201,41.4274,53.2998,38.8457,55.7918,37.2148,58.4543
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,day,found,50.4830,44.4251,57.0107,41.4379,60.0148,38.3573,63.5496
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,night,strict3d,42.1363,31.0811,51.3043,25.8530,53.9901,20.7736,54.9398
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,night,bev,62.1758,52.1907,72.6378,48.7913,75.3600,45.2639,76.6321
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,night,centre,61.2320,51.3141,71.3112,47.8693,74.3132,44.1278,75.6664
+Steps,"Ours: final, offline",v11,r0_baseline,common,on,night,found,64.1229,55.4315,73.6264,53.2558,75.6214,50.9986,75.8768
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,all,strict3d,31.7717,25.5424,37.9922,22.8982,40.7538,21.1024,42.6960
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,all,bev,52.6080,45.1951,60.3602,41.7697,63.3944,38.8843,65.7796
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,all,centre,43.0086,36.9281,49.5837,34.1352,52.3660,31.7847,54.7695
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,all,found,51.1191,44.5987,56.6473,39.1368,59.1739,35.5156,62.1495
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,day,strict3d,29.6366,23.9117,37.2008,21.1059,39.9159,19.3031,42.1074
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,day,bev,52.2857,44.9273,60.9334,41.1868,64.4264,38.1218,66.9471
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,day,centre,40.4942,33.5204,47.7831,30.3545,50.9529,28.0186,53.9733
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,day,found,49.8540,43.7422,56.2746,40.3579,59.3222,36.7020,62.7807
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,night,strict3d,55.4174,38.0156,71.0204,29.0676,76.4089,18.4963,78.5707
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,night,bev,68.7082,54.4839,79.6178,51.1895,81.7076,48.1628,81.1342
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,night,centre,61.0964,51.0974,71.2400,47.5280,74.2853,43.7579,75.6663
+Steps,"Ours: final, offline",v11,r0_baseline,checked,off,night,found,62.4381,49.1369,72.8261,28.4799,75.0605,25.2558,75.2205
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,all,strict3d,26.7577,22.2484,31.8393,20.3527,33.5509,19.3265,35.1327
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,all,bev,44.1512,38.3103,50.8831,35.5840,53.6198,33.6851,56.1901
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,all,centre,42.9848,36.9088,49.5555,34.1197,52.3370,31.7647,54.7415
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,all,found,51.1191,44.5473,56.6050,39.1368,59.0872,35.5156,62.0622
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,day,strict3d,25.2958,20.8673,31.4795,18.7909,33.4399,17.7836,35.0629
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,day,bev,43.0173,36.2150,49.7813,33.3970,52.6809,30.9463,55.5127
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,day,centre,40.4736,33.5027,47.7599,30.3280,50.9304,27.9982,53.9392
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,day,found,49.8540,43.7382,56.2462,40.3579,59.2774,36.7020,62.7545
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,night,strict3d,42.1119,31.0455,51.2757,25.7969,53.9102,20.7437,54.9367
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,night,bev,62.1332,52.1321,72.6188,48.6844,75.3462,45.0875,76.6149
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,night,centre,61.0964,51.0974,71.2400,47.5281,74.2853,43.7580,75.6663
+Steps,"Ours: final, offline",v11,r0_baseline,common,off,night,found,62.4381,49.0985,72.7843,28.4799,75.0488,25.2558,75.1806
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,all,strict3d,0.9402,-1.0784,1.3269,-0.9407,1.1552,-0.9485,1.1500
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,all,bev,-0.0546,-0.6213,1.9375,-0.6338,1.9292,-0.6769,1.9443
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,all,centre,0.9968,0.3965,1.8397,0.3114,2.0347,0.2250,2.2575
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,all,found,0.2865,-0.1080,1.0787,-0.2497,1.2836,-0.3385,1.5060
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,day,strict3d,0.1207,-1.0148,1.4700,-0.8195,1.3445,-0.8213,1.2769
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,day,bev,0.0503,-0.4941,1.9883,-0.5417,1.9585,-0.5906,1.9835
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,day,centre,0.6583,0.0705,1.5771,-0.0128,1.7671,-0.0594,2.0584
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,day,found,-0.1797,-0.4513,0.1399,-0.5977,0.1184,-0.6894,0.1606
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,night,strict3d,0.9045,-0.5822,3.1802,-0.7053,3.1017,-0.7058,2.9658
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,night,bev,2.2707,-0.7450,2.7379,-0.6203,2.7675,-0.6430,2.8317
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,night,centre,3.0618,0.9707,5.7559,0.5903,6.7998,0.3365,7.6585
+Steps,"Ours: final, offline",v11,t4b_alone,checked,on,night,found,3.4688,1.1029,6.4257,0.5917,7.8086,0.3466,8.6604
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,all,strict3d,-0.2440,-1.6518,0.9334,-1.6676,0.9906,-1.7969,1.2881
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,all,bev,0.5654,-0.1287,2.1503,-0.1926,2.2673,-0.2369,2.4381
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,all,centre,0.9998,0.3975,1.8420,0.3143,2.0392,0.2286,2.2601
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,all,found,0.3044,-0.0962,1.0713,-0.2320,1.2888,-0.3458,1.5009
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,day,strict3d,0.1666,-1.1946,1.6802,-1.1203,1.7601,-1.2398,2.0475
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,day,bev,0.4005,-0.1151,2.0839,-0.1433,2.2151,-0.2339,2.3390
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,day,centre,0.6578,0.0699,1.5752,-0.0124,1.7668,-0.0597,2.0592
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,day,found,-0.1573,-0.4779,0.1358,-0.6264,0.1179,-0.7069,0.1465
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,night,strict3d,-0.5939,-6.1580,3.3456,-7.2149,4.4157,-7.8864,5.4069
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,night,bev,1.4705,-2.4859,5.2451,-2.6606,6.3744,-2.6247,7.1055
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,night,centre,3.0618,0.9707,5.7559,0.5903,6.7998,0.3365,7.6585
+Steps,"Ours: final, offline",v11,t4b_alone,common,on,night,found,3.4688,1.1288,6.4394,0.6173,7.8507,0.3777,8.6364
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,all,strict3d,1.0158,-0.9608,1.3196,-0.7957,1.1600,-0.7839,1.1331
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,all,bev,0.0360,-0.5856,1.7295,-0.5776,1.7042,-0.6163,1.7046
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,all,centre,0.8141,0.2990,1.5404,0.2303,1.6837,0.1528,1.8818
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,all,found,0.5730,-0.2410,1.2514,-0.9265,1.4790,-1.2226,1.7184
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,day,strict3d,0.2601,-0.8565,1.5327,-0.6291,1.3523,-0.5899,1.3043
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,day,bev,0.2057,-0.2789,1.8846,-0.2548,1.8792,-0.2756,1.8933
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,day,centre,0.6208,0.1221,1.3804,0.0728,1.5200,0.0276,1.7328
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,day,found,-0.1348,-0.6848,0.1687,-0.6882,0.1477,-0.7373,0.1576
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,night,strict3d,0.9045,-0.5822,3.1802,-0.7053,3.1017,-0.7058,2.9658
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,night,bev,2.2707,-0.7450,2.7379,-0.6203,2.7675,-0.6430,2.8317
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,night,centre,3.0438,0.9283,5.7345,0.5533,6.7948,0.3029,7.6335
+Steps,"Ours: final, offline",v11,t4b_alone,checked,off,night,found,3.5679,0.4647,7.2484,-5.0969,9.1405,-6.7753,9.9448
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,all,strict3d,-0.2173,-1.5522,0.8929,-1.5474,0.9370,-1.6698,1.2156
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,all,bev,0.3613,-0.2099,1.9165,-0.2636,2.0399,-0.3090,2.2391
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,all,centre,0.8166,0.3009,1.5406,0.2319,1.6859,0.1529,1.8855
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,all,found,0.5730,-0.2420,1.2524,-0.9244,1.4692,-1.2211,1.7017
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,day,strict3d,0.1196,-1.0628,1.6334,-0.9561,1.6621,-1.0456,1.9463
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,day,bev,0.4996,-0.0109,2.0140,-0.0364,2.1174,-0.0995,2.1949
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,day,centre,0.6204,0.1223,1.3789,0.0728,1.5192,0.0274,1.7313
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,day,found,-0.1348,-0.5912,0.1714,-0.6331,0.1494,-0.7037,0.1578
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,night,strict3d,-0.6076,-6.1358,3.3447,-7.2012,4.4230,-7.8807,5.3972
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,night,bev,1.4881,-2.4745,5.2573,-2.6540,6.3826,-2.6154,7.1109
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,night,centre,3.0438,0.9283,5.7345,0.5533,6.7948,0.3029,7.6335
+Steps,"Ours: final, offline",v11,t4b_alone,common,off,night,found,3.5679,0.4381,7.2268,-5.0969,9.1728,-6.7549,9.9711
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,all,strict3d,26.5393,21.5768,33.1336,19.3007,35.9008,17.7174,38.2745
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,all,bev,53.2804,47.6270,59.5983,45.0835,61.9046,43.2097,63.3931
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,all,centre,46.5222,41.7246,51.4767,39.5690,53.5942,37.7924,55.3846
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,all,found,48.0394,42.7440,53.4626,40.3116,55.8997,37.7603,58.6249
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,day,strict3d,24.0751,18.6827,31.0515,16.3979,34.0430,15.1256,36.6483
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,day,bev,51.5355,45.9807,58.8798,43.3261,61.6411,41.2026,63.3474
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,day,centre,44.2637,38.6941,49.8381,36.1362,52.1815,34.3013,54.7876
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,day,found,46.6412,40.5770,52.9362,37.6075,55.9190,34.6657,59.2322
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,night,strict3d,50.9932,34.9149,67.9318,26.8180,73.4640,16.6637,75.6654
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,night,bev,61.9099,48.0252,76.1782,43.3650,78.7410,38.9943,78.5032
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,night,centre,54.9770,44.2761,65.5553,40.4249,68.4702,36.6205,69.8114
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,on,night,found,56.8880,46.1855,67.6595,43.4929,70.2403,41.2643,70.4104
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,all,strict3d,19.1387,15.1290,23.3687,13.6093,25.1516,12.7109,26.6137
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,all,bev,41.9728,37.0723,46.5636,35.0387,48.2552,33.8469,49.4310
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,all,centre,46.5024,41.7051,51.4558,39.5416,53.5755,37.7766,55.3573
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,all,found,48.0394,42.7440,53.4626,40.3116,55.8981,37.7603,58.6237
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,day,strict3d,17.2995,13.1764,22.1791,11.4435,24.1889,10.6310,25.7994
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,day,bev,39.2377,33.4320,44.0814,31.4698,46.1139,30.2319,47.2934
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,day,centre,44.2440,38.6736,49.8170,36.1170,52.1658,34.2872,54.7665
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,day,found,46.6412,40.5770,52.9355,37.6075,55.9190,34.6657,59.2322
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,night,strict3d,31.9243,21.9509,40.2880,16.9034,43.3147,11.2973,45.1647
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,night,bev,57.1951,47.8986,67.2355,44.9130,69.3490,42.1804,70.1655
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,night,centre,54.9770,44.2761,65.5553,40.4249,68.4702,36.6205,69.8114
+Steps,"Ours: final, live",live_closer,r0_baseline,common,on,night,found,56.8880,46.1669,67.6595,43.4929,70.2403,41.2464,70.4104
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,all,strict3d,25.5258,20.8674,31.9413,18.7233,34.4940,17.3780,36.7965
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,all,bev,48.2527,42.0006,55.5000,39.2625,58.6729,37.0251,60.8404
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,all,centre,41.5732,36.5860,46.8219,34.3108,49.1824,32.7403,51.0464
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,all,found,46.5354,40.8006,51.9667,37.7349,54.2651,34.7679,56.8563
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,day,strict3d,23.2434,18.0961,29.9380,15.9817,32.6616,14.7209,34.9670
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,day,bev,46.5605,40.4661,54.7071,37.4773,58.1719,35.1115,60.6837
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,day,centre,38.9729,33.1853,44.9565,30.6540,47.4459,28.8106,49.8710
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,day,found,45.6751,39.5017,51.9289,36.2489,54.6868,32.9650,57.7156
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,night,strict3d,50.7987,34.8114,67.7869,26.7600,73.3859,16.6036,75.6131
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,night,bev,61.7931,47.9180,75.9632,43.2426,78.6293,38.8788,78.4462
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,night,centre,54.5881,43.8573,65.2805,39.9958,68.3265,36.0938,69.7775
+Steps,"Ours: final, live",live_closer,r0_baseline,checked,off,night,found,54.1130,42.7859,66.0263,37.7911,69.0461,34.4162,69.1372
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,all,strict3d,18.5738,14.7234,22.5912,13.2732,24.1889,12.4794,25.5032
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,all,bev,38.2195,32.9543,43.3047,30.7497,45.4782,29.3903,47.1227
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,all,centre,41.5559,36.5723,46.7989,34.2974,49.1594,32.7287,51.0276
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,all,found,46.5354,40.8006,51.9667,37.7349,54.2651,34.7679,56.8563
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,day,strict3d,16.6681,12.7544,21.3724,11.1138,23.0843,10.4142,24.4650
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,day,bev,35.3959,29.2848,40.8366,27.2496,43.2293,25.7001,44.9022
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,day,centre,38.9559,33.1687,44.9400,30.6442,47.4303,28.7967,49.8562
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,day,found,45.6751,39.5017,51.9289,36.2489,54.6868,32.9650,57.7156
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,night,strict3d,31.7928,21.8559,40.1714,16.7972,43.2527,11.2067,45.1341
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,night,bev,56.9519,47.5640,67.0394,44.6200,69.2432,41.8258,70.1000
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,night,centre,54.5881,43.8573,65.2805,39.9959,68.3266,36.0938,69.7775
+Steps,"Ours: final, live",live_closer,r0_baseline,common,off,night,found,54.1130,42.7859,66.0263,37.7911,69.0461,34.4162,69.1372
+Steps,"Ours: final, live",live_closer,v11,checked,on,all,strict3d,-7.1734,-9.6999,-3.0461,-10.6940,-2.0310,-10.9041,-1.5594
+Steps,"Ours: final, live",live_closer,v11,checked,on,all,bev,-5.2330,-8.0980,-2.0784,-8.6735,-1.5799,-9.0528,-1.2681
+Steps,"Ours: final, live",live_closer,v11,checked,on,all,centre,-2.8659,-4.6681,-1.1689,-5.1256,-0.7966,-5.3900,-0.5563
+Steps,"Ours: final, live",live_closer,v11,checked,on,all,found,-3.8854,-5.7293,-2.5328,-6.0657,-2.2957,-6.3625,-2.0979
+Steps,"Ours: final, live",live_closer,v11,checked,on,day,strict3d,-7.3073,-11.1392,-4.1542,-12.0932,-3.0724,-12.3852,-2.6130
+Steps,"Ours: final, live",live_closer,v11,checked,on,day,bev,-6.3446,-9.5074,-3.4088,-10.0788,-2.9040,-10.2484,-2.7803
+Steps,"Ours: final, live",live_closer,v11,checked,on,day,centre,-2.9811,-5.1324,-1.2171,-5.7383,-0.7407,-5.9781,-0.5916
+Steps,"Ours: final, live",live_closer,v11,checked,on,day,found,-3.8418,-5.5310,-2.4847,-5.8051,-2.1187,-6.1109,-1.8162
+Steps,"Ours: final, live",live_closer,v11,checked,on,night,strict3d,-4.4243,-7.1285,-0.0010,-6.9554,-0.2490,-6.6967,-0.5767
+Steps,"Ours: final, live",live_closer,v11,checked,on,night,bev,-6.7983,-11.5335,0.1653,-11.5566,-0.0567,-10.9341,-0.3327
+Steps,"Ours: final, live",live_closer,v11,checked,on,night,centre,-6.2550,-9.1789,-3.9007,-9.7457,-3.8185,-9.8307,-4.1108
+Steps,"Ours: final, live",live_closer,v11,checked,on,night,found,-7.2349,-12.6317,-3.0376,-13.7292,-2.7108,-13.6037,-3.2293
+Steps,"Ours: final, live",live_closer,v11,common,on,all,strict3d,-9.3984,-12.2822,-6.7510,-13.2817,-5.8415,-14.0872,-5.1370
+Steps,"Ours: final, live",live_closer,v11,common,on,all,bev,-6.6459,-9.5912,-4.7680,-10.2863,-4.1682,-11.1915,-3.6730
+Steps,"Ours: final, live",live_closer,v11,common,on,all,centre,-2.8576,-4.6566,-1.1554,-5.1187,-0.7874,-5.3858,-0.5394
+Steps,"Ours: final, live",live_closer,v11,common,on,all,found,-3.8854,-5.6951,-2.4871,-6.0364,-2.2386,-6.3206,-2.0218
+Steps,"Ours: final, live",live_closer,v11,common,on,day,strict3d,-9.7515,-13.4699,-7.3574,-14.5413,-6.2921,-15.4845,-5.6051
+Steps,"Ours: final, live",live_closer,v11,common,on,day,bev,-8.0961,-11.1458,-6.0224,-11.9836,-5.2837,-13.0720,-4.7992
+Steps,"Ours: final, live",live_closer,v11,common,on,day,centre,-2.9761,-5.1272,-1.2068,-5.7365,-0.7287,-5.9702,-0.5759
+Steps,"Ours: final, live",live_closer,v11,common,on,day,found,-3.8418,-5.5018,-2.4633,-5.7705,-2.0846,-6.0884,-1.7623
+Steps,"Ours: final, live",live_closer,v11,common,on,night,strict3d,-10.2120,-15.0331,-6.4380,-16.3887,-6.1118,-15.4109,-6.2752
+Steps,"Ours: final, live",live_closer,v11,common,on,night,bev,-4.9807,-7.9910,-2.1479,-8.3748,-1.9018,-8.4422,-1.7722
+Steps,"Ours: final, live",live_closer,v11,common,on,night,centre,-6.2550,-9.1789,-3.9007,-9.7457,-3.8185,-9.8306,-4.1108
+Steps,"Ours: final, live",live_closer,v11,common,on,night,found,-7.2349,-12.6317,-3.0376,-13.7282,-2.7127,-13.5666,-3.2258
+Steps,"Ours: final, live",live_closer,v11,checked,off,all,strict3d,-6.2459,-8.6108,-2.1727,-9.6279,-1.0420,-9.9557,-0.4267
+Steps,"Ours: final, live",live_closer,v11,checked,off,all,bev,-4.3553,-7.0040,-0.9894,-7.6572,-0.0313,-8.1542,0.7830
+Steps,"Ours: final, live",live_closer,v11,checked,off,all,centre,-1.4354,-3.6431,0.7011,-4.4591,1.3957,-4.9472,1.8073
+Steps,"Ours: final, live",live_closer,v11,checked,off,all,found,-4.5837,-6.9873,-2.3434,-7.4899,0.8018,-7.9568,2.1714
+Steps,"Ours: final, live",live_closer,v11,checked,off,day,strict3d,-6.3932,-9.9556,-3.2174,-10.9918,-2.0578,-11.2888,-1.5439
+Steps,"Ours: final, live",live_closer,v11,checked,off,day,bev,-5.7252,-8.4944,-2.4357,-9.0619,-1.4776,-9.4677,-0.4994
+Steps,"Ours: final, live",live_closer,v11,checked,off,day,centre,-1.5213,-3.9681,0.6821,-4.8274,1.3741,-5.4507,1.7906
+Steps,"Ours: final, live",live_closer,v11,checked,off,day,found,-4.1788,-6.5128,-2.4195,-7.1528,-1.9738,-7.6766,-1.5175
+Steps,"Ours: final, live",live_closer,v11,checked,off,night,strict3d,-4.6188,-7.2889,-0.1139,-7.1168,-0.3095,-6.8515,-0.6336
+Steps,"Ours: final, live",live_closer,v11,checked,off,night,bev,-6.9150,-11.6325,-0.0002,-11.6192,-0.1794,-11.0399,-0.4810
+Steps,"Ours: final, live",live_closer,v11,checked,off,night,centre,-6.5083,-9.3666,-4.1736,-9.8160,-4.1189,-9.9008,-4.4717
+Steps,"Ours: final, live",live_closer,v11,checked,off,night,found,-8.3251,-14.1907,-1.0048,-15.5144,20.9122,-15.7690,23.5754
+Steps,"Ours: final, live",live_closer,v11,common,off,all,strict3d,-8.1839,-11.3014,-5.5976,-12.3615,-4.4978,-13.3269,-3.7650
+Steps,"Ours: final, live",live_closer,v11,common,off,all,bev,-5.9317,-9.0873,-3.8161,-10.0014,-2.8358,-11.0665,-1.8752
+Steps,"Ours: final, live",live_closer,v11,common,off,all,centre,-1.4289,-3.6317,0.7037,-4.4532,1.4039,-4.9378,1.8139
+Steps,"Ours: final, live",live_closer,v11,common,off,all,found,-4.5837,-6.9527,-2.2971,-7.4524,0.8018,-7.9483,2.1714
+Steps,"Ours: final, live",live_closer,v11,common,off,day,strict3d,-8.6277,-12.3889,-6.1545,-13.5998,-4.9133,-14.6368,-4.1633
+Steps,"Ours: final, live",live_closer,v11,common,off,day,bev,-7.6214,-10.6822,-5.0935,-11.6924,-3.8918,-12.8506,-2.7614
+Steps,"Ours: final, live",live_closer,v11,common,off,day,centre,-1.5177,-3.9645,0.6827,-4.8234,1.3762,-5.4526,1.7996
+Steps,"Ours: final, live",live_closer,v11,common,off,day,found,-4.1788,-6.5088,-2.3948,-7.1528,-1.9325,-7.6766,-1.4719
+Steps,"Ours: final, live",live_closer,v11,common,off,night,strict3d,-10.3191,-15.0703,-6.5273,-16.4225,-6.1794,-15.4338,-6.3002
+Steps,"Ours: final, live",live_closer,v11,common,off,night,bev,-5.1813,-8.1340,-2.3594,-8.4965,-2.1407,-8.6082,-1.9908
+Steps,"Ours: final, live",live_closer,v11,common,off,night,centre,-6.5083,-9.3666,-4.1736,-9.8160,-4.1189,-9.9008,-4.4717
+Steps,"Ours: final, live",live_closer,v11,common,off,night,found,-8.3251,-14.0229,-0.7358,-15.4346,20.9122,-15.6523,23.5754
 Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,strict3d,16.9747,10.7626,24.2348,7.6996,28.2980,4.8498,31.8085
 Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,bev,63.9622,56.8104,69.1270,54.3883,71.0297,52.6790,72.2092
 Steps that failed,Positions averaged with PointPillars,t4_combo,r0_baseline,checked,on,all,centre,50.8062,47.0493,54.8083,45.4249,56.4003,43.8908,58.0689
@@ -784,7 +1072,7 @@ Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,com
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,centre,9.5535,7.1751,11.8893,6.5224,12.5886,5.8633,12.8241
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,all,found,8.5765,6.3621,10.5960,5.7578,11.1941,4.9763,11.9100
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,strict3d,-9.1547,-13.3355,-5.8080,-14.6988,-4.6016,-16.0286,-3.4603
-Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,bev,8.0137,4.0698,10.9897,3.3195,11.6089,2.8733,11.7254
+Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,bev,8.0137,4.0698,10.9898,3.3195,11.6089,2.8733,11.7254
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,centre,6.8586,4.0981,9.3877,3.3536,9.8844,3.0065,9.6858
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,day,found,3.0330,1.2106,4.8540,0.9452,5.0357,0.8832,5.1756
 Steps that failed,Positions averaged with PointPillars,t4_combo,k01_no_seeds,common,on,night,strict3d,6.3770,1.5629,14.5616,-0.0614,18.3314,-0.8857,21.0744
@@ -819,7 +1107,7 @@ Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,chec
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,bev,55.9388,49.0530,62.8375,46.0098,65.6232,43.2668,67.7831
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,centre,51.3675,46.9280,55.9570,44.9353,57.5873,43.5554,59.0857
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,all,found,48.6124,43.3269,53.9853,40.5335,57.1219,37.7268,63.0007
-Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,strict3d,30.0143,24.0305,38.2753,21.1250,41.6644,19.0425,44.2600
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,strict3d,30.0143,24.0305,38.2753,21.1251,41.6644,19.0425,44.2600
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,bev,57.3056,49.3474,63.8169,46.0273,66.9268,43.4974,69.0606
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,centre,51.3782,46.3076,56.3867,44.0396,58.2229,42.6017,59.7190
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,on,day,found,52.7747,46.5230,59.0413,43.0027,62.2714,39.6109,65.7334
@@ -839,7 +1127,7 @@ Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,comm
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,bev,60.5998,51.4855,69.9737,49.6862,71.7192,47.5354,73.1943
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,centre,59.7811,50.3451,69.2776,47.3398,72.1551,43.7079,73.3386
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,on,night,found,34.4896,27.5614,40.9804,25.2983,42.6320,24.4443,55.5170
-Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,strict3d,31.1026,24.8435,36.9116,22.0473,39.5312,20.3441,41.3788
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,strict3d,31.1026,24.8435,36.9116,22.0474,39.5312,20.3441,41.3788
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,bev,48.9683,41.5222,56.6307,38.0957,60.0481,34.9465,62.6764
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,centre,43.0405,37.2951,49.1514,34.6068,51.7247,32.2999,54.0350
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,all,found,46.3563,40.6012,51.6779,33.7987,54.2561,28.3426,56.8921
@@ -851,7 +1139,7 @@ Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,chec
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,bev,59.9547,49.1667,74.1667,44.6103,77.5000,39.3102,79.0000
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,centre,58.6755,49.0868,68.4138,45.9380,71.6737,42.3652,72.8468
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,checked,off,night,found,32.8048,26.6665,39.8908,24.4774,40.9640,23.2248,41.4520
-Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,strict3d,28.4090,23.4968,33.2542,21.5816,34.9733,20.4941,36.3172
+Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,strict3d,28.4090,23.4968,33.2542,21.5817,34.9733,20.4941,36.3172
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,bev,45.9645,39.1021,51.7522,36.2215,54.3594,33.8390,57.0375
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,centre,42.9701,37.2170,49.0713,34.5139,51.6480,32.2156,53.9635
 Steps that failed,Ours: + north LiDAR + second camera,t2_south2,r0_baseline,common,off,all,found,46.3563,40.6012,51.6208,33.7530,54.1681,28.3426,56.7804
@@ -914,13 +1202,13 @@ Steps that failed,Ours: + north LiDAR + second camera,t2_south2,t1_both,common,o
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,all,strict3d,33.0651,26.0193,39.6976,23.1402,43.0433,21.1513,45.8043
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,all,bev,58.4700,51.8281,65.4604,48.8364,68.1004,46.5788,69.9441
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,all,centre,51.1969,46.2855,56.3140,44.0763,58.4415,42.4209,60.4554
-Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,all,found,54.0734,48.8792,59.5116,46.4732,61.9057,44.1812,64.6981
+Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,all,found,54.0734,48.8792,59.5116,46.4732,61.9057,44.1812,64.6980
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,day,strict3d,30.8536,24.3582,38.8732,21.4588,42.3024,19.5250,45.1166
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,day,bev,57.9150,51.3788,66.0239,48.1957,69.1547,45.8746,71.0658
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,day,centre,48.6399,42.7481,54.6710,40.1473,57.1554,38.5278,59.7693
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,day,found,52.4826,46.5223,58.9821,43.5600,61.9138,40.7730,65.3202
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,night,strict3d,54.1059,35.9203,70.6908,26.2822,76.5465,15.6973,79.0247
-Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,night,bev,68.0058,56.5982,79.3689,53.8577,81.3687,51.3045,80.9306
+Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,night,bev,68.0058,56.5982,79.3689,53.8576,81.3687,51.3045,80.9307
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,night,centre,60.8640,51.5834,70.6862,48.2895,73.4085,46.3321,74.0333
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,on,night,found,66.9970,58.4096,75.8344,56.2144,77.3075,55.0765,77.0272
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,on,all,strict3d,30.0699,24.7663,35.2549,22.6464,37.3832,21.3728,38.9420
@@ -940,18 +1228,18 @@ Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,all,centre,44.8519,38.7584,51.2980,35.9071,54.0330,33.5858,56.4749
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,all,found,53.1065,47.4903,58.4669,44.5231,60.9180,41.4566,63.5943
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,day,strict3d,28.8780,23.0306,36.2558,20.4582,38.8706,18.7848,40.9200
-Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,day,bev,51.9593,44.6270,60.6325,40.9805,64.2262,37.8885,66.7632
+Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,day,bev,51.9593,44.6270,60.6325,40.9805,64.2261,37.8885,66.7632
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,day,centre,41.6029,34.5073,49.0224,31.3258,52.2760,28.8133,55.2279
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,day,found,51.8310,45.4483,58.0511,41.7598,60.8905,37.8250,64.2186
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,night,strict3d,54.1059,35.9203,70.6908,26.2822,76.5465,15.6973,79.0247
-Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,night,bev,68.0058,56.5982,79.3689,53.8577,81.3687,51.3045,80.9306
+Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,night,bev,68.0058,56.5982,79.3689,53.8576,81.3687,51.3045,80.9307
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,night,centre,60.8283,51.5194,70.6687,48.2243,73.3896,46.1595,74.0281
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,checked,off,night,found,64.5193,55.6929,74.3853,53.5080,76.2296,51.6067,76.2295
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,all,strict3d,28.2366,23.3734,33.1550,21.5685,34.9790,20.5108,36.3042
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,all,bev,46.4628,39.9478,52.8367,37.2782,55.4707,35.1769,57.9262
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,all,centre,44.8350,38.7390,51.2808,35.8829,54.0148,33.5653,56.4400
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,all,found,53.1065,47.4903,58.4469,44.5231,60.8755,41.4566,63.5345
-Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,day,strict3d,26.1281,21.1298,31.3127,19.2443,33.2781,18.1029,34.4390
+Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,day,strict3d,26.1281,21.1298,31.3128,19.2443,33.2781,18.1029,34.4390
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,day,bev,44.1349,36.7174,50.6754,33.9319,53.7043,31.4150,56.6706
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,day,centre,41.5862,34.4921,49.0036,31.3104,52.2564,28.8061,55.2137
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,r0_baseline,common,off,day,found,51.8310,45.4483,58.0241,41.7598,60.8206,37.8250,64.1299
@@ -1009,16 +1297,16 @@ Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,t4b,common,o
 Steps that failed,Ours: + PointPillars proposals + uncut points,v7a,t4b,common,off,night,found,5.6492,0.3123,23.8998,0.0881,32.2662,-0.3449,35.4790
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,all,strict3d,33.6420,26.6489,40.5294,23.6780,43.8709,21.6345,46.6305
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,all,bev,58.1056,51.1858,64.9629,48.0899,67.5584,45.6409,69.5638
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,all,centre,52.7720,48.1090,57.5602,46.1232,59.2686,44.6805,60.9089
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,all,centre,52.7720,48.1090,57.5602,46.1232,59.2686,44.6804,60.9089
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,all,found,53.3751,47.9319,58.8464,45.2588,61.5440,42.4850,64.6544
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,day,strict3d,30.8631,24.6676,39.3639,21.7274,42.9021,19.5594,45.8321
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,day,strict3d,30.8631,24.6676,39.3639,21.7273,42.9021,19.5594,45.8321
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,day,bev,57.3402,50.8777,65.4265,47.4688,68.5859,45.1498,70.5360
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,day,centre,51.2677,45.8918,56.6190,43.6434,58.6990,42.1822,60.5043
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,day,found,52.3478,46.0902,58.8989,42.8307,61.9883,39.6509,65.7587
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,strict3d,54.4269,36.2914,70.7976,27.3082,76.4751,16.8267,78.9251
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,strict3d,54.4269,36.2914,70.7976,27.3082,76.4750,16.8267,78.9251
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,centre,62.2720,52.6902,71.6707,49.7467,74.0065,47.5643,75.5573
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,found,62.7354,54.7229,71.4992,52.9780,72.8827,52.2554,73.0579
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,on,night,found,62.7354,54.7230,71.4992,52.9780,72.8827,52.2554,73.0579
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,common,on,all,strict3d,29.7692,24.3579,34.5589,22.2815,36.5600,20.9662,38.2249
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,common,on,all,bev,52.1996,46.2562,58.2133,43.5619,60.5117,41.6794,62.2964
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,common,on,all,centre,52.7087,48.0397,57.5114,46.0600,59.2094,44.6158,60.8651
@@ -1039,8 +1327,8 @@ Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_basel
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,day,bev,50.3220,42.8905,58.8054,39.2413,62.3150,36.1760,65.0656
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,day,centre,42.2977,35.5432,49.2244,32.3565,52.2318,29.9953,54.9252
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,day,found,50.8650,43.8523,57.4298,34.9212,60.4874,28.8923,63.9755
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,strict3d,54.4269,36.2914,70.7976,27.3082,76.4751,16.8267,78.9251
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5864,46.8407,81.0582
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,strict3d,54.4269,36.2914,70.7976,27.3082,76.4750,16.8267,78.9251
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,bev,66.4375,53.5364,79.5955,49.7388,81.5865,46.8407,81.0582
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,centre,62.1249,52.4724,71.6038,49.4851,73.9370,47.1740,75.5428
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,checked,off,night,found,59.4648,32.3127,68.8872,29.6118,70.6399,27.5725,71.0161
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,r0_baseline,common,off,all,strict3d,27.5811,22.7156,32.2166,20.8591,33.8183,19.7544,35.2909
@@ -1066,7 +1354,7 @@ Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,chec
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,on,night,strict3d,-0.0860,-0.2139,0.0000,-0.1955,0.0000,-0.1712,0.0000
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,on,night,bev,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,on,night,centre,4.1018,1.6678,7.0934,1.4731,7.9268,1.4710,8.3117
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,on,night,found,2.0813,0.0000,4.8180,0.0000,5.8825,0.0000,6.4024
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,on,night,found,2.0813,0.0000,4.8181,0.0000,5.8825,0.0000,6.4024
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,all,strict3d,0.9606,-0.1180,1.1859,-0.1517,1.2535,-0.1759,1.3230
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,all,bev,4.1550,2.6206,5.7294,2.3686,6.0442,1.6193,6.4615
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,all,centre,4.3538,3.3559,5.3240,2.9663,5.5551,2.4682,5.8271
@@ -1078,7 +1366,7 @@ Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,comm
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,night,strict3d,3.3623,0.0024,4.6163,0.0000,4.7194,-0.0006,4.5650
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,night,bev,3.9719,1.3397,6.5092,1.1663,7.2331,1.1188,7.7040
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,night,centre,4.1018,1.6678,7.0934,1.4731,7.9268,1.4710,8.3117
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,night,found,2.0813,0.0000,4.8180,0.0000,5.8600,0.0000,6.3627
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,on,night,found,2.0813,0.0000,4.8181,0.0000,5.8600,0.0000,6.3627
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,off,all,strict3d,-0.4215,-0.7067,-0.1472,-0.8240,-0.0866,-0.9444,-0.0227
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,off,all,bev,-1.4078,-2.1497,0.0803,-2.6108,-0.0894,-3.0438,0.0018
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,checked,off,all,centre,2.3794,1.0502,3.6300,0.3889,4.1404,-0.3710,4.7023
@@ -1102,16 +1390,16 @@ Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,comm
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,off,night,strict3d,3.3222,0.0039,4.5966,0.0009,4.7118,-0.0005,4.5596
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,off,night,bev,3.9587,1.3239,6.4948,1.1487,7.2245,1.1055,7.6939
 Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,off,night,centre,4.0723,1.6401,7.0870,1.4428,7.9090,1.4262,8.3082
-Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,off,night,found,0.5946,-25.9771,3.8986,-27.9503,4.8212,-28.5241,5.4975
+Steps that failed,Ours: + PointPillars proposals + second camera,v8_cut,t4b,common,off,night,found,0.5946,-25.9771,3.8986,-27.9503,4.8213,-28.5241,5.4975
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,strict3d,31.0686,23.5640,38.8179,20.1999,42.6133,18.1229,45.7775
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,bev,58.4805,51.1620,65.9489,47.6102,68.5747,44.5475,70.8996
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,centre,49.2597,44.3703,54.5015,42.1470,56.7875,40.3513,59.0624
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,all,found,48.6124,42.8219,54.9074,40.3580,57.6902,37.9198,61.0852
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,strict3d,27.6312,20.3768,36.7460,16.9940,40.8865,15.0058,44.2784
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,bev,58.4118,50.3480,66.5863,46.4869,69.7335,43.1336,72.2636
-Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,centre,46.9465,41.0961,52.9471,38.6152,55.5557,36.8920,58.2999
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,centre,46.9465,41.0961,52.9471,38.6151,55.5557,36.8920,58.2999
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,day,found,46.7760,40.5310,53.7411,37.4047,57.1203,34.4580,61.0281
-Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,strict3d,54.5773,36.3806,70.9233,27.3452,76.5498,16.9046,79.0144
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,strict3d,54.5773,36.3806,70.9234,27.3452,76.5498,16.9046,79.0144
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,bev,66.5186,53.6018,79.7295,49.7482,81.6559,46.8407,81.2675
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,centre,58.7330,48.5393,69.0717,45.2086,72.0561,41.4983,73.9743
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,on,night,found,61.1497,53.0880,70.5264,51.2640,72.4529,49.7126,73.1856
@@ -1135,12 +1423,12 @@ Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseli
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,bev,51.2649,42.5863,60.2036,38.6463,64.0530,35.2382,67.0745
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,centre,38.5065,31.5931,45.7608,28.5741,48.9617,26.2145,51.8754
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,day,found,45.8773,39.8702,52.6625,36.9890,55.8176,34.1161,59.4943
-Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,strict3d,54.5773,36.3806,70.9233,27.3452,76.5498,16.9046,79.0144
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,strict3d,54.5773,36.3806,70.9234,27.3452,76.5498,16.9046,79.0144
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,bev,66.5186,53.6018,79.7295,49.7482,81.6559,46.8407,81.2675
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,centre,58.5980,48.3107,68.9912,44.9207,71.9677,41.1111,73.9581
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,checked,off,night,found,60.5550,52.3964,69.5258,50.4036,71.2512,48.6654,72.1376
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,strict3d,24.8826,20.1079,29.9335,18.2523,31.8716,17.3711,33.3848
-Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,bev,43.9540,37.5117,50.6617,34.8292,53.5297,32.5546,56.2867
+Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,bev,43.9540,37.5117,50.6617,34.8292,53.5297,32.5545,56.2867
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,centre,41.9023,35.9468,48.3148,33.2139,51.2378,30.9207,53.7851
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,all,found,47.3590,42.1384,52.9686,39.8796,55.6225,37.4644,58.7664
 Steps that failed,Ours: + PointPillars proposals + beam score,v9_beams,r0_baseline,common,off,day,strict3d,21.9792,17.3308,27.7001,15.4869,29.5845,14.7753,30.9950
@@ -1206,7 +1494,7 @@ Published method without labels,"CPD, label generation only (no training), both 
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,day,strict3d,-0.6736,-2.3083,2.5281,-3.1814,4.2962,-4.1985,6.2161
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,day,bev,0.4958,-3.6882,4.9030,-5.3320,6.9899,-6.7825,9.1423
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,day,centre,-8.6564,-11.5435,-5.6103,-12.7618,-4.2575,-13.7907,-3.0243
-Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,day,found,-13.5925,-17.1307,-10.2772,-18.5043,-9.1032,-19.7198,-7.8729
+Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,day,found,-13.5925,-17.1307,-10.2772,-18.5043,-9.1031,-19.7198,-7.8729
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,night,strict3d,9.3651,2.1311,18.2924,0.5769,19.4818,0.0000,21.6734
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,night,bev,10.6970,3.1493,18.5928,1.0714,19.6545,0.8333,21.1133
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,on,night,centre,1.4413,0.4128,4.8103,0.1580,5.7138,0.0551,6.4859
@@ -1227,7 +1515,7 @@ Published method without labels,"CPD, label generation only (no training), both 
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,all,bev,2.7103,-1.2704,6.1166,-2.6042,7.7790,-3.9545,9.4770
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,all,centre,-4.7692,-6.9616,-2.2725,-8.0165,-1.3211,-9.0836,-0.3915
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,all,found,-9.6150,-12.7346,-6.8433,-13.8645,-5.6554,-14.9173,-4.5684
-Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,day,strict3d,-0.6914,-2.3131,2.4422,-3.1876,4.1388,-4.2025,6.0213
+Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,day,strict3d,-0.6914,-2.3131,2.4422,-3.1876,4.1387,-4.2025,6.0213
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,day,bev,1.0470,-2.9456,5.2064,-4.5032,7.2348,-5.9255,9.1408
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,day,centre,-7.3954,-10.2190,-4.4918,-11.4677,-3.1864,-12.7387,-1.9940
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,r0_baseline,checked,off,day,found,-13.6599,-17.3923,-10.5797,-18.6589,-9.3789,-19.7799,-8.1656
@@ -1272,8 +1560,8 @@ Published method without labels,"CPD, label generation only (no training), both 
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,on,night,centre,-56.7288,-66.2401,-46.6129,-68.8694,-43.6269,-70.0191,-40.5805
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,on,night,found,-56.5907,-65.8561,-48.6021,-68.0005,-47.0148,-67.7597,-47.4683
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,strict3d,-31.0267,-36.7175,-25.1738,-38.9174,-22.6677,-40.7475,-20.7779
-Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,bev,-49.8585,-59.0288,-41.8061,-63.3391,-37.6469,-67.5019,-33.5194
-Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,centre,-46.9691,-53.1979,-40.6680,-55.8973,-37.6365,-58.3348,-34.8830
+Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,bev,-49.8585,-59.0288,-41.8061,-63.3390,-37.6469,-67.5019,-33.5194
+Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,centre,-46.9691,-53.1979,-40.6680,-55.8973,-37.6365,-58.3347,-34.8830
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,all,found,-60.1432,-66.1970,-53.2223,-68.5484,-47.8754,-70.8839,-43.9483
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,day,strict3d,-29.8707,-36.3983,-24.3640,-38.5830,-21.8502,-40.4021,-19.8001
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,checked,off,day,bev,-51.0350,-61.1394,-42.5490,-65.7379,-37.8800,-70.5727,-33.3048
@@ -1289,7 +1577,7 @@ Published method without labels,"CPD, label generation only (no training), both 
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,all,found,-60.1611,-66.1490,-53.3593,-68.4680,-48.2792,-70.8803,-44.5135
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,day,strict3d,-25.9642,-31.3804,-21.6285,-33.0520,-19.8395,-34.6113,-18.4833
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,day,bev,-41.9712,-49.4879,-34.3739,-53.5190,-30.8573,-58.2113,-27.1501
-Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,day,centre,-47.2774,-54.1116,-40.4821,-56.9185,-37.0061,-59.7675,-34.0350
+Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,day,centre,-47.2774,-54.1116,-40.4821,-56.9185,-37.0061,-59.7675,-34.0349
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,day,found,-63.6037,-70.3934,-57.1966,-73.3459,-53.2457,-76.2522,-49.7652
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,night,strict3d,-34.9947,-45.1772,-24.3500,-48.3637,-19.6609,-48.9009,-14.3580
 Published method without labels,"CPD, label generation only (no training), both LiDARs",cpd_both,t4b,common,off,night,bev,-50.7693,-62.1758,-41.0912,-64.7397,-38.8603,-64.8938,-38.5453
@@ -1347,7 +1635,7 @@ Published method without labels,"CPD, label generation only, settings adapted on
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,all,bev,-53.7271,-61.9109,-46.2691,-65.0074,-42.8345,-67.5789,-39.6457
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,all,centre,-47.0192,-51.8609,-41.9521,-53.5552,-39.8530,-55.1521,-38.3798
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,all,found,-49.6150,-53.9862,-45.0241,-55.7362,-43.0855,-57.6926,-41.4786
-Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,day,strict3d,-32.8653,-40.7542,-26.6667,-44.1847,-23.7764,-46.9275,-21.4509
+Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,day,strict3d,-32.8653,-40.7541,-26.6667,-44.1847,-23.7764,-46.9275,-21.4509
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,day,bev,-56.6925,-65.4109,-48.7616,-68.9432,-45.0162,-72.0207,-41.4358
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,day,centre,-47.7955,-53.2119,-41.9347,-55.2112,-39.4379,-57.1625,-37.7942
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,on,day,found,-51.8310,-57.0176,-46.4750,-59.2672,-43.8976,-61.6346,-42.1740
@@ -1365,7 +1653,7 @@ Published method without labels,"CPD, label generation only, settings adapted on
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,day,found,-51.8086,-58.7887,-46.5774,-62.3102,-44.1312,-64.1240,-42.6360
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,night,strict3d,-35.3836,-47.1151,-25.2629,-50.0020,-20.4019,-50.0621,-14.9600
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,night,bev,-49.8739,-60.4332,-40.7788,-62.2406,-38.9833,-61.4521,-39.0183
-Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,night,centre,-53.7124,-61.5444,-45.4926,-62.8764,-43.5089,-62.2057,-41.0921
+Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,night,centre,-53.7124,-61.5444,-45.4926,-62.8763,-43.5089,-62.2057,-41.0921
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,common,on,night,found,-48.3647,-56.2618,-41.5246,-57.9133,-41.2757,-56.6589,-42.2222
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,off,all,strict3d,-31.7530,-38.0741,-25.7828,-40.6660,-23.3030,-42.6393,-21.3462
 Published method without labels,"CPD, label generation only, settings adapted on DAIR, both LiDARs",cpd_dair,t4b,checked,off,all,bev,-48.1060,-57.2820,-39.9224,-61.1823,-36.0019,-64.6036,-32.3104
@@ -1491,7 +1779,7 @@ Published method without labels,"CPD, label generation only (no training), south
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,all,bev,-48.2659,-54.6318,-40.4302,-57.5268,-37.1773,-59.3303,-34.6933
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,all,centre,-48.6714,-52.5471,-44.7993,-53.8021,-43.4394,-54.7025,-42.7262
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,all,found,-58.5855,-63.7593,-54.0937,-65.7378,-52.1670,-67.5415,-50.4686
-Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,day,strict3d,-22.5226,-30.8358,-15.5446,-34.8975,-12.5735,-38.4627,-10.8458
+Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,day,strict3d,-22.5226,-30.8358,-15.5446,-34.8975,-12.5735,-38.4626,-10.8458
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,day,bev,-45.0802,-53.2102,-37.1490,-56.5344,-33.4515,-59.2696,-30.8336
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,day,centre,-52.9264,-57.3325,-48.8801,-58.6661,-47.4808,-59.7023,-46.9950
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,day,found,-66.3671,-72.1903,-61.0328,-74.6821,-58.8186,-76.9880,-56.9984
@@ -1501,7 +1789,7 @@ Published method without labels,"CPD, label generation only (no training), south
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,on,night,found,-31.4172,-39.6771,-22.8005,-41.9937,-19.1509,-43.2012,-15.2577
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,all,strict3d,-25.3162,-29.7972,-20.2345,-31.7131,-18.4678,-33.1364,-17.2098
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,all,bev,-37.8974,-43.2809,-32.9332,-45.3197,-30.8690,-46.6023,-29.3010
-Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,all,centre,-48.6094,-52.4755,-44.7408,-53.7421,-43.3768,-54.6341,-42.6834
+Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,all,centre,-48.6094,-52.4755,-44.7408,-53.7422,-43.3768,-54.6341,-42.6834
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,all,found,-58.5855,-63.4536,-54.0032,-65.5919,-52.0290,-67.4712,-50.3798
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,day,strict3d,-23.1791,-28.6616,-17.8748,-30.8778,-15.7518,-32.6951,-14.9812
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,on,day,bev,-37.9512,-44.2985,-32.1111,-46.6556,-29.8324,-48.2835,-28.1839
@@ -1522,14 +1810,14 @@ Published method without labels,"CPD, label generation only (no training), south
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,off,night,strict3d,-53.2018,-66.6734,-38.3830,-70.4440,-31.8914,-72.6291,-22.7990
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,off,night,bev,-54.2283,-69.0368,-41.9444,-72.5000,-37.5000,-72.6316,-32.0000
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,off,night,centre,-26.7081,-35.3360,-17.1699,-38.2006,-12.9549,-39.9906,-8.6107
-Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,off,night,found,-29.9306,-37.6377,-21.8586,-40.2254,-18.5329,-41.6437,-14.6949
+Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,checked,off,night,found,-29.9306,-37.6377,-21.8586,-40.2254,-18.5329,-41.6436,-14.6949
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,all,strict3d,-24.4066,-28.6843,-19.6260,-30.4041,-17.9546,-31.7296,-16.7286
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,all,bev,-34.8866,-40.3153,-30.0712,-42.4868,-28.1753,-43.8019,-26.6056
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,all,centre,-42.4524,-47.2241,-38.0606,-49.1031,-36.7107,-50.6414,-35.7542
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,all,found,-56.6876,-62.3234,-52.2966,-64.4145,-50.3313,-66.2413,-48.8234
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,day,strict3d,-22.1493,-27.1312,-17.1498,-29.2079,-15.2358,-30.6992,-14.5859
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,day,bev,-34.5003,-40.7015,-28.8654,-43.1696,-26.7752,-45.0394,-25.0518
-Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,day,centre,-44.9564,-50.4762,-40.1798,-52.7973,-38.7165,-54.6762,-38.2704
+Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,day,centre,-44.9564,-50.4762,-40.1798,-52.7973,-38.7165,-54.6761,-38.2704
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,day,found,-65.1539,-71.3018,-59.9594,-73.7146,-57.5159,-76.0120,-55.7234
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,night,strict3d,-32.1199,-39.2382,-22.0896,-41.8417,-17.4146,-42.3719,-12.3845
 Published method without labels,"CPD, label generation only (no training), south LiDAR",cpd_south,k01_no_seeds,common,off,night,bev,-32.4320,-39.9579,-24.6490,-42.3908,-20.0000,-42.5415,-17.2320

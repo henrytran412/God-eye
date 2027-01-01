@@ -755,6 +755,258 @@ Steps,Ours: + PointPillars proposals,t4b,common,off,night,found,64.0238
 Steps,Ours: + PointPillars proposals,t4b,common,off,night,found_own_limit,68.9792
 Steps,Ours: + PointPillars proposals,t4b,common,off,night,equal,46.2179
 Steps,Ours: + PointPillars proposals,t4b,common,off,night,never,3.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,strict3d,34.6664
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,bev,62.9160
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,centre,55.7701
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,found,74.5568
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,found_own_limit,74.5568
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,equal,57.0642
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,all,never,22.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,strict3d,33.8834
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,bev,63.4171
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,centre,56.7328
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,found,77.5331
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,found_own_limit,76.8591
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,equal,58.9022
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,day,never,17.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,strict3d,54.5129
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,bev,66.4375
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,centre,58.1702
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,found,65.8077
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,found_own_limit,68.9792
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,equal,51.4811
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,on,night,never,2.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,strict3d,32.6368
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,bev,56.3458
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,centre,48.6404
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,found,73.4646
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,found_own_limit,73.4646
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,equal,53.7002
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,all,never,27.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,strict3d,31.9781
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,bev,56.8651
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,centre,48.6388
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,found,76.8591
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,found_own_limit,75.4662
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,equal,57.0524
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,day,never,20.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,strict3d,54.5129
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,bev,66.4375
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,centre,58.0526
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,found,64.0238
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,found_own_limit,68.9792
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,equal,46.2179
+Steps,"Ours: the same, each recording made alone",t4b_alone,checked,off,night,never,3.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,strict3d,30.0993
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,bev,52.7466
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,centre,55.7391
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,found,74.5389
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,found_own_limit,74.5389
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,equal,57.0300
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,all,never,22.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,strict3d,28.8905
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,bev,52.9415
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,centre,56.7086
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,found,77.5107
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,found_own_limit,76.8591
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,equal,58.8600
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,day,never,17.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,strict3d,42.7302
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,bev,60.7053
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,centre,58.1702
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,found,65.8077
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,found_own_limit,68.9792
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,equal,51.4811
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,on,night,never,2.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,strict3d,28.2793
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,bev,48.0018
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,centre,48.6140
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,found,73.4646
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,found_own_limit,73.4646
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,equal,53.7002
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,all,never,27.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,strict3d,27.1612
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,bev,47.9139
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,centre,48.6186
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,found,76.8591
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,found_own_limit,75.4662
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,equal,57.0524
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,day,never,20.0000
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,strict3d,42.7195
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,bev,60.6451
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,centre,58.0526
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,found,64.0238
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,found_own_limit,68.9792
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,equal,46.2179
+Steps,"Ours: the same, each recording made alone",t4b_alone,common,off,night,never,3.0000
+Steps,"Ours: final, offline",v11,checked,on,all,strict3d,35.6067
+Steps,"Ours: final, offline",v11,checked,on,all,bev,62.8614
+Steps,"Ours: final, offline",v11,checked,on,all,centre,56.7669
+Steps,"Ours: final, offline",v11,checked,on,all,found,74.8433
+Steps,"Ours: final, offline",v11,checked,on,all,found_own_limit,74.8433
+Steps,"Ours: final, offline",v11,checked,on,all,equal,55.3451
+Steps,"Ours: final, offline",v11,checked,on,all,never,25.0000
+Steps,"Ours: final, offline",v11,checked,on,day,strict3d,34.0041
+Steps,"Ours: final, offline",v11,checked,on,day,bev,63.4674
+Steps,"Ours: final, offline",v11,checked,on,day,centre,57.3911
+Steps,"Ours: final, offline",v11,checked,on,day,found,77.3534
+Steps,"Ours: final, offline",v11,checked,on,day,found_own_limit,76.7243
+Steps,"Ours: final, offline",v11,checked,on,day,equal,57.9586
+Steps,"Ours: final, offline",v11,checked,on,day,never,19.0000
+Steps,"Ours: final, offline",v11,checked,on,night,strict3d,55.4174
+Steps,"Ours: final, offline",v11,checked,on,night,bev,68.7082
+Steps,"Ours: final, offline",v11,checked,on,night,centre,61.2320
+Steps,"Ours: final, offline",v11,checked,on,night,found,69.2765
+Steps,"Ours: final, offline",v11,checked,on,night,found_own_limit,70.5649
+Steps,"Ours: final, offline",v11,checked,on,night,equal,52.8238
+Steps,"Ours: final, offline",v11,checked,on,night,never,2.0000
+Steps,"Ours: final, offline",v11,checked,off,all,strict3d,33.6527
+Steps,"Ours: final, offline",v11,checked,off,all,bev,56.3818
+Steps,"Ours: final, offline",v11,checked,off,all,centre,49.4544
+Steps,"Ours: final, offline",v11,checked,off,all,found,74.0376
+Steps,"Ours: final, offline",v11,checked,off,all,found_own_limit,74.0376
+Steps,"Ours: final, offline",v11,checked,off,all,equal,53.5186
+Steps,"Ours: final, offline",v11,checked,off,all,never,28.0000
+Steps,"Ours: final, offline",v11,checked,off,day,strict3d,32.2382
+Steps,"Ours: final, offline",v11,checked,off,day,bev,57.0708
+Steps,"Ours: final, offline",v11,checked,off,day,centre,49.2596
+Steps,"Ours: final, offline",v11,checked,off,day,found,76.7243
+Steps,"Ours: final, offline",v11,checked,off,day,found_own_limit,75.4887
+Steps,"Ours: final, offline",v11,checked,off,day,equal,56.4030
+Steps,"Ours: final, offline",v11,checked,off,day,never,21.0000
+Steps,"Ours: final, offline",v11,checked,off,night,strict3d,55.4174
+Steps,"Ours: final, offline",v11,checked,off,night,bev,68.7082
+Steps,"Ours: final, offline",v11,checked,off,night,centre,61.0964
+Steps,"Ours: final, offline",v11,checked,off,night,found,67.5917
+Steps,"Ours: final, offline",v11,checked,off,night,found_own_limit,70.5649
+Steps,"Ours: final, offline",v11,checked,off,night,equal,47.8530
+Steps,"Ours: final, offline",v11,checked,off,night,never,3.0000
+Steps,"Ours: final, offline",v11,common,on,all,strict3d,29.8553
+Steps,"Ours: final, offline",v11,common,on,all,bev,53.3120
+Steps,"Ours: final, offline",v11,common,on,all,centre,56.7388
+Steps,"Ours: final, offline",v11,common,on,all,found,74.8433
+Steps,"Ours: final, offline",v11,common,on,all,found_own_limit,74.8433
+Steps,"Ours: final, offline",v11,common,on,all,equal,55.3451
+Steps,"Ours: final, offline",v11,common,on,all,never,25.0000
+Steps,"Ours: final, offline",v11,common,on,day,strict3d,29.0571
+Steps,"Ours: final, offline",v11,common,on,day,bev,53.3420
+Steps,"Ours: final, offline",v11,common,on,day,centre,57.3664
+Steps,"Ours: final, offline",v11,common,on,day,found,77.3534
+Steps,"Ours: final, offline",v11,common,on,day,found_own_limit,76.7243
+Steps,"Ours: final, offline",v11,common,on,day,equal,57.9586
+Steps,"Ours: final, offline",v11,common,on,day,never,19.0000
+Steps,"Ours: final, offline",v11,common,on,night,strict3d,42.1363
+Steps,"Ours: final, offline",v11,common,on,night,bev,62.1758
+Steps,"Ours: final, offline",v11,common,on,night,centre,61.2320
+Steps,"Ours: final, offline",v11,common,on,night,found,69.2765
+Steps,"Ours: final, offline",v11,common,on,night,found_own_limit,70.5649
+Steps,"Ours: final, offline",v11,common,on,night,equal,52.8238
+Steps,"Ours: final, offline",v11,common,on,night,never,2.0000
+Steps,"Ours: final, offline",v11,common,off,all,strict3d,28.0621
+Steps,"Ours: final, offline",v11,common,off,all,bev,48.3631
+Steps,"Ours: final, offline",v11,common,off,all,centre,49.4306
+Steps,"Ours: final, offline",v11,common,off,all,found,74.0376
+Steps,"Ours: final, offline",v11,common,off,all,found_own_limit,74.0376
+Steps,"Ours: final, offline",v11,common,off,all,equal,53.5186
+Steps,"Ours: final, offline",v11,common,off,all,never,28.0000
+Steps,"Ours: final, offline",v11,common,off,day,strict3d,27.2808
+Steps,"Ours: final, offline",v11,common,off,day,bev,48.4135
+Steps,"Ours: final, offline",v11,common,off,day,centre,49.2390
+Steps,"Ours: final, offline",v11,common,off,day,found,76.7243
+Steps,"Ours: final, offline",v11,common,off,day,found_own_limit,75.4887
+Steps,"Ours: final, offline",v11,common,off,day,equal,56.4030
+Steps,"Ours: final, offline",v11,common,off,day,never,21.0000
+Steps,"Ours: final, offline",v11,common,off,night,strict3d,42.1119
+Steps,"Ours: final, offline",v11,common,off,night,bev,62.1332
+Steps,"Ours: final, offline",v11,common,off,night,centre,61.0964
+Steps,"Ours: final, offline",v11,common,off,night,found,67.5917
+Steps,"Ours: final, offline",v11,common,off,night,found_own_limit,70.5649
+Steps,"Ours: final, offline",v11,common,off,night,equal,47.8530
+Steps,"Ours: final, offline",v11,common,off,night,never,3.0000
+Steps,"Ours: final, live",live_closer,checked,on,all,strict3d,28.4333
+Steps,"Ours: final, live",live_closer,checked,on,all,bev,57.6283
+Steps,"Ours: final, live",live_closer,checked,on,all,centre,53.9010
+Steps,"Ours: final, live",live_closer,checked,on,all,found,70.9579
+Steps,"Ours: final, live",live_closer,checked,on,all,found_own_limit,70.9579
+Steps,"Ours: final, live",live_closer,checked,on,all,equal,52.8254
+Steps,"Ours: final, live",live_closer,checked,on,all,never,19.0000
+Steps,"Ours: final, live",live_closer,checked,on,day,strict3d,26.6968
+Steps,"Ours: final, live",live_closer,checked,on,day,bev,57.1228
+Steps,"Ours: final, live",live_closer,checked,on,day,centre,54.4100
+Steps,"Ours: final, live",live_closer,checked,on,day,found,73.5116
+Steps,"Ours: final, live",live_closer,checked,on,day,found_own_limit,72.5455
+Steps,"Ours: final, live",live_closer,checked,on,day,equal,53.8787
+Steps,"Ours: final, live",live_closer,checked,on,day,never,17.0000
+Steps,"Ours: final, live",live_closer,checked,on,night,strict3d,50.9932
+Steps,"Ours: final, live",live_closer,checked,on,night,bev,61.9099
+Steps,"Ours: final, live",live_closer,checked,on,night,centre,54.9770
+Steps,"Ours: final, live",live_closer,checked,on,night,found,62.0416
+Steps,"Ours: final, live",live_closer,checked,on,night,found_own_limit,65.0149
+Steps,"Ours: final, live",live_closer,checked,on,night,equal,44.7794
+Steps,"Ours: final, live",live_closer,checked,on,night,never,1.0000
+Steps,"Ours: final, live",live_closer,checked,off,all,strict3d,27.4068
+Steps,"Ours: final, live",live_closer,checked,off,all,bev,52.0264
+Steps,"Ours: final, live",live_closer,checked,off,all,centre,48.0190
+Steps,"Ours: final, live",live_closer,checked,off,all,found,69.4539
+Steps,"Ours: final, live",live_closer,checked,off,all,found_own_limit,69.4539
+Steps,"Ours: final, live",live_closer,checked,off,all,equal,50.2869
+Steps,"Ours: final, live",live_closer,checked,off,all,never,22.0000
+Steps,"Ours: final, live",live_closer,checked,off,day,strict3d,25.8449
+Steps,"Ours: final, live",live_closer,checked,off,day,bev,51.3456
+Steps,"Ours: final, live",live_closer,checked,off,day,centre,47.7384
+Steps,"Ours: final, live",live_closer,checked,off,day,found,72.5455
+Steps,"Ours: final, live",live_closer,checked,off,day,found_own_limit,69.2429
+Steps,"Ours: final, live",live_closer,checked,off,day,equal,52.4887
+Steps,"Ours: final, live",live_closer,checked,off,day,never,17.0000
+Steps,"Ours: final, live",live_closer,checked,off,night,strict3d,50.7987
+Steps,"Ours: final, live",live_closer,checked,off,night,bev,61.7931
+Steps,"Ours: final, live",live_closer,checked,off,night,centre,54.5881
+Steps,"Ours: final, live",live_closer,checked,off,night,found,59.2666
+Steps,"Ours: final, live",live_closer,checked,off,night,found_own_limit,64.9158
+Steps,"Ours: final, live",live_closer,checked,off,night,equal,41.5338
+Steps,"Ours: final, live",live_closer,checked,off,night,never,2.0000
+Steps,"Ours: final, live",live_closer,common,on,all,strict3d,20.4569
+Steps,"Ours: final, live",live_closer,common,on,all,bev,46.6661
+Steps,"Ours: final, live",live_closer,common,on,all,centre,53.8813
+Steps,"Ours: final, live",live_closer,common,on,all,found,70.9579
+Steps,"Ours: final, live",live_closer,common,on,all,found_own_limit,70.9579
+Steps,"Ours: final, live",live_closer,common,on,all,equal,52.8254
+Steps,"Ours: final, live",live_closer,common,on,all,never,19.0000
+Steps,"Ours: final, live",live_closer,common,on,day,strict3d,19.3055
+Steps,"Ours: final, live",live_closer,common,on,day,bev,45.2458
+Steps,"Ours: final, live",live_closer,common,on,day,centre,54.3903
+Steps,"Ours: final, live",live_closer,common,on,day,found,73.5116
+Steps,"Ours: final, live",live_closer,common,on,day,found_own_limit,72.5455
+Steps,"Ours: final, live",live_closer,common,on,day,equal,53.8787
+Steps,"Ours: final, live",live_closer,common,on,day,never,17.0000
+Steps,"Ours: final, live",live_closer,common,on,night,strict3d,31.9243
+Steps,"Ours: final, live",live_closer,common,on,night,bev,57.1951
+Steps,"Ours: final, live",live_closer,common,on,night,centre,54.9770
+Steps,"Ours: final, live",live_closer,common,on,night,found,62.0416
+Steps,"Ours: final, live",live_closer,common,on,night,found_own_limit,65.0149
+Steps,"Ours: final, live",live_closer,common,on,night,equal,44.7794
+Steps,"Ours: final, live",live_closer,common,on,night,never,1.0000
+Steps,"Ours: final, live",live_closer,common,off,all,strict3d,19.8781
+Steps,"Ours: final, live",live_closer,common,off,all,bev,42.4314
+Steps,"Ours: final, live",live_closer,common,off,all,centre,48.0017
+Steps,"Ours: final, live",live_closer,common,off,all,found,69.4539
+Steps,"Ours: final, live",live_closer,common,off,all,found_own_limit,69.4539
+Steps,"Ours: final, live",live_closer,common,off,all,equal,50.2869
+Steps,"Ours: final, live",live_closer,common,off,all,never,22.0000
+Steps,"Ours: final, live",live_closer,common,off,day,strict3d,18.6531
+Steps,"Ours: final, live",live_closer,common,off,day,bev,40.7921
+Steps,"Ours: final, live",live_closer,common,off,day,centre,47.7213
+Steps,"Ours: final, live",live_closer,common,off,day,found,72.5455
+Steps,"Ours: final, live",live_closer,common,off,day,found_own_limit,69.2429
+Steps,"Ours: final, live",live_closer,common,off,day,equal,52.4887
+Steps,"Ours: final, live",live_closer,common,off,day,never,17.0000
+Steps,"Ours: final, live",live_closer,common,off,night,strict3d,31.7928
+Steps,"Ours: final, live",live_closer,common,off,night,bev,56.9519
+Steps,"Ours: final, live",live_closer,common,off,night,centre,54.5881
+Steps,"Ours: final, live",live_closer,common,off,night,found,59.2666
+Steps,"Ours: final, live",live_closer,common,off,night,found_own_limit,64.9158
+Steps,"Ours: final, live",live_closer,common,off,night,equal,41.5338
+Steps,"Ours: final, live",live_closer,common,off,night,never,2.0000
 Steps that failed,Positions averaged with PointPillars,t4_combo,checked,on,all,strict3d,18.8686
 Steps that failed,Positions averaged with PointPillars,t4_combo,checked,on,all,bev,68.3101
 Steps that failed,Positions averaged with PointPillars,t4_combo,checked,on,all,centre,58.1851
