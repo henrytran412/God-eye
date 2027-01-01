@@ -65,8 +65,8 @@ Of the night cars our camera never proposes, 84% are inside the second camera's 
 - [x] Add a ready-trained LiDAR detector (T4). *Averaging its boxes with ours failed (#15). Letting it find cars that our own fit then places passed: night cars found 35 → 66 (#18). Letting it vote on our boxes failed its check (#20).*
 - [ ] Combine the parts that passed, offline and live-style.
 - [ ] Try a newer image detector (T5).
-- [ ] Handle cars cut off by the image edge (T6).
-- [ ] Rescue good boxes with a low score (T7).
+- [x] Handle cars cut off by the image edge (T6). *Dropped before building: with both LiDARs it could bring at most 2.2 points. #26*
+- [ ] Rescue good boxes with a low score (T7). *A related idea, a better order of the boxes, failed three times (#20, #26). Ask again at the second intersection.*
 - [ ] By Sunday 17 January: choose the final version by a rule written down before the last scores, and freeze it.
 
 ### 18–24 January: second intersection and speed
