@@ -57,7 +57,9 @@ The last digits differ because the LiDAR detector adds on the GPU in no fixed or
 | TUMTraf, 81 development sweeps | 11-12 | 8 | 2.5 |
 
 - **The rule was corrected after the dry run, on 1 January 2027.** At first I divided DAIR's median inside the picture by RESOLVE's median of the whole cloud. That gave 0.053 and mixed two things. It came to light when the same rule was to be used at TUMTraf. The dry run was made with 0.053. The correction is 14%, against a shift of about 17 times.
-- **Our frozen method does not change at TUMTraf.** T4b used the brightness as shipped there, also for its LiDAR detector, and keeps it. How the unchanged weights do there with 2.5 is being tested.
+- **Our frozen method does not change at TUMTraf.** T4b used the brightness as shipped there, also for its LiDAR detector, and keeps it.
+- **Matching the brightness does not help the unchanged weights at TUMTraf.** With 2.5 they have 0.57 sure cars a frame (above 0.45), against 0.61 as shipped: 0.85 against 0.91 by day, 0.04 against 0.05 at night. Counted without labels on frames 540-2159, south LiDAR. Written down before: I expected 0.4 to 0.9, and a clear rise would have been 1.2. So nothing was scored.
+- **So brightness explains most of the missing sure cars on RESOLVE's one open recording, and none at TUMTraf.** At RESOLVE they rise from 1.83 to 5.53 a frame (section 4).
 - An earlier test at TUMTraf found no fault with the brightness ([ATTRIBUTION.md](../repair/ATTRIBUTION.md)). It had medians of 13 and 11, and the whole clouds do agree.
 - **Not one factor per recording.** Inside the picture, brightness falls from about 330 to between 29 and 45 in the recordings of 22 November. It is low in 8 of the 9 recordings for which the weather archive gives rain. A wet road swallows the light. A factor per recording would hide that.
 - So 13 recordings probably show a wet road: two on 21 November, six on the 22nd, one on the 23rd, one on 7 January and three on 8 January.
@@ -125,6 +127,20 @@ Seen in three pictures and not repaired, because nothing may be tuned on this pl
 - **A false car in a hedge.** T4b adds it in 77 of 119 frames at the same spot, with a confidence of 0.41. It stands 50.5 m from the middle, just outside the main region. It counts in the scores without a limit. Another added box that hardly moves lies 6 m behind it.
 - **Pickups get a box of car length,** so a part of them sticks out.
 - In the second picture a waiting pickup gets a box turned by about 45 degrees. In the third, two pickups have no box of ours above 0.3, and the unchanged detector has both.
+
+### The road map, checked
+
+At TUMTraf another agent found that our road map lies 0.34 m too high in a ring around the mast: the lowest beam passes above the road there, so those cells only ever see cars. I ran the same check here, without labels, on one sweep of each of the 202 recordings, odd and even days apart.
+
+| Driving area up to 50 m | Camera 4 | Camera 2 |
+|---|---:|---:|
+| Cells compared | 3,364 | 3,378 |
+| 90% of them agree within | 2.6 cm | 2.7 cm |
+| Off by more than 15 cm | 56 (1.7%) | 52 (1.5%) |
+| Not comparable, no steady height | 329 | 327 |
+
+- **There is no such ring here.** Cells without a steady height within 20 m of the LiDARs lie 10 to 18 cm below the road plane at the median, not at the height of cars.
+- The wrong cells I looked at for camera 4 lie on the side with the bushes. 78 of the 329 cells without a steady height stand more than 0.3 m above the road plane. Nothing was changed.
 
 ## 5. Uncut points: why the second question was dropped
 
