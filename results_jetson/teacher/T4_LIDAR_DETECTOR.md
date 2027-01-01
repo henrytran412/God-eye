@@ -28,7 +28,7 @@ Nothing was trained here. These are development results on frames 540-2159, cars
 | BEV | +18.95 | +14.83 to +23.13 | +13.29 to +24.62 | +11.85 to +25.52 |
 | Centre distance | +9.51 | +7.09 to +11.88 | +6.49 to +12.63 | +5.68 to +12.76 |
 
-Without any one of the 71 vehicles, the strict 3D change stays between -10.08 and -6.87. Without the evaluator's 0.45 score cut, strict 3D goes from 28.71 to 18.98.
+Without any one of the 68 vehicles, the strict 3D change stays between -10.08 and -6.87. (A car whose label ID changes counts as one vehicle. Before that correction there were 71, with the same range.) Without the evaluator's 0.45 score cut, strict 3D goes from 28.71 to 18.98.
 
 **Without the north-only rule** of the scoring (see [T1](T1_BOTH_LIDARS.md)) the verdict is the same. This was added after the run, on the same boxes:
 
