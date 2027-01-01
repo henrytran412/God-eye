@@ -177,16 +177,27 @@ Read with care: cars of one recording share light and calibration, which this es
 
 ## 8. Order of the one run
 
+Both cameras, day, dusk and night are scored in **one** start, by `code/edge/resolve/one_run.py`.
+
 1. 17 January: the version is frozen. Commit and hashes go into the blanks below.
-2. The set-up is rebuilt from the raw files with the frozen scripts.
-3. All systems run on all test recordings, both cameras: ours with `final/alone.sh`, which calls `final/final_both.sh` for each recording alone (section 10), the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
-4. The user says yes, in writing.
-5. `score.py run` is started once, with `RESOLVE_LABELS=approved`. Without this it refuses every recording but the open one.
-6. Everything it prints goes into the report, whatever it shows.
+2. The set-up is rebuilt from the raw files with the frozen scripts, the maps of driving directions last.
+3. All systems run on all test recordings: one folder for each camera, ours with `ours.sh` (each recording alone, section 10), the others with `site.sh`. Each box file gets a card: system, camera, recordings, commit, and the hashes of the set-up, of every input and of the boxes.
+4. `one_run.py check` tests everything that can go wrong without a label, and writes the hashes of all 14 box files into `PREDICTIONS.sha256`. **This list is committed before the label file is opened.** Its own hash goes into the blanks below.
+5. The user says yes, in writing. The hash of this finished protocol goes into `APPROVED`.
+6. `one_run.py score` is started. It tests everything once more, sets a marker that names the hash list, and waits until it is on the disk. Only then does it read the labels.
+7. Everything it prints goes into the report, whatever it shows.
 
-A fault found **before** step 5 may be repaired and is listed. After step 5 nothing is changed, with one exception: **if the scoring crashes,** it may be repaired so that it runs through, on the same hashed files. No rule, limit or measure may change with it, and the change is published. If the scoring itself turns out to be wrong, both results are reported.
+**What stops the run before a label is read:** a blank or a changed protocol; code, weights or set-up files that differ from the frozen list; a box file that is missing, broken, changed, the same as another one, from another camera, set-up or commit, or made with files outside the frozen list; other recordings than section 2 names; a scan twice; more than ten scans a second; a broken number in a box; a system without any car. If a system has no car at all in more than a third of the recordings, the user decides and writes it down.
 
-`score.py run` refuses a missing, empty or incomplete prediction file before it opens a label. It writes its results after each of the 16 combinations. It prints the marks and the brightness claim itself, by the rules of sections 5 and 6.
+**After the marker** no other boxes are accepted, and nothing of the result is shown before all of it is there.
+
+- **A power cut:** the same command goes on. Every finished part is a file of its own, whole or not there.
+- **A crash of the scoring:** it may be repaired so that it runs through, on the same hashed files. No rule, limit or measure may change with it. A second agent and the user must agree, the change is published, and the program allows changes to the scorer only. As soon as one result exists, nothing may be repaired any more.
+- If the scoring itself turns out to be wrong, both results are reported.
+
+A fault found **before** the marker may be repaired and is listed.
+
+**What gets lost on the way.** A scan without a picture within 60 ms is not used: about 1% of the scans, no recording more than 5%. The result lists every recording with its scans, the used ones, the labelled ones and the labels.
 
 ## 9. Checked so far, on the open recording only
 
@@ -201,7 +212,8 @@ No system was scored. `score.py check` used made-up predictions.
 ## 10. Blanks, filled at the freeze
 
 - Commit: ____ Name of the frozen version: ____ (candidate since 1 January 2027: version 11)
-- Hashes of `final/`, `lidar_det/`, `code/edge/resolve/` and of the weights: ____
+- SHA-256 of `FROZEN.sha256`: ____ The list holds `code/edge/resolve/`, the evaluator (`evaluate/`, `evaluate_checked/`), `final/`, `lidar_det/`, `eval_repair.py`, the list of the code around ours (`around.txt`), the set-up files of the place (calibration, clock, catalogue, brightness, road map, empty road, directions), the weights, and the size of the label file.
+- SHA-256 of `PREDICTIONS.sha256`, the hashes of all box files: ____ Committed as: ____
 - Brightness: **one factor for the place, 0.060,** for our method and for the detectors we compare with. Decided on 1 January 2027.
 - **Each recording is made alone.** Decided by the lead on 1 January 2027, 08:57, before any label of the test was opened. It replaces the plan of the same day, 04:10: all day recordings of a camera in one run, dusk and night in another. The reasons:
   - Version 11 was judged that way, and the locked recordings at TUMTraf are made that way. So both tests use the same method.

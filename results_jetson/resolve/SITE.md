@@ -16,6 +16,9 @@
 | `directions.sh` | The map of driving directions, from recordings outside the test (section 6) |
 | `ours.sh` | Our version, each recording alone, through the shared programs `final/alone.sh` and `final/final_both.sh` |
 | `site.sh` | The systems we compare with: unchanged detector (four runs) and the LiDAR detector alone (two runs) |
+| `same_inputs.sh`, `card.py` | A work folder belongs to one set of inputs, and every finished box file gets a card that says where it comes from |
+| `one_run.py` | Everything after the boxes, for both cameras: checks, hash list, marker, labels, result (protocol, section 8) |
+| `score.py` | The scoring rules. Without `one_run.py` it only reads the open recording |
 
 The five points from [SETUP.md](SETUP.md#5-converter):
 
