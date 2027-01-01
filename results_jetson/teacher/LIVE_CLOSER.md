@@ -1,14 +1,73 @@
 # Bringing the live version closer to the offline one, without labels
 
-1 January 2027. Frames 540-2159. Nothing here was scored with labels.
+1 January 2027. Frames 540-2159. Everything up to the one scored run was done without labels.
 
 **Live and offline see the same sensors, but live is much worse.** Version 10 (live) has 22.93 in strict 3D, T4b (offline) 35.70. So we used our own offline boxes as the teacher, measured how far live is from them, found the parts that cause it, and repaired those with past data only.
 
-**Result against our own offline boxes:** strict 3D AP rises from 59.4 to 71.7 (100 would be equal to offline). The day gain is solid. The night gain comes almost only from one car.
+**Passed (version 12, one scored run).** Strict 3D rises from 22.93 to **28.43**, BEV from 55.4 to 57.6, and night cars found at one limit from 57.3 to 62.0. All marks hold in both scorings. This is the last live score before the freeze.
 
-**This is not yet a better score.** The measure is a weak guide: from December's live version to version 10 it rose by 14.7 points (44.7 to 59.4), while strict 3D with labels rose by only 1.1. One scored run has to decide.
+- **It is above the plan's live targets for 3 January (25) and 10 January (27)**, and 0.6 below the one for 17 January (29).
+- **The gain is by day.** At night strict 3D stays where it was (51.7 to 51.0).
+- **Offline is still better:** T4b has 35.70.
+- **These are development results.** The repairs were chosen without labels, but on the same frames that were scored.
 
-## The measure
+## The scored run
+
+Cars only. Cars labelled only for the north LiDAR count neither for nor against. Night cars found: one confidence limit for day and night.
+
+| | Strict 3D | BEV | Centre distance | Cars found | Night cars found | The same, without the biggest car |
+|---|---:|---:|---:|---:|---:|---:|
+| `k05_live_no_seeds` (live, December) | 21.87 | 47.75 | 45.94 | 61.9 | 33.8 | 48.9 |
+| Version 10 (live), **the reference** | 22.93 | 55.39 | 53.07 | 69.6 | 57.3 | 54.2 |
+| **Version 12** (live, this note) | **28.43** | **57.63** | **53.90** | **71.0** | **62.0** | **56.9** |
+| T4b (offline) | 35.70 | 62.86 | 55.76 | 74.6 | 65.8 | 62.8 |
+
+| | Strict 3D day | Strict 3D night | BEV day | BEV night | Centre distance day | Centre distance night |
+|---|---:|---:|---:|---:|---:|---:|
+| Version 10 | 21.44 | 51.69 | 54.95 | 62.35 | 53.84 | 54.16 |
+| **Version 12** | **26.70** | 50.99 | 57.12 | 61.91 | 54.41 | 54.98 |
+| T4b (offline) | 33.66 | 54.51 | 63.39 | 66.44 | 56.76 | 58.17 |
+
+Version 12 minus version 10, with 95% intervals:
+
+| | Change | 2 s blocks | 5 s blocks | 10 s blocks | Without any one car | Mark |
+|---|---:|---|---|---|---|---|
+| Strict 3D | **+5.50** | +2.14 to +8.99 | +1.34 to +10.03 | +1.00 to +10.78 | +3.36 to +6.72 | at least +2, above zero at 2 s: **passed** |
+| BEV | +2.23 | +1.01 to +5.82 | +0.63 to +6.37 | +0.58 to +6.55 | +1.15 to +4.08 | not shown worse: **passed** |
+| Centre distance | +0.83 | -0.15 to +1.73 | -0.39 to +1.84 | -0.46 to +1.81 | +0.48 to +1.55 | not shown worse: **passed** |
+| Night cars found, one limit | +4.8 | +1.1 to +8.8 | +0.2 to +9.5 | -0.1 to +8.9 | +2.7 to +6.5 | not more than 1 lower: **passed** |
+
+**The same without excused cars** (every box on a car labelled only for the north LiDAR is a false alarm):
+
+| | Version 10 | Version 12 | Change | 2 s blocks | 10 s blocks | Without any one car |
+|---|---:|---:|---:|---|---|---|
+| Strict 3D | 22.04 | 27.41 | **+5.37** | +2.23 to +8.78 | +1.22 to +10.60 | +3.17 to +6.59 |
+| BEV | 49.70 | 52.03 | +2.33 | +0.90 to +5.95 | +0.74 to +6.57 | +1.48 to +4.20 |
+| Centre distance | 46.85 | 48.02 | +1.17 | +0.21 to +1.99 | -0.09 to +2.17 | +0.84 to +1.99 |
+| Night cars found, one limit | 55.4 | 59.3 | +3.9 | +0.8 to +12.5 | -0.1 to +19.2 | +1.4 to +5.3 |
+
+**Against the other two versions** (north-only cars excused, 10 s blocks):
+
+| | Against `k05_live_no_seeds` | Against T4b (offline) |
+|---|---|---|
+| Strict 3D | +6.56 (+0.91 to +14.24) | -7.26 (-11.04 to -1.70) |
+| BEV | +9.87 (+3.89 to +16.65) | -5.23 (-8.77 to -1.33) |
+| Centre distance | +7.96 (+4.11 to +11.65) | -1.86 (-4.31 to +0.46), not shown |
+
+Against December's version all three gains also hold without excused cars. So version 12 passes the mark that version 10 missed (BEV +6.57, 10 s: +0.39 to +13.68).
+
+**With the common evaluator** (`code/edge/evaluate`, AP at 50% overlap in 3D and from above, mean centre distance AP; north-only cars excused):
+
+| | 3D | BEV | Centre distance |
+|---|---:|---:|---:|
+| `k05_live_no_seeds` | 16.90 | 37.20 | 45.89 |
+| Version 10 | 17.94 | 45.52 | 53.04 |
+| **Version 12** | **20.46** | **46.67** | **53.88** |
+| T4b (offline) | 30.13 | 52.74 | 55.73 |
+
+**The measure without labels was a better guide than we had expected.** From December's version to version 10 it had risen by 14.7 points, and strict 3D by only 1.1. So I had written down before the score that the mark of +2 might be missed. This time the measure rose by 12.3 and strict 3D by 5.5. It was wrong in one point: it promised a large gain at night from one car, and strict 3D at night did not rise.
+
+## The measure without labels
 
 T4b's cars with a confidence above 0.45 take the place of labels (5,459 boxes of 73 cars). The checked scoring then works unchanged (`own_labels.py`). T4b itself gets 100. No label file is opened. What both versions get wrong stays invisible.
 
@@ -108,7 +167,7 @@ Prepared beforehand, as in version 10: road and background maps from s02, the ca
 
 ## Not done or not checked
 
-- **No score with labels.** The lead decides about it.
+- No other live version was scored. Which repair brings how much with labels is not known; the table of single repairs is against our own offline boxes only.
 - The choice of parts rests on our own offline boxes at one intersection. Live can now also copy their mistakes.
 - Day and night were not separate in time for the teacher: T4b's road map and calibration come from the same recordings.
 - The time on the board is a first look only, see above. The fit with several headings has a compiled version that gives the same answer, but it is not used here.
