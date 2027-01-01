@@ -7,10 +7,12 @@ Everything is compared with the day recording s03, from which the road map, the 
   lidars    still points of the other LiDAR against the own one: does s03's alignment still hold?
   road      still points on the road against the road map: height.
   time      each sweep's gap to its partner of the other LiDAR.
-The limits are in LIMITS. Output: OUT/setup.json with all numbers, OUT/calib.json for final_both.sh. Exit code 1 if a check fails.
+  camera2   the same as camera for the mast's second camera (south2). If only this fails, the run goes on without that camera.
+The limits are in LIMITS. Output: OUT/setup.json with all numbers, OUT/calib.json for final_both.sh, OUT/calib2.json for second_camera/ (only
+if camera2 passes). Exit code 1 if another check than camera2 fails.
 
-  python3 setup_check.py reference SITE.json REF.npz                            s03's mean picture and still points (development frames)
-  python3 setup_check.py check SITE.json --reference REF.npz --day calib_A.json [--gaps gaps.json] --out OUT
+  python3 setup_check.py reference SITE.json REF.npz                            s03's mean pictures and still points (development frames)
+  python3 setup_check.py check SITE.json --reference REF.npz --day calib_A.json --day2 calib_south2.json [--gaps gaps.json] --out OUT
 """
 import argparse
 import json
@@ -22,7 +24,7 @@ from multiprocessing import Pool
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent / "final"), str(HERE.parent / "lidar_det")]
+sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent / "final"), str(HERE.parent / "lidar_det"), str(HERE.parent / "second_camera")]
 W, H, PICTURES, SWEEPS = 1920, 1200, 120, 140
 LIMITS = dict(patches=100, left_px=.5, same_px=2., surface_cm=10., road_cm=10., gap_ms=100.)
 I4 = np.eye(4)
@@ -34,9 +36,9 @@ def grey(job):
     return np.stack([cv2.imread(p, cv2.IMREAD_GRAYSCALE) for p in job])
 
 
-def mean_picture(root, names, pool):
+def mean_picture(paths, pool):
     """Median over evenly spaced pictures, so that cars disappear."""
-    k = np.linspace(0, len(names) - 1, min(PICTURES, len(names))).astype(int); X = np.concatenate(pool.map(grey, [[f"{root}/image/{names[i]}.jpg" for i in q] for q in np.array_split(k, 12)]))
+    k = np.linspace(0, len(paths) - 1, min(PICTURES, len(paths))).astype(int); X = np.concatenate(pool.map(grey, [[paths[i] for i in q] for q in np.array_split(k, 12)]))
     return np.concatenate([np.median(X[:, r], 0) for r in np.array_split(np.arange(X.shape[1]), 24)]).astype(np.float32)
 
 
@@ -89,6 +91,12 @@ def turned(M, K, l2c):
     return k / k[2, 2], out
 
 
+def camera(ref, paths, K, l2c, pool):
+    """One camera in one recording: (numbers, K, LiDAR-to-camera to use)."""
+    M, patches, left = register(ref, mean_picture(paths, pool)); move = largest_move(M); same = move <= LIMITS["same_px"]
+    return (dict(patches=patches, left_px=round(left, 2), largest_move_px=round(move, 1), calibration="s03's" if same else "s03's, turned by the homography"), *((K, l2c) if same else turned(M, K, l2c)))
+
+
 # ------------------------------------------------------------------ LiDARs
 def sweep(job):
     from detect import cloud
@@ -120,7 +128,7 @@ def road_height(P, path):
 
 def verdict(n):
     """Names of the failed checks from one recording's numbers."""
-    bad = [] if n["camera"]["patches"] >= LIMITS["patches"] and n["camera"]["left_px"] <= LIMITS["left_px"] else ["camera"]
+    bad = [k for k in ("camera", "camera2") if k in n and not (n[k]["patches"] >= LIMITS["patches"] and n[k]["left_px"] <= LIMITS["left_px"])]
     for k in ("pose", "lidars"):
         bad += [k] if any(n[k].get(b, (99, 0))[0] > LIMITS["surface_cm"] for b in ("road 20-40 m", "walls 20-40 m")) else []          # the plan's limit; nearer there are too few still walls
     bad += ["road"] if abs(n["road"].get("20-40 m", (99,))[0]) > LIMITS["road_cm"] else []
@@ -129,23 +137,28 @@ def verdict(n):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("what", choices=["reference", "check"]); ap.add_argument("site"); ap.add_argument("ref", nargs="?")
-    for k in ("reference", "day", "gaps", "out"):
+    for k in ("reference", "day", "day2", "gaps", "out"):
         ap.add_argument(f"--{k}")
-    a = ap.parse_args(); import frames; from site_setup import resolve
-    s = resolve(json.load(open(a.site)), pathlib.Path(a.site).parent); tok = [f"image/{i:06d}.jpg" for i in range(*s["frames"])]; rec = frames.recordings(tok, s["index"]); names = [t[6:12] for t in tok]
+    a = ap.parse_args(); import frames; import south2; from site_setup import resolve
+    s = resolve(json.load(open(a.site)), pathlib.Path(a.site).parent); tok = [f"image/{i:06d}.jpg" for i in range(*s["frames"])]; rec = frames.recordings(tok, s["index"]); names = [t[6:12] for t in tok]; frames.INDEX = s["index"]; one, two = [f"{s['root']}/{t}" for t in tok], south2.pictures(tok)
     with Pool(4) as pool:
         if a.what == "reference":
-            lo, hi = rec["s03"]; n = names[lo:hi]; np.savez_compressed(a.ref, picture=mean_picture(s["root"], n, pool), own=still_points(s, n, "south", pool), north=still_points(s, n, "north", pool)); print("reference from", n[0], "to", n[-1]); return 0
-        ref = np.load(a.reference); day = json.load(open(a.day))["s03"]; K, l2c = np.array(day["K"]), np.array(day["l2c"]); gap = json.load(open(a.gaps)) if a.gaps else None; res, cal = {}, {}
+            lo, hi = rec["s03"]; n = names[lo:hi]; np.savez_compressed(a.ref, picture=mean_picture(one[lo:hi], pool), picture2=mean_picture(two[lo:hi], pool), own=still_points(s, n, "south", pool), north=still_points(s, n, "north", pool)); print("reference from", n[0], "to", n[-1]); return 0
+        ref = np.load(a.reference); day, day2 = ([np.array(json.load(open(f))["s03"][k]) for k in ("K", "l2c")] for f in (a.day, a.day2)); gap = json.load(open(a.gaps)) if a.gaps else None; res, cal, cal2 = {}, {}, {}
+        rows = json.load(open(s["index"])); t0 = [south2.stamp(rows[int(n)]["source"]) for n in names]
         for r, (lo, hi) in rec.items():
-            n = names[lo:hi]; M, patches, left = register(ref["picture"], mean_picture(s["root"], n, pool)); move = largest_move(M); same = move <= LIMITS["same_px"]; k, t = (K, l2c) if same else turned(M, K, l2c)
+            n = names[lo:hi]; c, k, t = camera(ref["picture"], one[lo:hi], *day, pool); c2, k2, t2 = camera(ref["picture2"], two[lo:hi], *day2, pool); e = 1e3 * np.abs([south2.stamp(p) - x for p, x in zip(two[lo:hi], t0[lo:hi])])
+            c2["picture_to_sweep_ms, median and 95%"] = np.percentile(e, [50, 95]).round(1).tolist()
             own, north = (still_points(s, n, w, pool) for w in ("south", "north"))
-            res[r] = dict(frames=[n[0], n[-1]], camera=dict(patches=patches, left_px=round(left, 2), largest_move_px=round(move, 1), calibration="s03's" if same else "s03's, turned by the homography"), pose=gaps(own, ref["own"]), lidars=gaps(north, own), road=road_height(own, s["road"]))
+            res[r] = dict(frames=[n[0], n[-1]], camera=c, camera2=c2, pose=gaps(own, ref["own"]), lidars=gaps(north, own), road=road_height(own, s["road"]))
             if gap:
                 g = np.array([gap[x] for x in n]); res[r]["time"] = dict(median_ms=round(float(np.median(g)), 1), p95_ms=round(float(np.quantile(g, .95)), 1), largest_ms=round(float(g.max()), 1))
-            res[r]["failed"] = verdict(res[r]); cal[r] = dict(K=k.tolist(), l2c=t.tolist()); print(r, json.dumps(res[r]), flush=True)
+            res[r]["failed"] = verdict(res[r]); cal[r], cal2[r] = dict(K=k.tolist(), l2c=t.tolist()), dict(K=k2.tolist(), l2c=t2.tolist()); print(r, json.dumps(res[r]), flush=True)
     out = pathlib.Path(a.out); json.dump(dict(limits=LIMITS, recordings=res), open(out / "setup.json", "w"), indent=1); json.dump(cal, open(out / "calib.json", "w"))
-    bad = {r: v["failed"] for r, v in res.items() if v["failed"]}; print("set-up check:", f"FAILED {bad}" if bad else "PASS"); return 1 if bad else 0
+    bad = {r: q for r, v in res.items() if (q := [x for x in v["failed"] if x != "camera2"])}; bad2 = [r for r, v in res.items() if "camera2" in v["failed"]]
+    if not bad2:
+        json.dump(cal2, open(out / "calib2.json", "w"))
+    print("set-up check:", f"FAILED {bad}" if bad else "PASS", "| second camera:", f"FAILED {bad2}, the run goes on without it" if bad2 else "PASS"); return 1 if bad else 0
 
 
 if __name__ == "__main__":
@@ -159,6 +172,6 @@ if __name__ == "__main__":
     pix = lambda K, T: (lambda q: q[:, :2] / q[:, 2:])((X @ T.T)[:, :3] @ K.T); want = l2c.copy(); want[:3] = R @ l2c[:3]
     assert n >= 100 and left < .5 and np.abs(pix(k, t) - pix(K2, want)).max() < .5, (n, left, pix(k, t) - pix(K2, want)); assert largest_move(np.eye(3)) < 1e-9 < 20 < largest_move(M)
     good = dict(camera=dict(patches=150, left_px=.3), pose={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, lidars={"road 20-40 m": (3, 99), "walls 20-40 m": (4, 99)}, road={"20-40 m": (2, -5, 9, 99)}, time=dict(largest_ms=97)); assert verdict(good) == []
-    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=.6)), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
+    for key, val in (("camera", dict(patches=99, left_px=.3)), ("camera", dict(patches=150, left_px=.6)), ("camera2", dict(patches=150, left_px=.6)), ("pose", {"road 20-40 m": (3, 99), "walls 20-40 m": (11, 99)}), ("lidars", {"road 20-40 m": (3, 99)}), ("road", {"20-40 m": (-11, 0, 0, 99)}), ("road", {}), ("time", dict(largest_ms=101))):
         assert verdict({**good, key: val}) == [key], key
     print("setup_check.py ok:", n, "patches,", round(left, 3), "px left")

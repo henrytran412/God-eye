@@ -2,8 +2,8 @@
 
   PYTHONPATH=<final folder> python3 south2.py yolo_cache.py|propose.py <that script's own arguments>
 
---calib names calibrate.py's output here. From the label files only the picture's file name is read. Frames before 540
-are refused by the final version's own guard, before any file is opened.
+--calib names calibrate.py's output here. No label file is opened. Frames before 540 are refused by the final version's own
+guard, before any file is opened.
 """
 import importlib
 import json
@@ -21,12 +21,12 @@ real = dev.dev_dataset
 
 
 def pictures(tokens, cam=CAM):
-    """Path of this camera's picture for every frame, as paired by the dataset."""
-    f = frames.numbers(tokens); rows = json.load(open(frames.INDEX))[f[0]:f[0] + len(f)]; out = []
-    for r in rows:
-        p = os.path.join(RAW, r["source"]); fr = next(iter(json.load(open(p))["openlabel"]["frames"].values()))
-        n = fr["frame_properties"]["image_file_names"]; n = json.loads(n.replace("'", '"')) if isinstance(n, str) else n
-        out.append(os.path.join(p.split("/labels_point_clouds/")[0], "images", cam, next(x for x in n if cam in x)))
+    """Path of this camera's picture for every frame: a recording's k-th picture belongs to its k-th sweep. On all 1,620 development
+    frames that is the picture the label file names, so label files can stay closed."""
+    f = frames.numbers(tokens); rows = json.load(open(frames.INDEX)); place = lambda r: r["source"].split("/labels_point_clouds/")[0]; out = []
+    for s in dict.fromkeys(place(r) for r in rows[f[0]:f[0] + len(f)]):
+        folder = os.path.join(RAW, s, "images", cam); all_ = [i for i, r in enumerate(rows) if r and place(r) == s]; names = sorted(os.listdir(folder)); assert len(names) == len(all_), f"{folder}: {len(names)} pictures for {len(all_)} sweeps"
+        out += [os.path.join(folder, n) for i, n in zip(all_, names) if f[0] <= i < f[0] + len(f)]
     return out
 
 

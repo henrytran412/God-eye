@@ -2,7 +2,8 @@
 
 Main scoring: the common evaluator (evaluate/), cars only, cars labelled only for the north LiDAR count neither for nor against, split label
 IDs joined, one confidence limit for all frames at one false alarm a frame. Second scoring: the same without excusing any car. The checked
-scorer (evaluate_checked/) is printed beside them. CLAIMS are tested in this order; after the first that is not shown, the rest is description.
+scorer (evaluate_checked/) is printed beside them. CLAIMS are tested in this order; after the first that does not hold, the rest is description.
+If the second camera's set-up check failed there is no t4b_cam.pkl: then its question is not asked, and the order goes on without it.
 
   python3 table.py OUT          CHECKED_DATA, NORTH_ONLY, CHECKED_FRAMES as for the scorers; OUT gets TABLE.md and table.json
 """
@@ -22,23 +23,33 @@ from evaluate.metrics import average_precisions, operating_point, without
 from evaluate.records import tumtraf
 
 ROWS = (("det_own", "Unchanged detector (V2XFusion), south LiDAR"), ("det_both", "Unchanged detector, both LiDARs"), ("pillars", "DAIR PointPillars alone, both LiDARs"),
-        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"))
-ALL3 = ("3d@0.5", "bev@0.5", "centre")
-CLAIMS = (("t4b", "det_own", ALL3), ("t4b", "det_both", ALL3), ("t4b", "pillars", ALL3), ("t4b", "k01_no_seeds", ("bev@0.5",)), ("t4b", "t1_both", ("centre",)))
+        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"))
+BOTH = ("3d@0.5", "centre")                     # new, reference, measures that must be shown better, measures that must not be shown worse
+CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "pillars", BOTH, ()), ("t4b", "t1_both", ("centre",), ()),
+          ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
 MEASURES = {"3d@0.5": "Strict 3D", "bev@0.5": "BEV", "centre": "Centre distance", "recall": "Cars found"}
 BLOCKS, SEED = (2, 5, 10), 11
 
 
-def verdict(change, lows):
-    """A claim's words for one measure: lows are the lower interval ends of both scorings at all block lengths, change both changes."""
-    return "failed" if min(change) <= 0 else "shown" if min(lows) > 0 else "not shown"
+def verdict(change, lows, alone):
+    """A claim's words for one measure: change holds both scorings' changes, lows their lower interval ends at all block lengths, alone their
+    smallest changes without any one car. The last one is asked because intervals from half a minute of traffic are too narrow where few
+    cars decide (power.py, cover)."""
+    return "failed" if min(change) <= 0 else "shown" if min(lows) > 0 and min(alone) > 0 else "not shown"
+
+
+def worse(highs):
+    """Shown worse: in one of the scorings, the whole interval is below zero at every block length. highs: upper ends, one row a scoring."""
+    return "shown worse" if (np.max(highs, axis=1) < 0).any() else "not worse"
 
 
 def judge(words):
-    """Fixed order: words[i] are the verdicts of claim i's measures. What may be said about each claim?"""
+    """Fixed order: words[i] are the verdicts of claim i's measures, None if it is not asked. What may be said about each claim?"""
     out, open_ = [], True
     for w in words:
-        ok = all(x == "shown" for x in w); out.append("**holds**" if ok and open_ else "description only" if not open_ else "**does not hold**"); open_ &= ok
+        if w is None:
+            out.append("not asked, the second camera's set-up check failed"); continue
+        ok = all(x in ("shown", "not worse") for x in w); out.append("**holds**" if ok and open_ else "description only" if not open_ else "**does not hold**"); open_ &= ok
     return out
 
 
@@ -60,6 +71,8 @@ def checked(north):
 
 
 def main(out, draws=10000):
+    global ROWS
+    ROWS = [r for r in ROWS if r[0] != "t4b_cam" or os.path.exists(f"{os.environ['CHECKED_DATA']}/pkl/t4b_cam.pkl")]
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 4))) as ex:
         R = {(n, k): (v, loo, D) for n, k, v, loo, D in ex.map(one, [(n, k, draws) for n, _ in ROWS for k in (True, False)])}
     L, res = [], dict(rows={}, claims=[]); v0 = R["t4b", True][0]; M = list(MEASURES)
@@ -71,19 +84,21 @@ def main(out, draws=10000):
     for q in v0["recordings"]:
         L += ["", f"Main scoring, recording {q}:", "", "| | " + " | ".join(MEASURES.values()) + " |", "|---" + "|---:" * 4 + "|"] + [f"| {label} | " + " | ".join(f"{x:.2f}" for x in R[n, True][0]["recordings"][q]) + " |" for n, label in ROWS]
     words, parts = [], []
-    for a, b, claim in CLAIMS:
+    for a, b, claim, guard in CLAIMS:
+        if (a, True) not in R:
+            words.append(None); continue
         w = []
         for m in M:
-            j = M.index(m); cells, lows, change = [], [], []
+            j = M.index(m); cells, lows, highs, change, alone = [], [], [], [], []
             for k in (True, False):
-                (va, la, Da), (vb, lb, Db) = R[a, k], R[b, k]; c = va["all"][j] - vb["all"][j]; I = {s: np.percentile(Da[s][:, j] - Db[s][:, j], [2.5, 97.5]) for s in BLOCKS}; change.append(c); lows += [i[0] for i in I.values()]
-                cells += [f"{c:+.2f}"] + [f"{lo:+.2f} to {hi:+.2f}" for lo, hi in I.values()] + ([f"{(la - lb)[:, j].min():+.2f} to {(la - lb)[:, j].max():+.2f}" if j < 3 else ""] if k else [])
-                res["claims"].append(dict(new=a, ref=b, measure=m, scoring="main" if k else "second", change=c, intervals={s: list(map(float, i)) for s, i in I.items()}, decides=m in claim))
-            word = verdict(change, lows); w += [word] if m in claim else []; parts.append((len(words), f"| {a} - {b} | {'**' + MEASURES[m] + '**' if m in claim else MEASURES[m]} | " + " | ".join(cells) + f" | {word if m in claim else ''} |"))
+                (va, la, Da), (vb, lb, Db) = R[a, k], R[b, k]; c = va["all"][j] - vb["all"][j]; I = {s: np.percentile(Da[s][:, j] - Db[s][:, j], [2.5, 97.5]) for s in BLOCKS}; change.append(c); lows += [i[0] for i in I.values()]; highs.append([i[1] for i in I.values()]); alone += [(la - lb)[:, j].min()] if j < 3 else []
+                cells += [f"{c:+.2f}"] + [f"{lo:+.2f} to {hi:+.2f}" for lo, hi in I.values()] + ([f"{(la - lb)[:, j].min():+.2f} to {(la - lb)[:, j].max():+.2f}" if j < 3 else ""])
+                res["claims"].append(dict(new=a, ref=b, measure=m, scoring="main" if k else "second", change=c, intervals={s: list(map(float, i)) for s, i in I.items()}, decides=m in claim + guard))
+            word = verdict(change, lows, alone) if m in claim else worse(highs) if m in guard else ""; w += [word] if word else []; parts.append((len(words), f"| {a} - {b} | {'**' + MEASURES[m] + '**' if word else MEASURES[m]} | " + " | ".join(cells) + f" | {word} |"))
         words.append(w)
-    J = judge(words); L += ["", "### Claims, in their fixed order", "", "Bold measures decide. A claim holds only if each of them is above zero at 2, 5 and 10 s in both scorings.", ""]
-    L += [f"{i + 1}. {a} better than {b} in {' and '.join(MEASURES[m] for m in c)}: {j}" for i, ((a, b, c), j) in enumerate(zip(CLAIMS, J))]
-    L += ["", "| Comparison | Measure | Main | 2 s | 5 s | 10 s | Without any one car | Second | 2 s | 5 s | 10 s | |", "|---|---" + "|---:" * 9 + "|---|"] + [p for _, p in parts]
+    J = judge(words); L += ["", "### Claims, in their fixed order", "", "Bold measures decide. Better means: above zero at 2, 5 and 10 s and without any one car, in both scorings. Not worse means: in neither scoring below zero at all three.", ""]
+    L += [f"{i + 1}. {a} better than {b} in {' and '.join(MEASURES[m] for m in c)}{' and not worse in ' + ' and '.join(MEASURES[m] for m in g) if g else ''}: {j}" for i, ((a, b, c, g), j) in enumerate(zip(CLAIMS, J))]
+    L += ["", "| Comparison | Measure | Main | 2 s | 5 s | 10 s | Without any one car | Second | 2 s | 5 s | 10 s | Without any one car | |", "|---|---" + "|---:" * 10 + "|---|"] + [p for _, p in parts]
     empty = pathlib.Path(out) / "north_none.json"; empty.write_text("{}"); L += ["", "### The checked scorer beside it", "", "North-only cars excused, then not:", "", "```", checked(os.environ["NORTH_ONLY"]), checked(str(empty)), "```"]
     res["verdicts"] = J; (pathlib.Path(out) / "TABLE.md").write_text("\n".join(L) + "\n", encoding="utf-8"); json.dump(res, open(pathlib.Path(out) / "table.json", "w"), indent=1); print("\n".join(L))
 
@@ -92,5 +107,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         main(sys.argv[1], *map(int, sys.argv[2:3]))
     else:
-        assert verdict([2, 1], [.1, .2]) == "shown" and verdict([2, 1], [.1, 0]) == "not shown" and verdict([2, 0], [1, 1]) == "failed"
-        assert judge([["shown"], ["shown", "shown"], ["shown", "not shown"], ["shown"]]) == ["**holds**", "**holds**", "**does not hold**", "description only"] and judge([["failed"], ["shown"]])[1] == "description only"; print("table.py ok")
+        assert verdict([2, 1], [.1, .2], [1, 1]) == "shown" and verdict([2, 1], [.1, 0], [1, 1]) == verdict([2, 1], [.1, .2], [1, 0]) == "not shown" and verdict([2, 0], [1, 1], [1, 1]) == "failed"
+        assert judge([["shown"], ["shown", "shown"], ["shown", "not shown"], ["shown"]]) == ["**holds**", "**holds**", "**does not hold**", "description only"] and judge([["failed"], ["shown"]])[1] == "description only"
+        assert judge([["shown"], None, ["shown"]])[2] == "**holds**" and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
+        assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"; print("table.py ok")

@@ -4,7 +4,8 @@
 #   bash one_time.sh --rehearsal              everything, in out/one_time/rehearsal/attempt_N
 #   bash one_time.sh                          the test. Needs PROTOCOL.md without blanks and its SHA-256 in APPROVED, both beside this file
 #   bash one_time.sh [--rehearsal] --score    only the scoring again, on the same predictions, if it did not finish
-# Order: refusals; north LiDAR's points; set-up check without labels (a failure stops the run); boxes of all rows; their check and hashes;
+# Order: refusals; north LiDAR's points; set-up check without labels (a failure stops the run, one of the second camera only drops that row);
+# boxes of all rows; their check and hashes;
 # then the marker SCORING_STARTED; only then are labels opened. After the marker no boxes are ever made again.
 set -euo pipefail
 R=/home/sjsujetson; G=$R/godeye; D=$G/dock.sh; HERE=$(cd "$(dirname "$0")" && pwd); J=$(dirname "$HERE"); E=$(dirname "$J"); F=$J/final
@@ -48,13 +49,15 @@ step north "python3 $E/north_points.py $RAW $HERE/north_to_south.json $A/north '
 cat > "$A/site.json" <<S
 {"place": "TUMTraf Intersection, $MODE", "root": "$ROOT", "north": "north", "road": "$F/inputs/road_s03b.pkl", "calib": "calib.json", "background": "own", "frames": [$FROM, $TO], "picture": [1920, 1200]}
 S
-step setup_check "python3 -W ignore $HERE/setup_check.py check $A/site.json --reference $HERE/reference_s03.npz --day $F/inputs/calib_A.json --gaps $A/north/gaps.json --out $A"
+step setup_check "python3 -W ignore $HERE/setup_check.py check $A/site.json --reference $HERE/reference_s03.npz --day $F/inputs/calib_A.json --day2 $HERE/calib_south2.json --gaps $A/north/gaps.json --out $A"
 W=$A/t4b.pkl.work; C=$W/configs/V2X-I/det/centerhead/lssfpn/camera+pointpillar/resnet34/site.yaml
 step t4b "SITE=$A/site.json OUT=$A/t4b.pkl bash $F/final_both.sh"
 step det_both "python3 $J/eval_repair.py $C $PTQ --lidars both --north $A/north --skip-eval --out $A/det_both.pkl"
 step pillars "cd $W/code && python3 -W ignore $J/lidar_det/combine.py $W/lidar.pkl --alone --base $W/both.pkl --final $W/code --out $A/pillars.pkl"
 mkdir "$A/k01_code"; cp -r "$F/." "$A/k01_code/"; cp "$A/calib.json" "$A/k01_code/inputs/calib_A.json"          # the same calibration for every version of ours
 step k01_no_seeds "CFG=$C PRED=$W/det_own.pkl OUT=$A/k01_no_seeds.pkl bash $A/k01_code/final.sh"
+if [ -f "$A/calib2.json" ]; then step t4b_cam "BOXES=$A/t4b.pkl CALIB2=$A/calib2.json OUT=$A/t4b_cam.pkl bash $HERE/camera2.sh"; cp "$A/t4b_cam.pkl" "$A/data/pkl/"
+else log "t4b_cam|LEFT OUT: the second camera's set-up check failed, its question is not asked"; fi
 cp "$W/det_own.pkl" "$A/data/pkl/"; cp "$W/both.pkl" "$A/data/pkl/t1_both.pkl"; cp "$A"/{t4b,det_both,pillars,k01_no_seeds}.pkl "$A/data/pkl/"
 step check "python3 $J/bootstrap_ci.py --check-predictions $W/infos.pkl $(cd "$A/data/pkl" && for f in *.pkl; do echo -n "${f%.pkl}=$A/data/pkl/$f "; done)"
 (cd "$A/data/pkl" && sha256sum *.pkl) | tee "$A/predictions.sha256"
