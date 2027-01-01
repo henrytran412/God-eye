@@ -51,3 +51,42 @@ A wrong camera matrix would look like a discovery. So the shrunk picture is test
 - **Code:** [`reason_dair.py`](../../code/edge/jetson_patches/lidar_det/reason_dair.py), which uses the runs and the measures of `bright_dair.py`.
 
 ---
+
+# Results (1 January 2027, 13:35 PST)
+
+**By the fixed words: the place itself.** All three properties together cost 9.8 points of centre distance. That is **11%** of the way down to TUMTraf's 7.4 (95%: 11 to 13%), and below a quarter was the mark. So no property of the input that we tested explains why the unchanged detector fails there.
+
+| 600 DAIR training sweeps | Strict 3D | Change | Centre distance | Change | Sure boxes a sweep |
+|---|---:|---|---:|---|---:|
+| V2XFusion, DAIR as it is | 53.6 | | 95.3 | | 11.27 |
+| Points thinned to 25% | 54.9 | +1.3 (+0.3 to +4.0) | 94.1 | -1.2 (-1.8 to -0.5) | 10.20 |
+| Brightness times 0.4 | 53.3 | -0.3 (-0.8 to +1.7) | 95.3 | +0.1 (-0.1 to +0.4) | 11.28 |
+| **Camera scale** | 36.8 | **-16.8** (-19.2 to -14.3) | 90.7 | **-4.6** (-5.1 to -3.4) | 9.88 |
+| Control: shrunk and enlarged again | 53.7 | +0.1 (-0.3 to +2.0) | 95.3 | +0.1 (-0.2 to +0.4) | 11.27 |
+| **All three together** | 32.9 | **-20.7** (-23.5 to -17.4) | 85.5 | **-9.8** (-11.3 to -9.2) | 8.13 |
+| PointPillars, DAIR as it is | 89.9 | | 89.6 | | 5.97 |
+| PointPillars, fewer and darker points | 83.2 | -6.7 (-9.2 to -4.5) | 76.7 | -12.9 (-14.5 to -11.4) | 5.98 |
+
+- **The camera scale hurts most,** and above all the exact box: strict 3D falls by 17 points, centre distance by 5. The control shows that it is the scale and not the lost detail.
+- **Together they cost more than one by one** (9.8 against 5.7 in centre distance), but far less than the failure at TUMTraf.
+- **The LiDAR part alone** (PointPillars) suffers more from fewer and darker points than V2XFusion does.
+
+## The check of the shrunk picture
+
+It passed before the runs, on the detector's own tensors: 196 vehicles in 12 sweeps, median likeness 1.00, worst tenth 0.99. With the old matrix 0.00. Control 1.00. In all four drawn sweeps the boxes lie on the same cars.
+
+## Where my expectation was wrong
+
+Every loss is smaller than I expected: thinning -1 (expected -5), camera scale -5 (-10 to -30), together -10 (-20 to -40). I expected "between", and it is "below a quarter".
+
+## How far this goes
+
+- **The 11% is probably too low.** The detector was trained on these sweeps and knows these places. In September thinning cost 5.1 points of car AP on DAIR's validation sweeps ([ATTRIBUTION.md](../repair/ATTRIBUTION.md)), here almost nothing. The measures differ, so I cannot say how much too low.
+- **Another measure gives another share.** In strict 3D it would be 0.40. I computed that afterwards. The rule names centre distance, so the verdict stays.
+- **"The place itself" is what is left over,** not something we measured. It holds the steeper view, the background, the cars, the slope, night and rain, and the other LiDAR's beam pattern. This test cannot tell them apart.
+- So the paper can say: *fewer points, darker points and the camera scale do not explain the failure in our test.* It cannot say what does.
+
+## Not checked
+
+- The same runs on DAIR's validation sweeps. They would show how much the training sweeps hide. About 31 minutes on the Jetson.
+- Each pair of two properties.
