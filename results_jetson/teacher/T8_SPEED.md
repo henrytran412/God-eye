@@ -8,7 +8,7 @@ Three steps so far, the newest first. The third and the second are from 1 Januar
 
 **Its own step gives exactly the scored boxes.** With the same input, all 17,308 boxes of version 12 are those of the scored run, with a difference of 0. This step takes 18 ms instead of 159 (median).
 
-**The two detectors run in TensorRT, and their boxes are not all the same.** With them, and without any box of V2XFusion, every score of version 12 stays within the allowed 0.3 points, in both scorings. The largest change is -0.25.
+**The two detectors run in TensorRT, and their boxes are not all the same.** With them, and without any box of V2XFusion, every average precision of version 12 stays within the allowed 0.3 points, in both scorings. The largest change is -0.25. The night cars found change by 0.6 points at most, where 1 is allowed.
 
 **In a live system the boxes come later than 74 ms.** The wait for the second LiDAR comes on top, up to 90 ms. Details below.
 
@@ -84,7 +84,7 @@ Yes, with the same input. Fixed beforehand: at most 0.001 in any column.
 
 ## Which engines?
 
-Set before the scores: FP16 if every score of the live version stays within 0.3 points of the same version with PyTorch, in both directions and in both scorings, and night cars found at one limit within 1 point. If not, FP32 by the same rule. If not, PyTorch.
+Set before the scores: FP16 if every average precision of the live version (strict 3D, BEV, centre distance) stays within 0.3 points of the same version with PyTorch, in both directions and in both scorings, and night cars found at one limit within 1 point. If not, FP32 by the same rule. If not, PyTorch.
 
 **The LiDAR detector runs in FP16, the image detector in FP32.** The LiDAR detector was decided on version 10, then both together were checked on version 12.
 
@@ -99,7 +99,7 @@ Set before the scores: FP16 if every score of the live version stays within 0.3 
 
 The last two rows use the boxes that the finished chain produced on the board. They were scored once, by a rule written before.
 
-**The engines on version 12 were scored twice before that,** each time with V2XFusion's boxes. The first score used the engines' stored boxes (largest change -0.24, passed). The second used the boxes of the first timed runs. It passed too, but those boxes had the fault described below, so it does not count. No other build was tried on version 12.
+**The engines on version 12 were scored twice before that,** each time with V2XFusion's boxes. The first score used the engines' stored boxes (largest change of an average precision -0.24, night cars found +0.6, passed). The second used the boxes of the first timed runs. It passed too, but those boxes had the fault described below, so it does not count. No other build was tried on version 12.
 
 **No number here is a result about accuracy.** All scores of the project keep the PyTorch boxes until the freeze. Version 12's scores are in [LIVE_CLOSER.md](LIVE_CLOSER.md).
 
