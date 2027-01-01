@@ -1,5 +1,5 @@
 /* The three slow loops of the live box step, with the answers of the Python they replace. live_step.py compiles and calls this.
-   fuse     fusefit.fit without a heading prior
+   fuse     fusefit.fit without a heading prior, or with one and hard=True
    ground   label_free_teacher.refine_with_2d without LiDAR points (ground-plane boxes)
    cluster  the largest DBSCAN cluster, eps 0.9, min_samples 4, as scikit-learn numbers them
    project, inside, percentile   plain loops over a sweep
@@ -76,16 +76,17 @@ static double side(const Side *s, double x, double y, double margin, double fsd,
 }
 
 /* best: x, y, yaw, in and out. q: 2D box, sd: spread of its edges. margin, fsd: the near side's margin and spread.
+   head, turn_sd: heading prior (fusefit.heading_cost with one row), NAN for none. hard: only the left and right edge count.
    Near-side costs need exp and log. They lie within log 2 below cap = min(r^2 / 2 - log A, -log B), so most places are ruled out without them. */
 #define GRID (25 * 25)
 void fuse(const double *pts, int n, const double *q, const double *sd, double z, double w, double l, const double *S, int ns,
-          const double *M, double W, double H, double margin, double fsd, double missf, double misse, double *best) {
+          const double *M, double W, double H, double margin, double fsd, double missf, double misse, double head, double turn_sd, int hard, double *best) {
     static const double span[3] = {3., .3, .1}, step[3] = {.25, .1, .025}, y0[3] = {0, -5, -1}, dy[3] = {5, 1.25, .5};
     static const int nx[3] = {25, 7, 9}, na[3] = {36, 9, 5};
     const Cam cam = {M, W, H};
-    const double in = .92 - log(1 - missf), la = -log((1 - missf) / 2.5066), lb = -log(missf / (4 / fsd)), floor4 = -4 * log((1 - misse) / 2.5066 + misse / 20.);
+    const double in = .92 - log(1 - missf), la = -log((1 - missf) / 2.5066), lb = -log(missf / (4 / fsd)), floors = (hard ? -2 : -4) * log((1 - misse) / 2.5066 + misse / 20.);      /* floors: the least the 2D edges can cost */
     double top = INFINITY, turn[36][3 * MAXC], *v = malloc((n + 36 * GRID) * sizeof *v), *low = v + n;      /* low: lower bound of the side costs */
-    Side sides[36][2];
+    Side sides[36][2]; double prior[36];
     for (int g = 0; g < 3; g++) {
         const int A = na[g], N = nx[g], NN = N * N;
         double X[GRID], Y[GRID], value = INFINITY, cap = INFINITY, least = INFINITY; int win = -1, first = 0;
@@ -93,7 +94,9 @@ void fuse(const double *pts, int n, const double *q, const double *sd, double z,
         for (int a = 0; a < A; a++) {
             double yaw = best[2] + (y0[g] + a * dy[g]) * (M_PI / 180), c = cos(yaw), s = sin(yaw), *o = low + a * NN;
             turned(M, S, ns, yaw, z, turn[a]);
-            for (int i = 0; i < NN; i++) o[i] = 0;
+            double d = fmod(yaw - head + M_PI / 2, M_PI); if (d < 0) d += M_PI;
+            d = (d - M_PI / 2) / turn_sd; prior[a] = isnan(head) ? 0 : -log(.9 * exp(-.5 * d * d) / (turn_sd * 2.5066) + .1 / M_PI);
+            for (int i = 0; i < NN; i++) o[i] = prior[a];
             for (int k = 0; k < 2; k++) {
                 Side *t = &sides[a][k]; *t = (Side){k ? -s : c, k ? c : s, (k ? w : l) / 2, 0, 0};
                 for (int i = 0; i < n; i++) v[i] = pts[2 * i] * t->ax + pts[2 * i + 1] * t->ay;
@@ -106,15 +109,15 @@ void fuse(const double *pts, int n, const double *q, const double *sd, double z,
             for (int i = 0; i < NN; i++) if (o[i] < cap) { cap = o[i]; first = i * A + a; }
         }
 #define COST(k, c) do { c = 0; for (int s_ = 0; s_ < 2; s_++) { double far, r = side(&sides[(k) % A][s_], X[(k) / A], Y[(k) / A], margin, fsd, &far); \
-                        c += (r > 0 ? nll(r, missf, 4 / fsd) : .5 * r * r + in) + .5 * far * far; } } while (0)
+                        c += (r > 0 ? nll(r, missf, 4 / fsd) : .5 * r * r + in) + .5 * far * far; } c += prior[(k) % A]; } while (0)
         COST(first, least);                                         /* the cheapest sides: exact among those whose bound allows it */
         for (int a = 0; a < A; a++) for (int i = 0; i < NN; i++) if (low[a * NN + i] < least) { double c; COST(i * A + a, c); if (c < least || (c == least && i * A + a < first)) { least = c; first = i * A + a; } }
         for (int t = -1; t < A * NN; t++) {
             int k = t < 0 ? first : (t % NN) * A + t / NN; double c, e[4];
-            if (t >= 0 && (low[t] >= least + 17.2 || low[t] + floor4 > value + 1e-9)) continue;
+            if (t >= 0 && (low[t] >= least + 17.2 || low[t] + floors > value + 1e-9)) continue;
             COST(k, c);
-            if (!(c < least + 17.2) || c + floor4 > value + 1e-9 || !extent(&cam, X[k / A], Y[k / A], turn[k % A], ns, e)) continue;
-            for (int r = 0; r < 4; r++) c += nll((e[r] - q[r]) / sd[r], misse, 20.);
+            if (!(c < least + 17.2) || c + floors > value + 1e-9 || !extent(&cam, X[k / A], Y[k / A], turn[k % A], ns, e)) continue;
+            for (int r = 0; r < 4; r += 1 + hard) c += nll((e[r] - q[r]) / sd[r], misse, 20.);
             if (c < value || (c == value && k < win)) { value = c; win = k; }
         }
         if (win >= 0 && value < top) { top = value; best[0] = X[win / A]; best[1] = Y[win / A]; best[2] += (y0[g] + (win % A) * dy[g]) * (M_PI / 180); }
@@ -145,37 +148,47 @@ void ground(const double *q, double z, const double *S, int ns, const double *M,
     }
 }
 
-/* P (n, 3); order: indices sorted by x. keep[i] = 1 for the largest cluster; returns its size, 0 if there is none */
+/* the nearest place at or after k (before, for way -1) that no cluster has taken yet; n or -1 if there is none */
+static int untaken(int *to, int k, int n) {
+    int e = k, t;
+    while (e >= 0 && e < n && to[e] != e) e = to[e];
+    while (k >= 0 && k < n && to[k] != k) { t = to[k]; to[k] = e; k = t; }
+    return e;
+}
+
+/* P (n, 3); order: indices sorted by x. keep[i] = 1 for the largest cluster; returns its size, 0 if there is none.
+   Every point is claimed once and then skipped, and the search for 4 neighbours stops at 4: dense cars cost little more than thin ones. */
 int cluster(const double *P, const int *order, int n, unsigned char *keep) {
     const double eps = .9;
-    int *label = malloc(n * sizeof *label), *start = malloc((n + 1) * sizeof *start), *pos = malloc(n * sizeof *pos), *stack = malloc((n + 1) * sizeof *stack);
-    int cap = 64 * n + 1, used = 0, *near = malloc(cap * sizeof *near), labels = 0, best = 0, most = 0;
-    for (int k = 0; k < n; k++) pos[order[k]] = k;
+    int *label = malloc((6 * n + 1) * sizeof *label), *pos = label + n, *stack = pos + n, *dense = stack + n, *to[2] = {dense + n, dense + 2 * n}, labels = 0, best = 0, most = 0;
+    for (int k = 0; k < n; k++) { pos[order[k]] = to[0][k] = to[1][k] = k; label[k] = dense[k] = -1; }
+#define NEAR(i, j, far) (x = P[3 * (j)] - P[3 * (i)], y = P[3 * (j) + 1] - P[3 * (i) + 1], z = P[3 * (j) + 2] - P[3 * (i) + 2], far = fabs(x) > eps, !far && !(x * x + y * y + z * z > eps * eps))
     for (int i = 0; i < n; i++) {
-        start[i] = used; label[i] = -1;
-        for (int way = -1; way <= 1; way += 2)
-            for (int k = pos[i] + (way > 0 ? 0 : -1); k >= 0 && k < n; k += way) {
-                int j = order[k]; double x = P[3 * j] - P[3 * i], y = P[3 * j + 1] - P[3 * i + 1], z = P[3 * j + 2] - P[3 * i + 2];
-                if (fabs(x) > eps) break;
-                if (x * x + y * y + z * z > eps * eps) continue;
-                if (used == cap) near = realloc(near, (cap *= 2) * sizeof *near);
-                near[used++] = j;
-            }
-    }
-    start[n] = used;
-    for (int i = 0; i < n; i++) {
-        if (label[i] != -1 || start[i + 1] - start[i] < 4) continue;
-        int top = 0, size = 0; stack[top++] = i; label[i] = labels;
+        int top = 0, size = 0; double x, y, z;
+        if (label[i] != -1) continue;
+        stack[top++] = i;
         while (top) {
-            int a = stack[--top]; size++;
-            if (start[a + 1] - start[a] < 4) continue;
-            for (int k = start[a]; k < start[a + 1]; k++) if (label[near[k]] == -1) { label[near[k]] = labels; stack[top++] = near[k]; }
+            int a = stack[--top], far, seen = 0;
+            if (dense[a] < 0) {
+                for (int w = -1; w <= 1; w += 2) for (int k = pos[a] + (w > 0 ? 0 : -1); k >= 0 && k < n && seen < 4; k += w) { seen += NEAR(a, order[k], far); if (far) break; }
+                dense[a] = seen >= 4;
+            }
+            if (label[a] == -1) {                                   /* the first point of a cluster must be dense */
+                if (!dense[a]) break;
+                label[a] = labels; to[0][pos[a]] = pos[a] - 1; to[1][pos[a]] = pos[a] + 1;
+            }
+            size++;
+            if (!dense[a]) continue;
+            for (int w = 0; w < 2; w++) for (int k = untaken(to[w], pos[a], n); k >= 0 && k < n; k = untaken(to[w], w ? k + 1 : k - 1, n)) {
+                int j = order[k];
+                if (NEAR(a, j, far)) { label[j] = labels; to[0][k] = k - 1; to[1][k] = k + 1; stack[top++] = j; } else if (far) break;
+            }
         }
         if (size > most) { most = size; best = labels; }
-        labels++;
+        labels += size > 0;
     }
     for (int i = 0; i < n; i++) keep[i] = most && label[i] == best;
-    free(label); free(start); free(pos); free(stack); free(near);
+    free(label);
     return most;
 }
 
