@@ -22,7 +22,7 @@ Common evaluator, cars labelled only for the north LiDAR excused. Cells: all / d
 | Ours: + north LiDAR | 29.7 / 30.1 / 32.3 | 47.5 / 51.0 / 32.5 | 49.7 / 55.2 / 26.9 | 67.2 / 75.3 / 35.0 | 26 / 18 / 5 |
 | **Ours: + PointPillars proposals** | **30.1** / 28.9 / 42.7 | **52.7** / 52.9 / 60.7 | **55.7** / 56.7 / 58.2 | **74.6** / 77.5 / 65.8 | 22 / 17 / 2 |
 
-There are 79 cars, 9 of them at night. The rows for the final offline and live versions are still empty.
+There are 79 cars, 9 of them at night. The row of the final live version now holds version 12, the live version for the freeze. The row of the final offline version is still empty.
 
 ## What the table says
 

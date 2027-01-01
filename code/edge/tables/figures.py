@@ -151,7 +151,7 @@ def main():
     p.add_argument("--out", type=Path, required=True, help="folder for the figures")
     p.add_argument("--keep", type=Path, required=True, help="folder for finished jobs, the same as for the table")
     p.add_argument("--final", default=T4B, help="prediction file of the final offline version")
-    p.add_argument("--live", default="live_both", help="prediction file of the final live version")
+    p.add_argument("--live", default="live_closer", help="prediction file of the final live version")
     p.add_argument("--draws", type=int, default=10000, help="random choices per block length, the same as for the table")
     a = p.parse_args()
     north = Path(os.environ["NORTH_ONLY"])

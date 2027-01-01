@@ -1,10 +1,10 @@
 # Three figures for the paper
 
-1 January 2027. Development frames 540-2159. No new version was scored; the live version's stored file (version 10) went through the table's scorers for the first time.
+1 January 2027. Development frames 540-2159. Nothing was scored for these figures: they use the stored boxes of versions that had been scored before.
 
 One command draws all three from the same predictions, scorer and kept jobs as the [comparison table](comparison-table.md): `python -m tables.figures` in `code/edge`, see [its guide](../../code/edge/tables/README.md). After the freeze only the two names of the final versions change. All values: common evaluator, cars labelled only for the north LiDAR excused, 95% intervals with 10 s blocks.
 
-"Ours, offline" is T4b and "Ours, live" is version 10, which failed one of its marks.
+"Ours, offline" is T4b and "Ours, live" is version 12. Both passed their marks.
 
 ## Steps
 
@@ -25,10 +25,10 @@ One command draws all three from the same predictions, scorer and kept jobs as t
 |---|---:|---:|
 | Unchanged | 26.9% (0.42) | 5.2% (0.15) |
 | CPD, adapted on DAIR | 25.7% (0.75) | 17.4% (1.05) |
-| Ours, live | 73.1% (1.48) | 57.3% (0.12) |
+| Ours, live | 73.5% (1.42) | 62.0% (0.23) |
 | Ours, offline | 77.5% (1.31) | 65.8% (0.41) |
 
-- **By day our offline version is not better everywhere.** With 0.1 false alarms per frame it finds 23% and the live one 31%. With 0.5 they are level. Some of its most confident boxes stand on no labelled car. I did not look into the reason.
+- **By day our offline version is not better everywhere.** With 0.1 false alarms per frame it finds 21% and the live one 31%. With 1 it is ahead, 77% against 73%. Some of its most confident boxes stand on no labelled car. I did not look into the reason.
 - Over all frames, the unchanged detector and CPD make fewer than one false alarm per frame. So their marker is the end of their curve.
 
 ## The nine cars at night
