@@ -20,7 +20,7 @@
 
 1. The system is frozen on 17 January. A list of fingerprints (SHA-256) of every file proves that nothing changed.
 2. The computer makes all boxes first. Only then does it open the labels.
-3. It runs once. Afterwards nothing may be tuned and repeated.
+3. It runs once. Afterwards nothing may be tuned and repeated. If the scoring crashes, it may be repaired by a [rule that is fixed now](#if-the-scoring-crashes).
 4. Everything is published, whatever comes out.
 
 **What to expect.** A clear yes to the main question. We cut our development recordings into pieces as short as the locked ones and made our boxes again from each piece alone. Of 39 pairs of pieces, 38 gave a yes. The locked frames may be harder, because we chose the system on the development recordings. The later claims are less sure, and the second question has only a small chance of a yes.
@@ -51,14 +51,20 @@ Same junction, camera and LiDARs as in development. So this tests new traffic, n
 | `pillars` | The published DAIR PointPillars, unchanged, alone | both |
 | `k01_no_seeds` | Our version of December | south |
 | `t1_both` | The same with both LiDARs. The camera finds the cars | both |
+| `det_bright` | The first row with the LiDAR brightness times 2.5. A row **without a claim** | south |
 | **`t4b`** | **The candidate:** the LiDAR detector also finds cars, our own fit places them | both |
 | `t4b_cam` | The candidate plus cars that only the mast's second camera sees, if they hold at least 5 LiDAR points. Exactly version 8 of 31 December | both |
 | `t4b_wait` | The candidate, but a car that waits while the recording begins or ends, and is seen without gaps, counts as seen twice. A row **without a claim** | both |
+| `live` | Version 12: a frame's boxes use that frame and earlier ones only. A row **without a claim** | both |
 
 - No version was trained on TUMTraf, and none reads a label while it makes boxes. But our versions were **chosen** with development labels (frames 540-2159).
 - **Ours are offline versions.** They look at the whole recording, also at later frames. A roadside unit could not do that live.
-- **The live version** gets a row if it is frozen by 17 January. Then the rehearsal is run again with it. It is description, without a claim, unless the user gives it one before the yes.
+- **The live version** (`live`, version 12 of pull request 36) gets a row if the user says yes. It has no claim. On s01 and s02 it uses maps from s03, recorded two months later. Its own s02 maps cannot be used, because s02 is part of the test. With the maps of s03 one night car falls below the cut (0.47 to 0.43), so its numbers hang on single cars. Directions of earlier drivers start empty with s01.
+- **The row `det_bright`** is the unchanged detector with one LiDAR, its brightness multiplied by 2.5. That brings it to the level the detector was trained with. It has no claim either. One sentence below the claims says whether both measures stay within 5 points of `det_own`. Tom's prediction (branch `brightness-test`, commit ed5f8b9), word for word: "Prediction: no real change. Matched (factor 2.5) minus as shipped stays within 5 points of zero, with its whole 95% interval, in strict 3D and in centre distance. Reason: at DAIR the unchanged detector is not hurt by TUMTraf's brightness (factor 0.4: -0.3 and +0.1 points, both intervals within 2; results_jetson/brightness/DAIR_TEST.md). Date: 1 January 2027, 08:33 PST."
+- **Which calibration each row uses.** Our versions (`k01_no_seeds`, `t1_both`, `t4b`, `t4b_cam`, `t4b_wait`, `live`) use the camera calibration that the set-up check has checked in this run. The ready-trained detectors (`det_own`, `det_bright`, `det_both`, `pillars`) use the one shipped with the dataset, because "unchanged" means just that. The difference is expected to be 2 to 6 pixels.
+- **The two recordings help each other in our rows.** A waiting car takes its heading from cars that drive at the same place, in both recordings of the run. In the rehearsal 462 of 831 boxes of one recording got other hints than in a run alone. No label is used. So "each recording alone" in the table is scored alone, but its boxes were not made alone.
 - **The row `t4b_wait`** is description only, like the live row. The rule was built for short recordings and failed its own written gate (pull request 38): only two cars could really test it. So it is not in the candidate. The same frozen program makes the row, and no result of it changes a claim. The user can strike it.
+- **A row that the protocol asks for is really made.** The program reads the blanks below and refuses to start if it cannot carry one out.
 
 ## How it is scored
 
@@ -199,6 +205,7 @@ All of it works without labels. Nobody looks at a picture, a box or a score. `se
 | Check | Passes if |
 |---|---|
 | Each camera: the recording's mean picture against that of s03 | at least 100 patches fit one homography, with at most 1 px left (median)* |
+| Second camera: time between picture and sweep | 95% within 75 ms. A shift by one picture would be 100 ms. In development it was 33 |
 | Has the south LiDAR moved since s03? Still points against still points | road and walls 20-40 m away agree within 10 cm (median) |
 | Do the two LiDARs still fit together? | road and walls 20-40 m away agree within 10 cm (median) |
 | Is the road where the map expects it? Its height above the map, minus the same in s03, on the same spots | at most 10 cm (median, 20-40 m away) |
@@ -224,22 +231,50 @@ All of it works without labels. Nobody looks at a picture, a box or a score. `se
 - **The end of s02 shows that the first camera had moved a little** (2 to 4 px at most places). The earlier study had taken it as equal. So s01 and s02 will probably use a turned calibration. The 24 development frames of s02 used the calibration of s03.
 - The road check was changed once. At first it compared with the map directly and failed at night with 11.6 cm. A wet road answers from few places, and the map is not equally good everywhere. Compared on the same spots it is 6.5 cm.
 
-**If a check fails, the run stops before any box is made.** Only the second camera's check does not stop it: then claim 7 is not asked. The user then decides: repair the set-up by a rule that is written down first, test the other recording alone, or do not test. No label is opened for this.
+**If a check fails, the run stops before any box is made.** Only the second camera's check does not stop it, whatever is wrong there, also a missing picture: then claim 7 is not asked. The user then decides: repair the set-up by a rule that is written down first, test the other recording alone, or do not test. No label is opened for this.
 
 ## The run
 
 One command on the Jetson: `bash one_time.sh`. It does this, in this order:
 
-1. **It refuses to start** if this file has blanks, if its SHA-256 is not the approved one, or if any code, weight or set-up file differs from `FROZEN.sha256`.
-2. It converts the north LiDAR's points and runs the set-up check.
+1. **It refuses to start** if this file has blanks or asks for something the program cannot do, if its SHA-256 is not the approved one, or if any code, weight or set-up file differs from `FROZEN.sha256`.
+2. It converts the north LiDAR's points and runs the set-up check. It compares the detector's own code, its packages and the container with the frozen list (`around.txt`) and stops if one differs.
 3. It makes the boxes of all versions, checks that each file has exactly these 540 frames, and writes down their SHA-256.
-4. It writes `SCORING_STARTED`. **Only now are labels opened.**
-5. It scores everything and writes the table and the verdicts.
+4. **It asks, without labels, whether each row looks like itself** (`limits.py`). If not, it stops, see below.
+5. It waits until everything is on the disk, writes `SCORING_STARTED`, and waits for that too. **Only now are labels opened.** Until then the folders with labels are hidden from every program: an empty folder lies over each of them.
+6. It scores everything and writes the table and the verdicts.
 
 - **Before the marker,** a run that breaks down is repeated in a new folder. The old folder and the reason are kept.
 - **After the marker,** no boxes are made again. Only scoring that did not finish may be repeated (`--score`), on the same hashed files.
+- **A power cut** loses nothing that counts. Before the marker the run starts again. After it, `--score` goes on with the same boxes. A marker that is empty after a cut means that no label was opened.
 - **No tuning afterwards.** No version, limit, measure or claim changes. A later improvement needs other recordings.
 - Everything is reported, whatever comes out: the full table, both scorings, the intervals, the set-up numbers, all hashes, and every run that broke down.
+
+### If a row does not look like itself
+
+A row without boxes, or the boxes of another row, would pass all other checks and could win a claim for us. So the number of cars per frame must lie, in each recording, between a third of the smallest and three times the largest of 11 development windows. The share of frames without a car may be 30 points higher than there. Dusk lies between day and night, and even the unchanged detector, which finds ten times more by day than at night, has room.
+
+**If a row falls outside, the run stops before the marker and no label is opened.** The user decides with the numbers:
+
+- **The boxes are right after all:** who agreed, when and why is written into the run's folder (`LIMITS_OK`), and the run goes on with the same hashed boxes (`--go-on`).
+- **Something is broken:** it is repaired, frozen and approved again, and a new run starts.
+
+### If a label cannot be used
+
+An object without a kind, without a box, with a missing number or with a side of length 0 is skipped. It is counted and listed at the top of the table, with its frame, so that nobody can overlook it. In the 1,596 files of s03 and s04 there is none, on either LiDAR's side.
+
+### If the scoring crashes
+
+The label readers and scorers of this test have never read the labels of these frames. One surprise in them could stop a program after the marker. **Then a repair is allowed, and only then, if all of this holds:**
+
+1. The repair does nothing but let the program run through. No rule, limit, measure, claim or frame changes with it.
+2. The boxes stay the same hashed files.
+3. **Nothing of the table has been printed or written yet.** Once there is a table, nothing may be repaired.
+4. **A second agent and the user agree to it,** before the repaired program runs. What was changed and who agreed is written into the run's folder (`REPAIR.md`).
+5. Only the label readers and the scorers may be changed. The program checks this (`--score --repaired`), and it keeps the difference to the frozen list.
+6. The crash, the change and the agreement are published with the result.
+
+The checked scorer of our earlier notes only describes. If it stops, the table says "not available" there and stays as it is.
 
 ## The rehearsal
 
@@ -249,7 +284,7 @@ The whole run was rehearsed once, in the night of 31 December, with the developm
 - Labels were opened only after all boxes had been made and hashed (25 minutes).
 - **Its scores are not a result,** because the candidate was chosen on these frames. They are in `CANDIDATE.md` (pull request 34).
 - **It changed this protocol in one place.** It showed that short recordings cost our versions points. So the chances above were estimated again, with boxes from short windows. Then claim 3 was split. In the first order the chain had stopped there, at the centre distance. In the order above it gets to claim 5.
-- **After the freeze it is run once more,** with exactly the files in `FROZEN.sha256`. Only then is that value written below.
+- **The next two rehearsals run as the real test** (`--disguised`): recordings s03 and s04 under the names and frame numbers of s01 and s02, with this protocol's blanks filled in and every guard of the real test. The first rehearsal could not try those. The scores of `det_bright`, `t4b_wait` and `live` stay closed in them: these rows are made and checked, but their values are neither printed nor written. One comes after the repairs of 1 January, one after the freeze, with exactly the files in `FROZEN.sha256`. Only then is that value written below.
 
 ## Limits
 
@@ -263,15 +298,18 @@ The whole run was rehearsed once, in the night of 31 December, with the developm
 ## What the user decides
 
     FROZEN        = ________   (SHA-256 of FROZEN.sha256, filled in after the freeze on 17 January)
-    LIVE_ROW      = ________   (yes or no: is the live version frozen and in the table?)
+    LIVE_ROW      = ________   (yes or no: is the live version in the table? Without a claim)
     WAIT_ROW      = ________   (yes or no: is the row t4b_wait in the table? Without a claim)
-    CLAIMS        = ________   (as above, or changed)
+    BRIGHT_ROW    = ________   (yes or no: is the row det_bright in the table? Without a claim)
+    CLAIMS        = ________   (as above. Anything else is refused: a changed claim needs a changed program and a new freeze)
     DATE_OF_YES   = ________
 
 Two questions with a recommendation:
 
 1. **Run it before or after RESOLVE?** Recommended: on the same day, with the same frozen version, and report both whatever they show. Then neither result can change the other.
 2. **Keep the three older rows of December** (`v5`, `cand1`, `baseline_cal`)? Recommended: no. They answer questions that the paper no longer asks, and each row is one more comparison.
+
+The program reads these lines. It takes only `yes` or `no`, and `as above` for the claims.
 
 To approve: fill the blanks, then `sha256sum PROTOCOL.md > APPROVED` beside the script. Any later edit needs a new approval.
 
