@@ -3,11 +3,13 @@
 n cars are drawn with replacement from TUMTraf's 79, each with all its hits, misses and confidences in both systems. At RESOLVE no
 car stays longer than a recording, so a car counts for at most CAP sweeps. False alarms are drawn in 5 s blocks and kept at
 TUMTraf's rate per car sighting. Our versions lose points when a recording is short; "folder:name" therefore takes name.pkl from
-recordings cut short, one folder per window (windows.sh of pull request #34). Cars of one recording share light and weather, which this cannot know: true intervals are wider.
+recordings cut short, one folder per window (windows.sh of pull request #34), and "folder:10s" T4b from the 10 s windows of
+laptop_window.py (pull request #38). Cars of one recording share light and weather, which this cannot know: true intervals are wider.
 
   PYTHONPATH=<folder of evaluate/> python power.py <TUMTraf checker folder> <north_only.json> new reference [new reference ...]
 """
 import pathlib
+import pickle
 import sys
 
 import numpy as np
@@ -25,17 +27,23 @@ whole = records.predictions
 
 
 def predictions(root, name):
-    """Every frame from the window whose middle is nearest. The 24 frames of s02 have no window and come from the long recording."""
+    """Every frame from the window whose middle is nearest. Frames without a window come from the long recording: the 24 of s02, and with
+    10 s windows 56 more."""
     if ":" not in name: return whole(root, name)
-    folder, name = name.rsplit(":", 1); P, best = list(whole(root, name)), {}
+    folder, name = name.rsplit(":", 1); P, best = list(whole(root, "t4b" if name == "10s" else name)), {}
+    for p in [q for d in ("first", "second") for q in pathlib.Path(folder, d).glob("*_*.pkl")] if name == "10s" else []:          # its other folders hold trials
+        a, b = map(int, p.stem.split("_")); assert a >= 540
+        if b - a == 100:
+            for i, (B, L) in zip(range(a, b), pickle.load(open(p, "rb"))["t4b"]):
+                if abs(i - (a + b - 1) / 2) < best.get(i, (1e9,))[0]: best[i] = abs(i - (a + b - 1) / 2), (B[:, :9].tolist(), B[:, 9].tolist(), [int(x) for x in L])
     for p in sorted(pathlib.Path(folder).glob(f"*/{name}.pkl")):
         with open(p, "rb") as f: R = records.LazyPredictions(f).load()
         n = [int(r["metas"]["token"].rsplit("/", 1)[-1][:6]) for r in R]; mid = (n[0] + n[-1]) / 2; assert n[0] >= 540
         for i, r in zip(n, R):
             if abs(i - mid) < best.get(i, (1e9,))[0]: best[i] = abs(i - mid), r
     get = lambda v: v.tolist() if hasattr(v, "tolist") else v()
-    for i, (_, r) in best.items(): P[i - 540] = tuple(get(v) for v in (r["boxes_3d"].tensor, r["scores_3d"], r["labels_3d"]))
-    assert len(P) == 1620 and len(best) == 1596, len(best); return P
+    for i, (_, r) in best.items(): P[i - 540] = r if name == "10s" else tuple(get(v) for v in (r["boxes_3d"].tensor, r["scores_3d"], r["labels_3d"]))
+    assert len(P) == 1620 and len(best) == (1540 if name == "10s" else 1596), len(best); return P
 
 
 records.predictions = predictions

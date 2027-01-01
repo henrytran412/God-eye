@@ -8,9 +8,9 @@ Draft of 31 December 2026. It becomes final on 17 January 2027 with the freeze, 
 
 **1. The unchanged detector may be nearly as good as ours here.** At TUMTraf it finds few cars. At RESOLVE it finds many, once the brightness of the LiDAR points is brought to the level it was trained with. Counted on the one open recording, without labels: it has 78% of our cars, against 20% at TUMTraf ([SITE.md](SITE.md), section 4).
 
-**2. Our method loses points in short recordings.** A car's score is the average over its visit. At TUMTraf, by day, recordings cut to 27 s cost T4b 7 points in centre distance (58.8 to 52.0) and 7 in strict 3D (29.5 to 22.3). RESOLVE's recordings last about 10 s, so the loss may be larger (pull request #34).
+**2. Our method loses points in short recordings.** A car's score is the average over its visit. At TUMTraf, by day, recordings cut to 27 s cost T4b 7 points in centre distance (58.8 to 52.0) and 7 in strict 3D (29.5 to 22.3). RESOLVE's recordings last about 10 s. Made from 10 s alone, T4b's lead over the unchanged detector falls from 45 to 40 points in centre distance and from 27 to 21 in strict 3D (section 7).
 
-**3. Only a large gain can be shown.** With 200 cars it takes about 9 points in centre distance and 10 in strict 3D. The real gain may be smaller.
+**3. Only a large gain can be shown.** With 200 cars it takes about 9 points in both centre distance and strict 3D. The real gain may be smaller.
 
 **So the honest answer may be: "not shown better at the second intersection".** That is a valid result. We would report it as it is.
 
@@ -118,7 +118,7 @@ Main score, day, camera 4.
 
 ## 7. How large a gain can this show?
 
-**Large ones only.** With 200 cars, a gain over the unchanged detector must be about 9 points in centre distance and 10 in strict 3D. Small changes of our method cannot be compared.
+**Large ones only.** With 200 cars, a gain over the unchanged detector must be about 9 points in centre distance and in strict 3D. Small changes of our method cannot be compared.
 
 Counted from unlabelled tracks within 50 m (`vehicles.py`):
 
@@ -131,16 +131,21 @@ Counted from unlabelled tracks within 50 m (`vehicles.py`):
 
 The share of cars is uncertain. Our image detector calls 80% of them cars, but it takes many pickups for cars. In the open recording 5 of 12 are labelled "car".
 
-True gain that would be shown in four of five tests, in points, estimated from our TUMTraf results (`power.py`). Our versions were made there from recordings cut to 27 s, because short recordings cost them points:
+True gain that would be shown in four of five tests, in points, estimated from our TUMTraf results (`power.py`). Short recordings cost our versions points, so T4b was made there from windows of 10 s alone (pull request #38). They cover 1,540 of the 1,620 frames, the rest comes from the long recordings:
 
-| Ours minus | 50 cars | 100 cars | 200 cars | 300 cars | The gap at TUMTraf, recordings of 27 s, each car capped at 10 s |
+| Ours minus | 50 cars | 100 cars | 200 cars | 300 cars | The gap at TUMTraf from 10 s windows, each car capped at 10 s |
 |---|---:|---:|---:|---:|---:|
-| Unchanged detector, centre distance | 16 | 12 | 9 | 8 | 42 |
-| Unchanged detector, strict 3D | 18 | 14 | 10 | 8 | 24 |
-| LiDAR detector alone, centre distance | 15 | 10 | 9 | 8 | 18 |
-| LiDAR detector alone, strict 3D | 14 | 10 | 8 | 7 | 19 |
+| Unchanged detector, centre distance | 16 | 11 | 9 | 8 | 40 |
+| Unchanged detector, strict 3D | 16 | 12 | 9 | 7 | 21 |
+| LiDAR detector alone, centre distance | 14 | 10 | 9 | 8 | 16 |
+| LiDAR detector alone, strict 3D | 13 | 9 | 7 | 6 | 16 |
 
-**Do not read the last column as a forecast.** The unchanged detector is much stronger at RESOLVE than at TUMTraf, and RESOLVE's recordings are shorter than 27 s. Both can make the gap smaller.
+| The gap at TUMTraf shrinks with the length of the recording | Long | 27 s | 10 s |
+|---|---:|---:|---:|
+| Unchanged detector, centre distance / strict 3D | 45 / 27 | 42 / 24 | 40 / 21 |
+| LiDAR detector alone, centre distance / strict 3D | 20 / 22 | 18 / 19 | 16 / 16 |
+
+**Do not read the last column as a forecast.** The unchanged detector is much stronger at RESOLVE than at TUMTraf, and that can make the gap much smaller.
 
 Read with care: cars of one recording share light and calibration, which this estimate cannot know. So the true numbers are larger, above all when days are drawn. The estimate also assumes that our cars behave as at TUMTraf.
 
