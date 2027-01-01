@@ -24,7 +24,15 @@ The five points from [SETUP.md](SETUP.md#5-converter):
 | Picture height 1,200 | 1,080, in `resolve.yaml` and `run_site.py` |
 | LiDAR brightness | See below |
 
-The version to be frozen will have one program for both places, `final/final_both.sh`, which another agent is writing. It reads the same `site.json`. Once it is merged, `site.sh` shrinks to the two extra detector runs and a call of it.
+**One program for both places.** The version to be frozen has its own program, `final/final_both.sh` (pull request #34), and it reads the same `site.json`. On the open recording it was compared with `site.sh`, box by box:
+
+| | Boxes | Largest difference |
+|---|---:|---:|
+| Unchanged weights, own LiDAR | 1,008 | 0 |
+| Our version with both LiDARs | 1,211 | 0 |
+| T4b | 1,653 | 0.0002 |
+
+The last digits differ because the LiDAR detector adds on the GPU in no fixed order. `final_both.sh` fixes the order. **The one test uses `final_both.sh`.** When both pull requests are merged, `site.sh` shrinks to a call of it plus the extra runs for the comparisons, and the second copy of `run_site.py` goes.
 
 **Proof that TUMTraf stays the same:** `propose.py` and `refit.py` were started through `run_site.py` with TUMTraf's own index and picture size, on all 1,620 development frames. All 7,972 proposals and all 18,027 final boxes are **identical bit for bit** to the stored ones of `t1_both` and `t4b`. And since no file of `final/` or `lidar_det/` was touched, a normal run there cannot change.
 
@@ -72,7 +80,7 @@ Our fixed size is 4.26 x 1.87 x 1.55 m, from DAIR. The idea was to measure the s
 
 ## 4. Dry run on the open recording
 
-On the Jetson, 1 January 2027: 119 scans, camera 4, both LiDARs, from the zip files to the last box file. **It ran through, in 480 s. No score was made.** The brightness factor was still 0.053, and the detector as it comes was not yet among the runs. The pictures stay outside the repo because of the dataset's licence.
+On the Jetson, 1 January 2027: 119 scans, camera 4, both LiDARs, from the zip files to the last box file. **It ran through, in 480 s. No score was made.** The brightness factor was still 0.053, and the detector as it comes was run a little later. The pictures stay outside the repo because of the dataset's licence.
 
 | Step | Time |
 |---|---:|
@@ -95,7 +103,7 @@ On the Jetson, 1 January 2027: 119 scans, camera 4, both LiDARs, from the zip fi
 | 6 | NumPy was loaded before the limit on threads was set. Five workers then used six threads each: slower, same boxes. Found by another agent | The limit is set at the start |
 | 7 | **No file was made for "LiDAR detector alone", the second comparison of the protocol** | One more step at the end |
 
-The LiDAR detector is not repeatable to the last digit on the board: two equal runs differ by up to 0.001 m. The shared program `final_both.sh` has a switch against this. The hashes of the protocol need it.
+The LiDAR detector is not repeatable to the last digit on the board: two equal runs differ by up to 0.001 m. The shared program `final_both.sh` has a switch against this.
 
 ### What the boxes look like, without labels
 
@@ -107,9 +115,10 @@ The LiDAR detector is not repeatable to the last digit on the board: two equal r
 | RESOLVE, own LiDAR, with the factor | 5.53 | 96% | 6.60 | **78%** |
 | RESOLVE, both LiDARs, with the factor | 5.08 | 95% | 6.60 | 74% |
 | RESOLVE, both LiDARs, brightness as shipped | 0.19 | 91% | 6.60 | 5% |
+| **RESOLVE, the detector as it comes:** own LiDAR, as shipped | 1.83 | 100% | 6.60 | 36% |
 
 - So the gap between ours and the unchanged detector can be much smaller than at TUMTraf. This is one recording of 12 s with about ten vehicles, and it does not say whose boxes are more exact.
-- **Matching the brightness makes most of the difference.** With both LiDARs the sure cars rise from 0.19 to 5.08 a frame.
+- **Matching the brightness makes most of the difference.** The sure cars rise from 1.83 to 5.53 a frame with the own LiDAR, and from 0.19 to 5.08 with both. The second LiDAR is the brighter one.
 
 Seen in three pictures and not repaired, because nothing may be tuned on this place:
 
@@ -117,9 +126,25 @@ Seen in three pictures and not repaired, because nothing may be tuned on this pl
 - **Pickups get a box of car length,** so a part of them sticks out.
 - In the second picture a waiting pickup gets a box turned by about 45 degrees. In the third, two pickups have no box of ours above 0.3, and the unchanged detector has both.
 
+## 5. Uncut points: why the second question was dropped
+
+Version 7 is T4b with one change: its LiDAR detector also gets the points outside the picture. The lead asked whether this means anything here.
+
+| | TUMTraf, 1,620 frames | RESOLVE, open recording |
+|---|---:|---:|
+| T4b's cars above 0.3 | 8,225 | 785 |
+| Added by uncut points | 539 (**6.6%**) | 6 (**0.8%**) |
+| Lost | 252 (3.1%) | 8 (1.0%) |
+| Vehicle sightings cut by the picture's edge | 17.8% | 23.2% (camera 4, 48 day recordings) |
+
+- **The mark was 5%, written before the boxes were made.** At TUMTraf 6.6% went with a BEV gain of 3.1 points in the common evaluator, each car capped at 10 s. RESOLVE needs about 2.2 points to show a gain (`power.py`), so about 5% added cars.
+- **What speaks against dropping it:** the edge cuts more vehicles here than at TUMTraf, and this is one recording of 12 s. But the mark was set for this recording, so it holds.
+- It would have cost about 1 hour on the board for each camera. The detector gets 72,500 points a frame instead of 14,100.
+
 ## Not checked
 
 - Camera 2 through the whole chain.
-- The full test set: about 8,300 scans for each camera. Estimated from the times above: **7 to 9 hours on the board and 16 GB for each camera.** Our version alone needs about 3.5 hours of that. It must be cut into jobs of about 400 scans, whole recordings each.
-- Whether the factor for brightness helps or harms. That would need labels. It is fixed beforehand.
+- The full test set: about 8,300 scans for each camera. Estimated from the times above, with all four runs of the unchanged detector: **9 to 11 hours on the board and 16 GB for each camera.** Our version alone needs about 3.5 hours of that. It must be cut into jobs of about 300 scans, whole recordings each.
+- Whether the factor for brightness makes the scores better. It brings many more sure cars, but only labels can say whether they are right. It is fixed beforehand.
+- The chain with the corrected factor of 0.060. The conversion was checked with it: only the brightness changes.
 - Which version will be frozen. This chain is T4b.

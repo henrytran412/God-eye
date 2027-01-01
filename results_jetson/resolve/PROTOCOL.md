@@ -111,7 +111,10 @@ Main score, day, camera 4.
 - If 1 fails, we do not claim that the method carries over. That ends the plan for ITSC, as agreed in the [plan](../../notes/PLAN_TO_FEB_2027.md).
 - No absolute score is promised, and no ratio such as "ten times better" is a mark.
 
-**Considered and dropped:** whether camera 2 helps camera 4 (version 8, pull request #27). Dropped on 31 December 2026, before any label of the test was opened, because the two views share only 32% of the counted driving sightings.
+**There is no second question.** Two were considered and dropped, both before any label of the test was opened:
+
+- **Does camera 2 help camera 4?** (version 8, pull request #27). Dropped on 31 December 2026, because the two views share only 32% of the counted driving sightings.
+- **Does T4b find more if its LiDAR detector also gets the points outside the picture?** (version 7, same pull request; the idea came from development labels at TUMTraf). Dropped on 1 January 2027. The mark was written before the boxes were made: at least 5% added cars, counted without labels on the open recording. It was 0.8%: 6 added and 8 lost, of 785 ([SITE.md](SITE.md), section 5).
 
 ## 7. How large a gain can this show?
 
@@ -145,7 +148,7 @@ Read with care: cars of one recording share light and calibration, which this es
 
 1. 17 January: the version is frozen. Commit and hashes go into the blanks below.
 2. The set-up is rebuilt from the raw files with the frozen scripts.
-3. All systems run on all test recordings, both cameras. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
+3. All systems run on all test recordings, both cameras: ours with `final/final_both.sh`, the others with `site.sh`. **Every prediction file is hashed and the hashes are committed before the label file is opened.**
 4. The user says yes, in writing.
 5. `score.py run` is started once, with `RESOLVE_LABELS=approved`. Without this it refuses every recording but the open one.
 6. Everything it prints goes into the report, whatever it shows.
