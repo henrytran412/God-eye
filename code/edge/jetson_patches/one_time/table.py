@@ -22,13 +22,14 @@ from evaluate.matching import build
 from evaluate.metrics import average_precisions, operating_point, without
 from evaluate.records import tumtraf
 
-ROWS = (("det_own", "Unchanged detector (V2XFusion), south LiDAR"), ("det_both", "Unchanged detector, both LiDARs"), ("pillars", "DAIR PointPillars alone, both LiDARs"),
-        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"))
+ROWS = (("det_own", "Unchanged detector (V2XFusion), south LiDAR"), ("det_bright", "Unchanged detector, LiDAR brightness times 2.5 (no claim)"), ("det_both", "Unchanged detector, both LiDARs"), ("pillars", "DAIR PointPillars alone, both LiDARs"),
+        ("k01_no_seeds", "Ours with one LiDAR (k01_no_seeds)"), ("t1_both", "Ours with both LiDARs, camera finds (t1_both)"), ("t4b", "**Candidate (T4b)**"), ("t4b_cam", "Candidate + second camera"), ("t4b_wait", "Candidate, waiting cars counted twice (no claim)"))
 BOTH = ("3d@0.5", "centre")                     # new, reference, measures that must be shown better, measures that must not be shown worse
 CLAIMS = (("t4b", "det_own", BOTH, ()), ("t4b", "det_both", BOTH, ()), ("t4b", "pillars", ("3d@0.5",), ()), ("t4b", "t1_both", ("centre",), ()),
           ("t4b", "pillars", ("centre",), ()), ("t4b", "k01_no_seeds", ("bev@0.5",), ()), ("t4b_cam", "t4b", ("centre",), ("3d@0.5",)))          # the last one is not about the candidate
 MEASURES = {"3d@0.5": "Strict 3D", "bev@0.5": "BEV", "centre": "Centre distance", "recall": "Cars found"}
 BLOCKS, SEED = (2, 5, 10), 11
+BRIGHT = ("det_bright", "det_own", BOTH, 5.)    # printed, not a claim: does matching the brightness change the unchanged detector here by less than 5 points?
 
 
 def verdict(change, lows, alone):
@@ -51,6 +52,11 @@ def judge(words):
             out.append("not asked, the second camera's set-up check failed"); continue
         ok = all(x in ("shown", "not worse") for x in w); out.append("**holds**" if ok and open_ else "description only" if not open_ else "**does not hold**"); open_ &= ok
     return out
+
+
+def stays(ends, bound):
+    """The sentence about a comparison that is expected to change little. ends: every interval's two ends"""
+    e = max(ends, key=abs); return f"stays within {bound:g} points" if abs(e) < bound else f"does not stay within {bound:g} points, the largest end is {e:+.1f}"
 
 
 def printed(i):
@@ -78,7 +84,7 @@ def checked(north):
 
 def main(out, draws=10000):
     global ROWS
-    ROWS = [r for r in ROWS if r[0] != "t4b_cam" or os.path.exists(f"{os.environ['CHECKED_DATA']}/pkl/t4b_cam.pkl")]
+    ROWS = [r for r in ROWS if r[0] not in ("t4b_cam", "t4b_wait", "det_bright") or os.path.exists(f"{os.environ['CHECKED_DATA']}/pkl/{r[0]}.pkl")]
     with ProcessPoolExecutor(int(os.environ.get("WORKERS", 4))) as ex:
         R = {(n, k): (v, loo, D) for n, k, v, loo, D in ex.map(one, [(n, k, draws) for n, _ in ROWS for k in (True, False)])}
     L, res = [], dict(rows={}, claims=[]); v0 = R["t4b", True][0]; M = list(MEASURES)
@@ -105,6 +111,12 @@ def main(out, draws=10000):
     J = judge(words); L += ["", "### Claims, in their fixed order", "", "Bold measures decide. Better means: above zero at 2, 5 and 10 s and without any one car, in both scorings. Not worse means: in neither scoring below zero at all three.", ""]
     L += [f"{i + 1}. {a} better than {b} in {' and '.join(MEASURES[m] for m in c)}{' and not worse in ' + ' and '.join(MEASURES[m] for m in g) if g else ''}: {j}" for i, ((a, b, c, g), j) in enumerate(zip(CLAIMS, J))]
     L += ["", "| Comparison | Measure | Main | 2 s | 5 s | 10 s | Without any one car | Second | 2 s | 5 s | 10 s | Without any one car | |", "|---|---" + "|---:" * 10 + "|---|"] + [p for _, p in parts]
+    if (BRIGHT[0], True) in R:
+        a, b, measures, bound = BRIGHT; L += ["", "### LiDAR brightness, description only", ""]
+        for m in measures:
+            j = M.index(m); I = {(k, s): np.percentile(R[a, k][2][s][:, j] - R[b, k][2][s][:, j], [2.5, 97.5]) for k in (True, False) for s in BLOCKS}; word = stays([x for i in I.values() for x in i], bound); res.setdefault("brightness", {})[m] = word
+            L += [f"- {MEASURES[m]}, {a} minus {b}: {word}. Main {R[a, True][0]['all'][j]:.2f} against {R[b, True][0]['all'][j]:.2f}, " + ", ".join(f"{s} s {lo:+.2f} to {hi:+.2f}" for (k, s), (lo, hi) in I.items() if k) + "; second " + ", ".join(f"{s} s {lo:+.2f} to {hi:+.2f}" for (k, s), (lo, hi) in I.items() if not k) + "."]
+        L += ["- If both scores are close to zero, this says little."]
     empty = pathlib.Path(out) / "north_none.json"; empty.write_text("{}"); L += ["", "### The checked scorer beside it", "", "North-only cars excused, then not:", "", "```", checked(os.environ["NORTH_ONLY"]), checked(str(empty)), "```"]
     res["verdicts"] = J; (pathlib.Path(out) / "TABLE.md").write_text("\n".join(L) + "\n", encoding="utf-8"); json.dump(res, open(pathlib.Path(out) / "table.json", "w"), indent=1); print("\n".join(L))
 
@@ -116,5 +128,6 @@ if __name__ == "__main__":
         assert verdict([2, 1], [.1, .2], [1, 1]) == "shown" and verdict([2, 1], [.1, 0], [1, 1]) == verdict([2, 1], [.1, .2], [1, 0]) == "not shown" and verdict([2, 0], [1, 1], [1, 1]) == "failed"
         assert judge([["shown"], ["shown", "shown"], ["shown", "not shown"], ["shown"]]) == ["**holds**", "**holds**", "**does not hold**", "description only"] and judge([["failed"], ["shown"]])[1] == "description only"
         assert judge([["shown"], None, ["shown"]])[2] == "**holds**" and judge([["shown", "shown worse"], ["shown"]]) == ["**does not hold**", "description only"] and judge([["shown", "not worse"]]) == ["**holds**"]
+        assert stays([-4.9, 1], 5) == "stays within 5 points" and stays([-5.1, 1], 5) == "does not stay within 5 points, the largest end is -5.1"
         assert printed(2) == ["3d@0.5", "bev@0.5", "recall"] and printed(4) == ["centre"] and printed(0) == list(MEASURES)
         assert worse([[-1, -1, -.1], [1, 1, 1]]) == "shown worse" and worse([[-1, -1, .1], [1, 1, 1]]) == "not worse"; print("table.py ok")

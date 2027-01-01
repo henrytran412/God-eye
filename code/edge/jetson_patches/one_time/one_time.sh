@@ -58,6 +58,11 @@ mkdir "$A/k01_code"; cp -r "$F/." "$A/k01_code/"; cp "$A/calib.json" "$A/k01_cod
 step k01_no_seeds "CFG=$C PRED=$W/det_own.pkl OUT=$A/k01_no_seeds.pkl bash $A/k01_code/final.sh"
 if [ -f "$A/calib2.json" ]; then step t4b_cam "BOXES=$A/t4b.pkl CALIB2=$A/calib2.json OUT=$A/t4b_cam.pkl bash $HERE/camera2.sh"; cp "$A/t4b_cam.pkl" "$A/data/pkl/"
 else log "t4b_cam|LEFT OUT: the second camera's set-up check failed, its question is not asked"; fi
+# rows without a claim: made in a rehearsal, and in the test if the protocol says yes
+if [ $MODE = rehearsal ] || grep -qi '^ *BRIGHT_ROW *= *yes' "$HERE/PROTOCOL.md"; then step det_bright "python3 $J/eval_repair.py $C $PTQ --intensity-scale 2.5 --skip-eval --out $A/det_bright.pkl"; cp "$A/det_bright.pkl" "$A/data/pkl/"
+else log "det_bright|LEFT OUT: the protocol does not ask for it"; fi
+if [ $MODE = rehearsal ] || grep -qi '^ *WAIT_ROW *= *yes' "$HERE/PROTOCOL.md"; then step t4b_wait "BOXES=$A/t4b.pkl OUT=$A/t4b_wait.pkl bash $HERE/waiting.sh"; cp "$A/t4b_wait.pkl" "$A/data/pkl/"
+else log "t4b_wait|LEFT OUT: the protocol does not ask for it"; fi
 cp "$W/det_own.pkl" "$A/data/pkl/"; cp "$W/both.pkl" "$A/data/pkl/t1_both.pkl"; cp "$A"/{t4b,det_both,pillars,k01_no_seeds}.pkl "$A/data/pkl/"
 step check "python3 $J/bootstrap_ci.py --check-predictions $W/infos.pkl $(cd "$A/data/pkl" && for f in *.pkl; do echo -n "${f%.pkl}=$A/data/pkl/$f "; done)"
 (cd "$A/data/pkl" && sha256sum *.pkl) | tee "$A/predictions.sha256"
