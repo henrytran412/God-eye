@@ -90,7 +90,7 @@ Classes start on Wednesday 27 January.
 
 - [x] Extend the [test protocol](results_jetson/teacher/HELDOUT_PROTOCOL.md) to both LiDARs and the second camera. *#35, #43. A second agent found seven faults in the test program, all repaired: #44.*
 - [ ] **You:** approve the test and fill in its open choices.
-- [ ] Rehearse again after the freeze, then run the test on frames 0–539 once. *First rehearsal done: one command, 34 minutes (#34).*
+- [ ] Rehearse again after the freeze, then run the test on frames 0–539 once. *Three rehearsals done. The last one ran as the real test, with version 11 and development recordings under false names: one command, 62 minutes, no failed step (#52).*
 - [ ] A second agent recomputes every number, and one command rebuilds all tables and figures.
 - [ ] **You, Monday 1 February:** decide with Prof. Liu whether the paper goes to ITSC.
 
@@ -100,7 +100,7 @@ Classes start on Wednesday 27 January.
 - [ ] It includes one test on frames never used before (0–539).
 - [ ] At both intersections the gain over the unchanged detector is [shown](notes/PLAN_TO_FEB_2027.md#rules-that-keep-the-results-honest) in strict 3D and in centre distance.
 - [ ] The comparisons are fair: the unchanged detector with either LiDAR, a ready-trained LiDAR detector, a published label-free method, and a detector trained with labels as the ceiling.
-- [ ] One table shows what each part adds, at both intersections. *Prepared, the runs follow after the freeze. #39*
+- [ ] One table shows what each part adds, at both intersections. *Prepared for TUMTraf, the runs follow after the freeze. #39*
 - [ ] Scores per frame and per vehicle stand side by side.
 - [x] Time, memory and power on the Jetson are reported. *#46*
 - [x] Every version tried is listed, and every place where target labels guided a choice. *#33, to be continued with each new version.*
