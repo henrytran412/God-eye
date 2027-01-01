@@ -120,7 +120,7 @@ Main score, day, camera 4.
 - **It holds** if the gain is shown by section 5 in both centre distance and strict 3D. If only one is shown, it does not hold, and we say which.
 - **Description only:** camera 2, the seven other ways of scoring, and the same pair with both LiDARs.
 - **Known before:** the count on the open recording, 1.83 to 5.53 sure cars a frame. So this is not a blind question.
-- **Prediction,** written after a test on DAIR and before any score here (branch `brightness-test`): ____ Date: ____
+- **Prediction,** written after a test on DAIR and before any score here (branch `brightness-test`, commit ed5f8b9): No gain. In the DAIR test the unchanged detector loses 22 points in strict 3D and 18 in centre distance at RESOLVE's brightness (factor 8.5). By the rule fixed before the run that is not a break, so the claim is predicted not to hold. (results_jetson/brightness/DAIR_TEST.md) Date: 1 January 2027, 08:33 PST.
 
 **There is no second question about our method.** Two were considered and dropped, both before any label of the test was opened:
 
