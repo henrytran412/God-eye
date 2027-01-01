@@ -56,7 +56,7 @@ Version 10 minus `k05_live_no_seeds`, with 95% intervals:
 | Night cars at one limit: at least +10 points | passed (+23.5) | passed (+22.1) |
 | The same without the biggest night car: higher | passed (+5.3) | passed (+5.0) |
 
-**Against the plan's live target for strict 3D:** 22.93 is above the 21 set for 3 January, just below the 23 for 10 January and below the 25 for 17 January.
+**Against the plan's live targets for strict 3D:** 22.93 is below all of them: 25 for 3 January, 27 for 10 January and 29 for 17 January. The targets went up by 4 on 31 December, because the corrected scoring gives the same December version 21.9 instead of 18.3. *(The first version of this note compared with the old targets, 21, 23 and 25.)*
 
 **A likely reason for the failed mark, not tested:** with the north LiDAR we find more cars that only the north LiDAR has labelled. When they are not excused, each one is a false alarm. Dropping the excuse costs the reference 2.3 points of BEV and version 10 5.7.
 
