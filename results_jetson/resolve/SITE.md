@@ -202,6 +202,19 @@ Version 11 is T4b with two changes of the set-up: a repaired road map and a map 
 - Only the map is used. Nobody counts or looks at our boxes there.
 - **The list of hashes was committed before the first piece was made:** [`DIRECTIONS.sha256`](DIRECTIONS.sha256), 1 January 2027, code of commit a2226ca. Every piece is refused if one of them has changed.
 
+**The maps, made on 1 January 2027** ([`DIRECTION_MAPS.sha256`](DIRECTION_MAPS.sha256)), and checked with `check_directions.py`, without labels and without a look at the quality of our boxes:
+
+| | Camera 4 | Camera 2 |
+|---|---:|---:|
+| Recordings used, of these in the test | 127, none | 127, none |
+| Scans with a picture, of 7,984 | 7,884 | 7,913 |
+| Drivers | 381 | 249 |
+| Places | 11,343 | 6,753 |
+| Recordings without a driver | 10 | 20 |
+| Time on the board | 63 minutes | 58 minutes |
+
+All 55 hashes of code and set-up were the published ones, at the first and at the last piece. TUMTraf's map has 91 drivers.
+
 **Would it be good enough?** Checked without any box of ours, with the LiDAR tracks of moving cars from the clock step. Learned from one half of the days, asked about the cars of the other half, and the other way round. Only the 139 recordings. Cars count within 50 m and inside the picture:
 
 | | Camera 4 | Camera 2 | TUMTraf |

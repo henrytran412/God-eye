@@ -19,7 +19,7 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[2]; PROTOCOL = ROOT / "results_jetson/resolve/PROTOCOL.md"
-KNOWN = ROOT / "results_jetson/resolve/DIRECTIONS.sha256", ROOT / "results_jetson/teacher/version11_manifest.txt"          # hashes of the files that are not in git, written down before
+KNOWN = ROOT / "results_jetson/resolve/DIRECTIONS.sha256", ROOT / "results_jetson/resolve/DIRECTION_MAPS.sha256", ROOT / "results_jetson/teacher/version11_manifest.txt"          # hashes of the files that are not in git, written down before
 BLANKS = (("- Commit: ____", "commit", ""), ("Name of the frozen version: ____", "version", ""), ("- SHA-256 of `FROZEN.sha256`: ____", "frozen", "the files that are missing in the list"),
           ("the hashes of all box files: ____", None, "the boxes of both cameras, made with the frozen code (about 27 hours on the board), and `one_run.py check`"), ("Committed as: ____", None, "the commit of PREDICTIONS.sha256"), ("- The user's yes, date: ____", None, "the user"))
 
