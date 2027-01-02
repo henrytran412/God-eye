@@ -62,7 +62,9 @@ def main():
     if d := [n for n in git("diff", "HEAD", "--numstat").splitlines()] + git("ls-files", "--others", "--exclude-standard").splitlines(): missing.append(f"changes that are not committed: {', '.join(n.split(chr(9))[-1] for n in d)}")
     if git("rev-parse", "origin/main") != head: missing.append(f"this is branch {git('rev-parse', '--abbrev-ref', 'HEAD')}, the freeze is made on main")
     for p in json.loads(sh("gh", "pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefOid") or "[]"):
-        if subprocess.run(["git", "merge-base", "--is-ancestor", p["headRefOid"], "HEAD"], cwd=ROOT, capture_output=True).returncode == 0: missing.append(f"pull request #{p['number']} is a part of this code and not merged yet ({p['title']})")
+        both = git("merge-base", p["headRefOid"], "HEAD"); old = subprocess.run(["git", "merge-base", "--is-ancestor", both or "HEAD", "origin/main"], cwd=ROOT, capture_output=True).returncode == 0
+        if not both: missing.append(f"pull request #{p['number']} is not known here, run git fetch first")
+        elif not old: missing.append(f"pull request #{p['number']} " + ("is a part of this code and" if both == p["headRefOid"] else "has newer commits than the ones in this code, and it is") + f" not merged yet ({p['title']})")
     # --- the list, the blanks, the copy of the protocol
     there = all(h for _, h in F); text = "".join(f"{h or 'MISSING'.ljust(64)}  {n}\n" for n, h in F) + f"{f['size']:064d}  labels, only the size of the file\n"; (out / "FROZEN.sha256").write_bytes(text.encode()); P = PROTOCOL.read_text(encoding="utf-8")
     value = dict(commit=head, version=(re.search(r"Name of the frozen version: ____ \(candidate[^:]*: ([^)]*)\)", P) or [0, None])[1], frozen=hashlib.sha256(text.encode()).hexdigest() if there else None); blanks = [(b, value.get(k), w) for b, k, w in BLANKS]
