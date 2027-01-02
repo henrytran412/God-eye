@@ -1,6 +1,6 @@
 """Dry run of the freeze for RESOLVE. One command, and it changes nothing: no file of the repository, none on the board, no approval.
 
-  python freeze.py [--out FOLDER] [--code exp/resolve_v11] [--folder resolve-work/trial_cam4/data]        from the repository, on the laptop
+  python freeze.py --code CODE [--out FOLDER] [--folder resolve-work/trial_cam4/data]        from the repository, on the laptop
 
 It prints one report: every file that would be frozen with its SHA-256, the blanks of PROTOCOL.md with what goes in, and what is still missing.
 FOLDER (a new one by default) gets REPORT.md, FROZEN.sha256 as it would be, and PROTOCOL_filled.md, a copy. The last line says whether the freeze can
@@ -44,7 +44,7 @@ def facts(root, data):
 
 def main():
     sys.path.insert(0, str(HERE.parent)); from freeze_form import report
-    a = argparse.ArgumentParser(); a.add_argument("--out"); a.add_argument("--code", default="exp/resolve_v11"); a.add_argument("--folder", default="resolve-work/trial_cam4/data"); a = a.parse_args(); out = pathlib.Path(a.out or tempfile.mkdtemp(prefix="freeze_resolve_")); out.mkdir(parents=True, exist_ok=True); missing = []
+    a = argparse.ArgumentParser(); a.add_argument("--out"); a.add_argument("--code", required=True, help="deployed code folder below ~/godeye on the board"); a.add_argument("--folder", default="resolve-work/trial_cam4/data"); a = a.parse_args(); out = pathlib.Path(a.out or tempfile.mkdtemp(prefix="freeze_resolve_")); out.mkdir(parents=True, exist_ok=True); missing = []
     sh = lambda *c: subprocess.run(c, cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip(); git = lambda *c: sh("git", *c); head = git("rev-parse", "HEAD"); J = "/home/sjsujetson"; X = f"{J}/godeye/{a.code}/resolve"
     cmd = f"IMAGE=$(docker image inspect --format '{{{{.Id}}}}' cmpelkk/jetson-llm:latest); {J}/godeye/dock.sh \"export IMAGE=$IMAGE RESOLVE_WORK={J}/data/resolve-work PYTHONDONTWRITEBYTECODE=1; cd {X}; python3 freeze.py facts {J}/data/RESOLVE {J}/data/{a.folder}\""
     r = subprocess.run(["ssh", "-o", "BatchMode=yes", "jetson", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace"); f = next((l for l in r.stdout.splitlines() if l.startswith("FACTS ")), None) or sys.exit(f"the board gave no list:\n{(r.stdout + r.stderr)[-1500:]}"); f = json.loads(f[6:]); F = [(n, h) for h, n in f["files"]]
