@@ -60,7 +60,7 @@ def main():
     missing += [f"{n}: not the one of around.txt" for n in sorted({**near, **f["listed"]}) if near.get(n) != f["listed"].get(n)]
     # --- is the repository ready?
     if d := [n for n in git("diff", "HEAD", "--numstat").splitlines()] + git("ls-files", "--others", "--exclude-standard").splitlines(): missing.append(f"changes that are not committed: {', '.join(n.split(chr(9))[-1] for n in d)}")
-    if git("rev-parse", "origin/main") != head: missing.append(f"this is branch {git('rev-parse', '--abbrev-ref', 'HEAD')}, the freeze is made on main")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", head, "origin/main"], cwd=ROOT, capture_output=True).returncode: missing.append(f"commit {head[:7]} is not in main yet. It need not be the newest one there: later merges change detect.py and refit.py, and both tests use the files version 11 was judged with")
     for p in json.loads(sh("gh", "pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefOid,baseRefName") or "[]"):
         both = git("merge-base", p["headRefOid"], "HEAD"); old = subprocess.run(["git", "merge-base", "--is-ancestor", both or "HEAD", f"origin/{p['baseRefName']}"], cwd=ROOT, capture_output=True).returncode == 0          # only the commits it shares with its base
         if not both: missing.append(f"pull request #{p['number']} is not known here, run git fetch first")
