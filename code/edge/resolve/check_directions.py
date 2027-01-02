@@ -20,9 +20,14 @@ LIST = pathlib.Path(__file__).resolve().parents[3] / "results_jetson/resolve/DIR
 
 def short(text):
     """{name as in DIRECTIONS.sha256: hash} of an INPUTS.sha256 from the board"""
+    files = [l.strip().split(None, 1) for l in text.splitlines() if l.strip()]
+    code = next((n.removesuffix("resolve/directions.sh") for _, n in files if n.endswith("/resolve/directions.sh")), None)
     out = {}
-    for h, n in (l.split(None, 1) for l in text.splitlines() if l.strip()):
-        for a, b in (("/home/sjsujetson/godeye/exp/resolve_v11/", "code/edge/"), ("/home/sjsujetson/data/resolve-work/", "set-up/"), ("/home/sjsujetson/godeye/", "")): n = n.strip().replace(a, b)
+    for h, n in files:
+        for a, b in ((code, "code/edge/"), ("/home/sjsujetson/data/resolve-work/", "set-up/"), ("/home/sjsujetson/godeye/", "")):
+            if a and n.startswith(a):
+                n = b + n[len(a):]
+                break
         out[n] = h
     return out
 
