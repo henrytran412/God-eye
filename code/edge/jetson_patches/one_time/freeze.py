@@ -1,6 +1,6 @@
 """The freeze of the one-time test and of both final versions. One command on the laptop, in the repository. It freezes nothing by itself.
 
-  python freeze.py [COMMIT] [--protocol COMMIT] [--out FOLDER]          COMMIT: what would be frozen, origin/main if left out
+  python freeze.py [COMMIT] [--out FOLDER]          COMMIT: what would be frozen, origin/main if left out
 
 It copies the program of COMMIT into a NEW folder on the Jetson (exp/freeze_<time>_<commit>), adds the files that are not in git, and writes
 FROZEN.sha256 there with one_time.sh itself. It prints every file with its SHA-256 and says what is still missing. FOLDER on the laptop (a new one
@@ -71,7 +71,7 @@ def fill(text, value):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("commit", nargs="?", default="origin/main"); a.add_argument("--protocol"); a.add_argument("--out"); a.add_argument("--inputs", default=f"{G}/exp/one_time_v11", help="a program folder on the Jetson that has the files git does not hold"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("commit", nargs="?", default="origin/main"); a.add_argument("--main", default="origin/main", help="for a trial: another commit in the place of main"); a.add_argument("--out"); a.add_argument("--inputs", default=f"{G}/exp/one_time_v11", help="a program folder on the Jetson that has the files git does not hold"); a = a.parse_args()
     raw = lambda *c, **k: subprocess.run(c, cwd=ROOT, capture_output=True, **k); git = lambda *c: raw("git", *c).stdout.decode().strip(); inside = lambda x, y: raw("git", "merge-base", "--is-ancestor", x, y).returncode == 0
     raw("git", "fetch", "-q", "origin"); commit = git("rev-parse", "--verify", a.commit + "^{commit}") or sys.exit(f"no commit {a.commit}"); out = pathlib.Path(a.out or tempfile.mkdtemp(prefix="freeze_one_time_")); out.mkdir(parents=True, exist_ok=True)
     # --- the program of this commit into a new folder on the Jetson, unchanged: no line ends of Windows
@@ -90,10 +90,10 @@ def main():
     for n, h in have.items():
         if h != {**mine, **known}.get(n): missing.append(f"{n}: " + ("not the one of the commit" if n in mine else "another hash than in inputs.sha256" if n in known else "neither in git nor in inputs.sha256"))
     missing += [f"{n}: the code around ours is not the one of around.txt" for n in sorted({**near, **listed}) if near.get(n) != listed.get(n)]
-    if not inside(commit, "origin/main"): missing.append("this commit is not in main yet")
-    source = a.protocol or next((c for c in (commit, "origin/protocol-v11") if re.search(r"^ *FROZEN *= ____", show(c, NOTE), re.M)), commit); pulls = json.loads(raw("gh", "pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefOid").stdout.decode() or "[]")
-    missing += [f"pull request #{p['number']} is part of this and not merged yet: {p['title']}" for p in sorted(pulls, key=lambda p: p["number"]) if inside(p["headRefOid"], commit) or inside(p["headRefOid"], source)]
-    if source != commit: missing.append(f"the protocol with the blanks is not in this commit, the copy is made from {source}")
+    if not inside(commit, a.main): missing.append("this commit is not in main yet")
+    source = next((c for c in (a.main, commit, "origin/protocol-v11") if re.search(r"^ *FROZEN *= ____", show(c, NOTE), re.M)), commit); pulls = json.loads(raw("gh", "pr", "list", "--state", "open", "--limit", "100", "--json", "number,title,headRefOid").stdout.decode() or "[]")
+    missing += [f"pull request #{p['number']} is part of this and not merged yet: {p['title']}" for p in sorted(pulls, key=lambda p: p["number"]) if (inside(p["headRefOid"], commit) or inside(p["headRefOid"], source)) and not inside(p["headRefOid"], a.main)]
+    if source != a.main: missing.append(f"the protocol with the blanks is not in main yet, the copy is made from {source}")
     # --- after the freeze
     done = [l.split()[2] for l in runs.splitlines() if l.startswith(frozen + " DONE")]; new = sorted(n for n in have if have[n] != last.get(n)); gone = sorted(set(last) - set(have))
     if not done:
