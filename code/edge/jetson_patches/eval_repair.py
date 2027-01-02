@@ -27,6 +27,7 @@ the pickled object rather than read from the config -- they are patched on the
 loaded module here, and the patch is echoed so a log always states what ran.
 """
 import argparse
+import pathlib
 import warnings
 from functools import partial
 
@@ -131,6 +132,20 @@ def patch_points(dataset, scale=None, const=None, zshift=None, keep=None):
           f"keep={keep})")
 
 
+def patch_lidars(dataset, which, folder):
+    """Give the unchanged detector the mast's north LiDAR, alone or added to the south one."""
+    orig = dataset.load_pcd
+
+    def wrapped(file, *a, **k):
+        pts, *rest = orig(file, *a, **k)
+        north = np.load(f"{folder}/{pathlib.Path(file).stem}.npy")
+        assert pts.shape[1] == north.shape[1] == 4, (pts.shape, north.shape)
+        return (north if which == "north" else np.concatenate([pts, north]), *rest)
+
+    dataset.load_pcd = wrapped
+    print(f"  patched load_pcd: {which} LiDAR points from {folder}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("config")
@@ -144,6 +159,8 @@ def main() -> int:
                     help="thin the cloud to N points (density control)")
     ap.add_argument("--blank-camera", action="store_true",
                     help="feed a constant image: is the camera branch harmful?")
+    ap.add_argument("--lidars", choices=["south", "north", "both"], default="south")
+    ap.add_argument("--north", default="", help="folder written by north_points.py")
     ap.add_argument("--skip-eval", action="store_true")
     args = ap.parse_args()
 
@@ -154,6 +171,8 @@ def main() -> int:
     dataset = build_dataset(cfg.data.test)
     if args.blank_camera:
         patch_blank_camera(dataset)
+    if args.lidars != "south":
+        patch_lidars(dataset, args.lidars, args.north)
     if any(x is not None for x in (args.intensity_scale, args.intensity_const,
                                    args.z_shift, args.keep_points)):
         patch_points(dataset, args.intensity_scale, args.intensity_const,
